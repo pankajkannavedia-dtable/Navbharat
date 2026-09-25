@@ -317,8 +317,22 @@
       return isNegative ? -num : num;
     };
 
+    // Reconstructs the compact {headers, rows} wire format (array-of-arrays,
+    // used to keep large sheet payloads small) back into the array-of-objects
+    // shape all existing code expects, so nothing downstream has to change.
+    window.expandCompactRows_ = function(res) {
+      if (Array.isArray(res.data)) return res.data; // backward compatible if server ever returns the old shape
+      const headers = res.headers || [];
+      const rows = res.rows || [];
+      return rows.map(function(rowArr) {
+        const obj = {};
+        for (let i = 0; i < headers.length; i++) obj[headers[i]] = rowArr[i];
+        return obj;
+      });
+    };
+
     // --- State Management ---
-    window.allRawData = [];       
+    window.allRawData = [];
     window.groupedBills = [];     
     window.filteredBills = [];    
     window.currentSalesPage = 1;
@@ -382,7 +396,7 @@
       document.getElementById('salesLoader').classList.remove('hidden');
       google.script.run.withSuccessHandler(function(res) {
         if(res.success) {
-          let raw = res.data;
+          let raw = window.expandCompactRows_(res);
           const loggedRole = (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase();
           const loggedUser = (localStorage.getItem('erp_logged_user') || '').trim().toLowerCase();
           window.salesUserRole = loggedRole;

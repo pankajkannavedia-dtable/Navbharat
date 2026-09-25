@@ -1,8 +1,4 @@
 ﻿const SS_ID = '1R-m4pW5qqep3N_mAULUszpIBXz4Hjg-ZYndzEuWLsNs'; // Done
-const SS_ID2 = '1Pff6cMLBqLEPOP5kuJT-WuHLSIw7xmd8mrmeTZiSfIk';
-const SS_ID3 = '1zyUM_lzwaRC25LUt7PpWNfu0XLfE-5awXvzNbBOgjck';
-var MATRIX_FMS_SS_ID = '1POHeDcOGA-ZO0py-FsIdNUHnzuPFGFAYlalhjWqEXJA';
-var INTERIOR_SPREADSHEET_ID = "1Jr7j4KVz68VI_lJCKalF9j0FCeLKYldWrKDJRiTH9KI";
 var TEST_SS_ID = '1D8yPuLpxj3_aCvaElJOZ1kzauwaq_K3AXSs6shFj0k8';
 var FMS_SS_ID = '1wuNtuEZQIeQEn79K_E2RRZ8DNkd0hB307rJdU7aYgNY';
 
@@ -28,35 +24,6 @@ var FMS_HEADERS = [
   'Planned_8', 'Actual_8', 'Status(Won/Lost)_8', 'Reason_8', 'O2D_form_submitted_8',
   'Next_Follow-up_Date_8', 'Voice_Note_8', 'Remark(JSON)_8'
 ];
-
-
-
-// Matrix FMS spreadsheet (different file from Lead-to-Sales FMS_SS_ID).
-// Tab name is also "FMS" — do not reuse FMS_SS_ID / FMS_SHEET_NAME here.
-var MATRIX_FMS_SHEET_NAME = 'FMS';
-
-// ============================================================
-// INTERIOR FMS — Google Apps Script Backend
-// Sheet: "Client Database FMS D_Tab"  |  Tab: "FMS"
-// Header row: 7  |  Data starts: row 8
-// ============================================================
-
-var INTERIOR_SHEET_NAME = "FMS";
-var SHEET_NAME = "FMS"; // Global variable added to fix ReferenceError
-var INTERIOR_HEADER_ROW = 7;
-var INTERIOR_DATA_START_ROW = 8;
-
-// 7-step workflow definition mapped to spreadsheet columns
-var STEP_DEFS = [
-  { key: "step1", name: "GREETING TEXT TO CLIENT & INTERIOR", planned: "P", actual: "Q", status: "R", remark: "S", leadTime: "T", delay: "U" },
-  { key: "step2", name: "QUOTATION SEND",                     planned: "V", actual: "W", status: "X", remark: "Y", leadTime: "Z", delay: "AA" },
-  { key: "step3", name: "NEGOTIATION",                        planned: "AB", actual: "AC", status: "AD", remark: "AE", leadTime: "AF", delay: "AG" },
-  { key: "step4", name: "ORDER PUNCH",                        planned: "AH", actual: "AI", status: "AJ", remark: "AK", leadTime: "AL", delay: "AM" },
-  { key: "step5", name: "FOLLOWUP 1",                         planned: "AN", actual: "AO", status: "AP", remark: "AQ", leadTime: "AR", delay: "AS" },
-  { key: "step6", name: "FOLLOWUP 2",                         planned: "AT", actual: "AU", status: "AV", deliveryStatus: "AW", remark: "AX", leadTime: "AY", delay: "AZ" },
-  { key: "step7", name: "BILL SEND & FEEDBACK CALL",          planned: "BA", actual: "BB", status: "BC", remark: "BD", leadTime: "BE", delay: "BF" }
-];
-
 
 /* ═══════════════════════════════════════════════════════════════
    TEST PORTAL — External spreadsheet 
@@ -404,40 +371,116 @@ function getMasterRates() {
 /**
  * Fetches all records from the 'Sales' sheet.
  */
+/**
+ * Best-effort chunked cache helpers (CacheService caps each value at 100KB
+ * and the whole cache at ~10MB per script, so large payloads are split into
+ * chunks and capped; any failure here must never break the caller).
+ */
+var SHEET_CACHE_CHUNK_SIZE_ = 90000;
+var SHEET_CACHE_MAX_CHUNKS_ = 80; // ~7MB ceiling, stays safely under the ~10MB script-wide cache budget
+var SHEET_CACHE_TTL_SECONDS_ = 300; // 5 minutes
+
+function sheetCacheGet_(key) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const meta = cache.get(key + '_meta');
+    if (!meta) return null;
+    const count = parseInt(meta, 10);
+    if (!count || count < 1) return null;
+    const chunkKeys = [];
+    for (let i = 0; i < count; i++) chunkKeys.push(key + '_' + i);
+    const chunks = cache.getAll(chunkKeys);
+    let str = '';
+    for (let i = 0; i < count; i++) {
+      const part = chunks[key + '_' + i];
+      if (part === undefined || part === null) return null; // partial/expired cache — treat as miss
+      str += part;
+    }
+    return JSON.parse(str);
+  } catch (e) {
+    return null; // any cache problem = treat as a normal cache miss
+  }
+}
+
+function sheetCachePut_(key, obj) {
+  try {
+    const str = JSON.stringify(obj);
+    const count = Math.ceil(str.length / SHEET_CACHE_CHUNK_SIZE_);
+    if (count > SHEET_CACHE_MAX_CHUNKS_) return; // too large to cache safely — skip silently
+    const cache = CacheService.getScriptCache();
+    const payload = {};
+    for (let i = 0; i < count; i++) {
+      payload[key + '_' + i] = str.slice(i * SHEET_CACHE_CHUNK_SIZE_, (i + 1) * SHEET_CACHE_CHUNK_SIZE_);
+    }
+    payload[key + '_meta'] = String(count);
+    cache.putAll(payload, SHEET_CACHE_TTL_SECONDS_);
+  } catch (e) {
+    // Caching is a pure optimization — never let it break the actual data fetch
+  }
+}
+
+function sheetCacheClear_(key) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const meta = cache.get(key + '_meta');
+    if (!meta) return;
+    const count = parseInt(meta, 10) || 0;
+    const keys = [key + '_meta'];
+    for (let i = 0; i < count; i++) keys.push(key + '_' + i);
+    cache.removeAll(keys);
+  } catch (e) {}
+}
+
+var SALES_CACHE_KEY_ = 'sales_sheet_v1';
+
+/**
+ * Returns Sales sheet data in a compact wire format — {headers, rows} with
+ * rows as arrays (not one object per row) — to minimize payload size for
+ * very large sheets. Client reconstructs the same row-object shape it always
+ * used, so no downstream logic changes. Cached for a few minutes; writes
+ * (saveSalesBill/deleteSalesBill/bulkSaveSalesBills) invalidate the cache.
+ */
 function getSalesSheetData() {
   try {
+    const cached = sheetCacheGet_(SALES_CACHE_KEY_);
+    if (cached) return cached;
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName('Sales');
-    
+
     if (!sheet) {
       return { success: false, message: 'Sales sheet not found' };
     }
-    
+
     const data = sheet.getDataRange().getDisplayValues();
     if (data.length <= 1) {
-      return { success: true, data: [] }; // Empty or just headers
+      const empty = { success: true, headers: ['_rowIndex'], rows: [] };
+      sheetCachePut_(SALES_CACHE_KEY_, empty);
+      return empty;
     }
-    
-    const headers = data[0];
-    const result = [];
-    
+
+    const rawHeaders = data[0];
+    const safeHeaders = rawHeaders.map((header, index) => (header || `Column${index}`).toString().trim());
+    const headers = ['_rowIndex'].concat(safeHeaders);
+    const rows = [];
+
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
       // Skip completely empty rows
       if (!row.join('').trim()) continue;
-      
-      const obj = { _rowIndex: i + 1 };
-      headers.forEach((header, index) => {
-        const safeHeader = (header || `Column${index}`).toString().trim();
-        obj[safeHeader] = row[index] !== undefined ? row[index] : '';
-      });
-      
-      result.push(obj);
+
+      const compactRow = [i + 1];
+      for (let c = 0; c < safeHeaders.length; c++) {
+        compactRow.push(row[c] !== undefined ? row[c] : '');
+      }
+      rows.push(compactRow);
     }
-    
-    result.reverse(); // Newest first
-    return { success: true, data: result };
-    
+
+    rows.reverse(); // Newest first
+    const result = { success: true, headers: headers, rows: rows };
+    sheetCachePut_(SALES_CACHE_KEY_, result);
+    return result;
+
   } catch (error) {
     return { success: false, message: 'Error fetching Sales data: ' + error.message };
   }
@@ -523,9 +566,10 @@ function saveSalesBill(billData) {
     if (rowsToInsert.length > 0) {
       sheet.getRange(sheet.getLastRow() + 1, 1, rowsToInsert.length, rowsToInsert[0].length).setValues(rowsToInsert);
     }
-    
+
+    sheetCacheClear_(SALES_CACHE_KEY_);
     return { success: true, message: 'Bill saved successfully' };
-    
+
   } catch (error) {
     return { success: false, message: 'Error saving bill: ' + error.message };
   }
@@ -559,6 +603,7 @@ function deleteSalesBill(billNo) {
     }
     
     if (deletedCount > 0) {
+      sheetCacheClear_(SALES_CACHE_KEY_);
       return { success: true, message: `Successfully deleted ${deletedCount} item(s) for Bill ${billNo}` };
     } else {
       return { success: false, message: 'Bill not found' };
@@ -666,8 +711,9 @@ function bulkSaveSalesBills(billsDataArray) {
       sheet.getRange(sheet.getLastRow() + 1, 1, rowsToInsert.length, rowsToInsert[0].length).setValues(rowsToInsert);
     }
     
+    sheetCacheClear_(SALES_CACHE_KEY_);
     return { success: true, message: `Successfully imported ${billsDataArray.length} bills.` };
-    
+
   } catch (error) {
     return { success: false, message: 'Error in bulk save: ' + error.message };
   }
@@ -1691,65 +1737,6 @@ function deleteUserRecord(username) {
     }
     
     return { success: false, message: 'User not found' };
-  } catch (error) {
-    return { success: false, message: error.message };
-  }
-}
-
-function getFmsReportData() {
-  try {
-    const ss = SpreadsheetApp.openById(SS_ID2);
-    const sheet = ss.getSheetByName('FMS');
-    
-    if (!sheet) {
-      return { success: false, message: 'FMS sheet not found in the target spreadsheet' };
-    }
-    
-    // Header is on row 6, data starts from row 7
-    const lastRow = sheet.getLastRow();
-    const lastCol = sheet.getLastColumn();
-    
-    if (lastRow < 6) return { success: true, data: [] };
-    
-    const range = sheet.getRange(6, 1, lastRow - 5, lastCol);
-    const values = range.getValues();
-    const headers = values[0];
-    const dataRows = values.slice(1);
-
-    // Agents to exclude (case-insensitive)
-    const EXCLUDED_AGENTS = ['amit das', 'debabrata mukherjee'];
-    
-    const result = dataRows
-      .map(row => {
-        let obj = {};
-        headers.forEach((h, i) => {
-          if (h) {
-            let val = row[i];
-            if (val instanceof Date) {
-              if (isNaN(val.getTime())) {
-                val = null;
-              } else {
-                val = val.getTime();
-              }
-            }
-            obj[h.toString().trim()] = val;
-          }
-        });
-        return obj;
-      })
-      .filter(obj => {
-        // Condition 1: Skip rows where SALES PERSON REMARKS contains "DUPLICATE"
-        const remarks = (obj['SALES PERSON REMARKS'] || '').toString().trim().toUpperCase();
-        if (remarks.includes('DUPLICATE')) return false;
-
-        // Condition 2: Skip rows where AGENT matches excluded names
-        const agent = (obj['AGENT'] || '').toString().trim().toLowerCase();
-        if (EXCLUDED_AGENTS.includes(agent)) return false;
-
-        return true;
-      });
-    
-    return { success: true, data: result };
   } catch (error) {
     return { success: false, message: error.message };
   }
@@ -3651,11 +3638,6 @@ function getTestFilterOptions(role) {
 function leadApi(action, payload) {
   payload = payload || {};
   try {
-    // Matrix FMS HTML also calls leadApi, but it must NOT use Lead-to-Sales FMS sheet.
-    // Same tab name ("FMS") lives in a different spreadsheet — route by flag.
-    if (payload.isMatrix === true || String(payload.source || '').toLowerCase() === 'matrix') {
-      return matrixFmsApi_(action, payload);
-    }
     switch (String(action || '')) {
       case 'list':
         return fmsListLeads_(payload);
@@ -3681,23 +3663,6 @@ function leadApi(action, payload) {
   }
 }
 
-function matrixFmsApi_(action, payload) {
-  payload = payload || {};
-  try {
-    switch (String(action || '')) {
-      case 'list':
-        return { success: true, data: getLeadsFromSheet() };
-      case 'save':
-        return saveLeadToSheet(payload.lead || payload);
-      case 'delete':
-        return deleteLeadFromSheet(payload.id || payload.leadId);
-      default:
-        return { success: false, message: 'Unknown matrix action: ' + action };
-    }
-  } catch (e) {
-    return { success: false, message: 'Matrix FMS error: ' + (e.message || e) };
-  }
-}
 
 function fmsSs_() {
   return SpreadsheetApp.openById(FMS_SS_ID);
@@ -4603,564 +4568,6 @@ function fmsSaveStateMappings_(payload) {
   return fmsGetSettings_();
 }
 
-function getServiceSheetData() {
-  try {
-    var targetGid = '1105919154'; // Service Report Tab GID
-    
-    var ss = SpreadsheetApp.openById(SS_ID3);
-    var sheets = ss.getSheets();
-    var targetSheet = null;
-
-    for (var i = 0; i < sheets.length; i++) {
-      if (String(sheets[i].getSheetId()) === String(targetGid)) {
-        targetSheet = sheets[i];
-        break;
-      }
-    }
-
-    if (!targetSheet) {
-      targetSheet = ss.getSheetByName("Service Report") || sheets[0];
-    }
-    
-    var rawValues = targetSheet.getDataRange().getDisplayValues();
-    if (!rawValues || rawValues.length === 0) {
-      return { success: false, error: "No data found" };
-    }
-
-    var headers = rawValues[0];
-    var cleanData = [headers];
-
-    // Strictly filter valid data rows (Excludes blank rows completely)
-    for (var r = 1; r < rawValues.length; r++) {
-      var row = rawValues[r];
-      var timestamp = row[0] ? row[0].toString().trim() : '';
-      var client = row[1] ? row[1].toString().trim() : '';
-      var brand = row[3] ? row[3].toString().trim() : '';
-      
-      // Valid entry check
-      if (timestamp !== '' || client !== '' || brand !== '') {
-        cleanData.push(row);
-      }
-    }
-
-    return { 
-      success: true, 
-      data: cleanData, 
-      sheetName: targetSheet.getName()
-    };
-  } catch (err) {
-    return { success: false, error: err.toString() };
-  }
-}
-
-
-
-/*******************************************************
- * MATRIX FMS — CRM REPORT DASHBOARD
- * Reads raw data straight from the "FMS" tab and computes
- * the same Planned / Actual / Converted / Brand pivot that
- * the "Report" tab's formulas produced — live, on demand,
- * for whatever date range + CRM the user picks.
- *******************************************************/
-
-const FMS_SHEET  = 'FMS';
-const HEADER_ROW = 7;   // row 7 in FMS holds the column headers
-const DATA_START_ROW = 8;
-
-// 1-based column positions in the FMS tab (row 7 headers)
-const COL = {
-  TIMESTAMP:          1,  // A
-  PHONE_VISIT:         2,  // B
-  CLIENT_NAME:          3,  // C
-  INTERIOR_NAME:        4,  // D
-  BRAND:                5,  // E  (lead's primary brand)
-  MOBILE:               6,  // F
-  REQUIREMENT:          7,  // G
-  SALES_COORDINATOR:    8,  // H
-  AGENT:                9,  // I
-  NEW_EXISTING:        10,  // J
-  SALES_REMARKS:       11,  // K
-  COMMENT:             12,  // L
-  SITE_TYPE:           13,  // M
-  CRM:                 14,  // N
-  LEAD_ID:             15,  // O
-  PLANNED:             16,  // P
-  ACTUAL:              17,  // Q
-  STATUS:              18,  // R  Connected / Not Connected
-  CONVERTED_STATUS:    19,  // S  Converted / Not Converted
-  BRAND_LIST:          20,  // T  comma-separated brands (converted leads)
-  REMARK:              21,  // U
-  UPDATE:              22,  // V
-  TIME_DELAY:          23   // W
-};
-
-// Same agent order as the original "Report" tab
-const AGENT_ORDER = [
-  'SUBHANKAR', 'PURNENDU', 'RISHIKA', 'KOTHARI JI', 'RAJ KAPOOR',
-  'ARINDAM', 'AMIT DAS', 'Debabrata Mukherjee', 'AINDRILA'
-];
-
-// Same brand columns as the original "Report" tab (trimmed, display order)
-const BRAND_COLUMNS = [
-  'Stiebel Geyser', 'Enclosure', 'Oyster Steam', 'Oyster Windows',
-  'Oyster Whirlpool', 'Viega', 'Fenesta', 'Granite', 'Gebreit Cistern',
-  'Zero B Water Softener', 'Pressure Pump', 'Mirror', 'Adhesive'
-];
-
-/** Pull the raw FMS data once (used by every calculation below). */
-function readFmsData_() {
-  const ss = SpreadsheetApp.openById(MATRIX_FMS_SS_ID);
-  const sheet = ss.getSheetByName(FMS_SHEET);
-  const lastRow = sheet.getLastRow();
-  const lastCol = Math.max(sheet.getLastColumn(), 23);
-  if (lastRow < DATA_START_ROW) return [];
-  return sheet.getRange(DATA_START_ROW, 1, lastRow - DATA_START_ROW + 1, lastCol).getValues();
-}
-
-/** Options to populate the filter dropdowns + sensible default date range. */
-function getFilterOptions() {
-  const data = readFmsData_();
-  const crmSet = {};
-  const agentSet = {};
-
-  data.forEach(function (row) {
-    var crm = row[COL.CRM - 1];
-    var agent = row[COL.AGENT - 1];
-    if (crm) crmSet[crm] = true;
-    if (agent) agentSet[agent] = true;
-  });
-
-  var crms = Object.keys(crmSet).sort();
-  var extraAgents = Object.keys(agentSet)
-    .filter(function (a) { return AGENT_ORDER.indexOf(a) === -1; })
-    .sort();
-  var agents = AGENT_ORDER.filter(function (a) { return agentSet[a]; }).concat(extraAgents);
-
-  var now = new Date();
-  var tz = Session.getScriptTimeZone();
-  var defaultStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  var defaultEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-  return {
-    crms: crms,
-    agents: agents,
-    brands: BRAND_COLUMNS,
-    defaultStart: Utilities.formatDate(defaultStart, tz, 'yyyy-MM-dd'),
-    defaultEnd: Utilities.formatDate(defaultEnd, tz, 'yyyy-MM-dd')
-  };
-}
-
-function parseDate_(str) {
-  var p = str.split('-');
-  return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-}
-
-function normalizeBrandList_(raw) {
-  if (!raw) return [];
-  return String(raw).split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
-}
-
-/**
- * Main aggregation — mirrors the Report tab's per-agent formulas:
- *  Planned   = leads with a Planned date in range, for that agent (+ CRM)
- *  Actual    = leads with an Actual-call date in range whose call Status
- *              is Connected or Not Connected
- *  Converted = leads with an Actual-call date in range marked "Converted"
- *  Brand X   = of the Converted leads, how many list Brand X (comma list)
- */
-function getReportData(params) {
-  params = params || {};
-  var crmFilter = params.crm || '';
-  var agentFilter = params.agent || '';
-  var startDate = params.startDate ? parseDate_(params.startDate) : null;
-  var endDate = params.endDate ? parseDate_(params.endDate) : null;
-  if (endDate) endDate.setHours(23, 59, 59, 999); // include the whole end day
-
-  var data = readFmsData_();
-
-  var brandKeyMap = {};
-  BRAND_COLUMNS.forEach(function (b) { brandKeyMap[b.toLowerCase()] = b; });
-
-  var agentStats = {};
-  function ensureAgent(name) {
-    if (!agentStats[name]) {
-      var brandCounts = {};
-      BRAND_COLUMNS.forEach(function (b) { brandCounts[b] = 0; });
-      agentStats[name] = {
-        agent: name, planned: 0, actual: 0, converted: 0,
-        brandCounts: brandCounts, brandTotal: 0
-      };
-    }
-    return agentStats[name];
-  }
-
-  data.forEach(function (row) {
-    var agent = row[COL.AGENT - 1];
-    var crm = row[COL.CRM - 1];
-    if (!agent) return;
-    if (crmFilter && crm !== crmFilter) return;
-    if (agentFilter && agent !== agentFilter) return;
-
-    var planned = row[COL.PLANNED - 1];
-    var actual = row[COL.ACTUAL - 1];
-    var status = row[COL.STATUS - 1];
-    var convStatus = row[COL.CONVERTED_STATUS - 1];
-    var brandList = row[COL.BRAND_LIST - 1];
-
-    var stat = ensureAgent(agent);
-
-    // Changed by Arjun Rajawat: Date parse & Connect/Connected fix
-    var parseToDate_ = function(val) {
-      if (!val) return null;
-      if (val instanceof Date && !isNaN(val.getTime())) return val;
-      var s = String(val).trim();
-      var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-      if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
-      var d = new Date(s);
-      return isNaN(d.getTime()) ? null : d;
-    };
-
-    var plannedDate = parseToDate_(planned);
-    var actualDate = parseToDate_(actual);
-    var cleanStatus = String(status || '').trim().toLowerCase();
-
-    if (plannedDate && (!startDate || plannedDate >= startDate) && (!endDate || plannedDate <= endDate)) {
-      stat.planned++;
-    }
-
-    var actualInRange = actualDate && (!startDate || actualDate >= startDate) && (!endDate || actualDate <= endDate);
-
-    // Connect, Connected, Not Connect, Not Connected — sabhi match honge
-    var isCallDone = cleanStatus.indexOf('connect') !== -1;
-
-    if (actualInRange && isCallDone) {
-      stat.actual++;
-    }
-
-    if (actualInRange && convStatus === 'Converted') {
-      stat.converted++;
-      normalizeBrandList_(brandList).forEach(function (bKey) {
-        var display = brandKeyMap[bKey];
-        if (display) {
-          stat.brandCounts[display]++;
-          stat.brandTotal++;
-        }
-      });
-    }
-  });
-
-  var total = { agent: 'Total', planned: 0, actual: 0, converted: 0, brandCounts: {}, brandTotal: 0 };
-  BRAND_COLUMNS.forEach(function (b) { total.brandCounts[b] = 0; });
-
-  var agentOrderFinal = AGENT_ORDER.filter(function (a) { return agentStats[a]; });
-  Object.keys(agentStats).forEach(function (a) {
-    if (agentOrderFinal.indexOf(a) === -1) agentOrderFinal.push(a);
-  });
-
-  var rows = agentOrderFinal.map(function (a) {
-    var s = agentStats[a];
-    total.planned += s.planned;
-    total.actual += s.actual;
-    total.converted += s.converted;
-    total.brandTotal += s.brandTotal;
-    BRAND_COLUMNS.forEach(function (b) { total.brandCounts[b] += s.brandCounts[b]; });
-    return s;
-  });
-
-  return {
-    total: total,
-    rows: rows,
-    brandColumns: BRAND_COLUMNS,
-    generatedAt: new Date().toISOString()
-  };
-}
-
-
-function getTargetSheet() {
-  var ss = SpreadsheetApp.openById(MATRIX_FMS_SS_ID);
-  var sheet = ss.getSheetByName(MATRIX_FMS_SHEET_NAME);
-  if (!sheet) {
-    var sheets = ss.getSheets();
-    for (var i = 0; i < sheets.length; i++) {
-      if (sheets[i].getSheetId() == 1892126896) {
-        return sheets[i];
-      }
-    }
-    sheet = sheets[0];
-  }
-  return sheet;
-}
-
-
-function getLeadsFromSheet() {
-  var sheet = getTargetSheet();
-  if (!sheet) return [];
-
-  var data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return [];
-
-  // Find header row (Row 7 in Matrix FMS)
-  var headerRowIdx = 6; // Default Row 7
-  for (var i = 0; i < Math.min(15, data.length); i++) {
-    for (var j = 0; j < data[i].length; j++) {
-      var val = String(data[i][j]).trim().toLowerCase();
-      if (val === "lead id" || val === "timestamp") {
-        headerRowIdx = i;
-        break;
-      }
-    }
-    if (headerRowIdx !== 6 && headerRowIdx !== -1) break;
-  }
-
-  var headers = data[headerRowIdx] || [];
-  
-  var getCol = function(nameList, fallback) {
-    for (var h = 0; h < headers.length; h++) {
-      var hName = String(headers[h]).trim().toLowerCase();
-      for (var n = 0; n < nameList.length; n++) {
-        if (hName === nameList[n].toLowerCase()) return h;
-      }
-    }
-    return fallback;
-  };
-
-  var cTs = getCol(["timestamp"], 0);               // Col A
-  var cPhoneVisit = getCol(["phone/visit", "how"], 1); // Col B
-  var cDealer = getCol(["client name", "dealer"], 2); // Col C
-  var cInterior = getCol(["interiorname", "state"], 3); // Col D
-  var cBrand = getCol(["brand"], 4);                // Col E
-  var cMobile = getCol(["mobile", "contact"], 5);   // Col F
-  var cReq = getCol(["requirment", "requirement", "remark"], 6); // Col G
-  var cExec = getCol(["sales coordinator", "who"], 7); // Col H
-  var cAgent = getCol(["agent"], 8);               // Col I
-  var cCrm = getCol(["crm"], 13);                  // Col N
-  var cId = getCol(["lead id"], 14);                // Col O
-  var cPlanned = getCol(["planned"], 15);           // Col P
-  var cActual = getCol(["actual"], 16);             // Col Q
-  var cStatus = getCol(["status"], 17);             // Col R (Status)
-  var cConverted = getCol(["status of converted or not"], 18); // Col S (Converted)
-  var cStepBrand = getCol(["brand (converted)", "brand list"], 19); // Col T (Brand)
-
-  var leads = [];
-  var startRow = headerRowIdx + 1;
-
-  for (var r = startRow; r < data.length; r++) {
-    var row = data[r];
-    var leadId = row[cId];
-    if (!leadId || String(leadId).trim() === "") continue;
-
-    var clientName = cDealer >= 0 && row[cDealer] ? String(row[cDealer]).trim() : "";
-    var phoneNum = cMobile >= 0 && row[cMobile] ? String(row[cMobile]).trim() : "";
-    var crmVal = cCrm >= 0 && row[cCrm] ? String(row[cCrm]).trim() : "";
-    var agentVal = cAgent >= 0 && row[cAgent] ? String(row[cAgent]).trim() : "";
-    var brandVal = cBrand >= 0 && row[cBrand] ? String(row[cBrand]).trim() : "";
-    var reqVal = cReq >= 0 && row[cReq] ? String(row[cReq]).trim() : "";
-
-    var plannedVal = cPlanned >= 0 ? row[cPlanned] : "";
-    var plannedStr = plannedVal ? (plannedVal instanceof Date ? Utilities.formatDate(plannedVal, Session.getScriptTimeZone(), "dd/MM/yyyy") : String(plannedVal).trim()) : "";
-
-    var actualVal = cActual >= 0 ? row[cActual] : "";
-    var actualStr = actualVal ? (actualVal instanceof Date ? Utilities.formatDate(actualVal, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss") : String(actualVal).trim()) : "";
-
-    // Column R, S, T ki values extract karein
-    var statusVal = cStatus >= 0 && row[cStatus] ? String(row[cStatus]).trim() : "";
-    var convertedVal = cConverted >= 0 && row[cConverted] ? String(row[cConverted]).trim() : "";
-    var stepBrandVal = cStepBrand >= 0 && row[cStepBrand] ? String(row[cStepBrand]).trim() : "";
-
-    if (!clientName && !phoneNum && !crmVal && !agentVal && !brandVal && !reqVal && !plannedStr && !actualStr) continue;
-
-    var isDone = actualStr !== "";
-    var tsVal = cTs >= 0 ? row[cTs] : "";
-    var tsStr = tsVal ? (tsVal instanceof Date ? Utilities.formatDate(tsVal, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss") : String(tsVal).trim()) : "";
-
-    var isWon = convertedVal.toLowerCase().indexOf("converted") !== -1 && convertedVal.toLowerCase().indexOf("not") === -1;
-
-    leads.push({
-      id: String(leadId).trim(),
-      timestamp: tsStr || "—",
-      phoneVisit: cPhoneVisit >= 0 && row[cPhoneVisit] ? String(row[cPhoneVisit]).trim() : "Phone",
-      dealer: clientName || "—",
-      interiorName: cInterior >= 0 && row[cInterior] ? String(row[cInterior]).trim() : "—",
-      brand: brandVal || "—",
-      phone: phoneNum || "—",
-      requirement: reqVal || "—",
-      bdmName: cExec >= 0 && row[cExec] ? String(row[cExec]).trim() : "—",
-      agent: agentVal || "—",
-      crmName: crmVal || "—",
-      connectionStatus: statusVal,
-      convertedStatus: convertedVal,
-      stepBrand: stepBrandVal,
-      dealStatus: isWon ? "won" : "open",
-      stepDone: [isDone],
-      stepFollowUp: [plannedStr],
-      stepCompletedAt: [actualStr]
-    });
-  }
-
-  // ✅ Latest / Newest entries will now show at the VERY TOP in Web App
-  return leads.reverse();
-}
-
-
-function matrixNextLeadId_(data, headerRowIdx, cId) {
-  var maxN = 0;
-  var prefix = '';
-  for (var r = headerRowIdx + 1; r < data.length; r++) {
-    var s = data[r][cId] ? String(data[r][cId]).trim() : '';
-    var m = s.match(/^(.*?)(\d+)$/);
-    if (m) {
-      var n = parseInt(m[2], 10);
-      if (!isNaN(n) && n > maxN) {
-        maxN = n;
-        prefix = m[1];
-      }
-    }
-  }
-  return prefix + (maxN + 1);
-}
-
-function saveLeadToSheet(lead) {
-  var sheet = getTargetSheet();
-  if (!sheet) return { success: false, message: "Sheet not found" };
-  if (!lead) return { success: false, message: "Lead data is required" };
-
-  var data = sheet.getDataRange().getValues();
-  var headerRowIdx = 6; // Default Row 7
-
-  // Find Header Row
-  for (var i = 0; i < Math.min(15, data.length); i++) {
-    for (var j = 0; j < data[i].length; j++) {
-      var val = String(data[i][j]).trim().toLowerCase();
-      if (val === "lead id" || val === "timestamp") {
-        headerRowIdx = i;
-        break;
-      }
-    }
-    if (headerRowIdx !== 6 && headerRowIdx !== -1) break;
-  }
-
-  // FIXED EXACT COLUMN INDEXES (0-based)
-  var cTs = 0;         // Column A
-  var cPhoneVisit = 1; // Column B
-  var cDealer = 2;     // Column C
-  var cInterior = 3;   // Column D
-  var cBrand = 4;      // Column E
-  var cMobile = 5;     // Column F
-  var cReq = 6;        // Column G
-  var cExec = 7;       // Column H
-  var cAgent = 8;      // Column I
-  var cCrm = 13;       // Column N
-  var cId = 14;        // Column O (Lead ID)
-  var cPlanned = 15;   // Column P
-  var cActual = 16;    // Column Q (Actual Timestamp)
-  var cStatus = 17;    // Column R (Status)
-  var cConverted = 18; // Column S (Status of converted or not)
-  var cStepBrand = 19; // Column T (Step 1 Converted Brand - STRICTLY COLUMN T)
-  var cRemark = 20;    // Column U (Remark)
-
-  var targetRowIdx = -1;
-
-  // 1. Find Row Number using ONLY Lead ID (Column O)
-  if (lead.id) {
-    var searchId = String(lead.id).trim().toLowerCase();
-    for (var r = headerRowIdx + 1; r < data.length; r++) {
-      var checkLeadId = data[r][cId] ? String(data[r][cId]).trim().toLowerCase() : "";
-      if (checkLeadId && checkLeadId === searchId) {
-        targetRowIdx = r + 1; // 1-indexed row number
-        break;
-      }
-    }
-  }
-
-  var isStepOnly = (lead.connectionStatus !== undefined || lead.stepRemark !== undefined || lead.stepBrand !== undefined)
-    && lead.dealer === undefined && lead.phone === undefined;
-
-  // 2. Step-1 update: WRITE DATA ONLY TO COLUMNS Q, R, S, T, U
-  if (isStepOnly) {
-    if (targetRowIdx <= 0) {
-      return { success: false, message: "Lead ID not found: " + (lead.id || '') };
-    }
-    if (lead.stepCompletedAt && lead.stepCompletedAt[0]) {
-      sheet.getRange(targetRowIdx, cActual + 1).setValue(lead.stepCompletedAt[0]);
-    }
-    if (lead.connectionStatus) {
-      sheet.getRange(targetRowIdx, cStatus + 1).setValue(lead.connectionStatus);
-    }
-    if (lead.convertedStatus !== undefined) {
-      sheet.getRange(targetRowIdx, cConverted + 1).setValue(lead.convertedStatus);
-    }
-    if (lead.stepBrand !== undefined) {
-      sheet.getRange(targetRowIdx, cStepBrand + 1).setValue(lead.stepBrand);
-    }
-    if (lead.stepRemark !== undefined) {
-      sheet.getRange(targetRowIdx, cRemark + 1).setValue(lead.stepRemark);
-    }
-    SpreadsheetApp.flush();
-    return { success: true, id: lead.id, message: "Step 1 updated successfully" };
-  }
-
-  // 3. Create or update master lead fields on Matrix FMS sheet (not Lead-to-Sales)
-  var isNew = targetRowIdx <= 0;
-  if (isNew) {
-    lead.id = matrixNextLeadId_(data, headerRowIdx, cId);
-    targetRowIdx = Math.max(sheet.getLastRow() + 1, headerRowIdx + 2);
-  }
-
-  var dash = function(v) { return (v && v !== '—') ? v : ''; };
-  sheet.getRange(targetRowIdx, cTs + 1).setValue(lead.timestamp || '');
-  sheet.getRange(targetRowIdx, cPhoneVisit + 1).setValue(lead.phoneVisit || '');
-  sheet.getRange(targetRowIdx, cDealer + 1).setValue(dash(lead.dealer));
-  sheet.getRange(targetRowIdx, cInterior + 1).setValue(dash(lead.interiorName));
-  sheet.getRange(targetRowIdx, cBrand + 1).setValue(dash(lead.brand));
-  sheet.getRange(targetRowIdx, cMobile + 1).setValue(dash(lead.phone));
-  sheet.getRange(targetRowIdx, cReq + 1).setValue(dash(lead.requirement));
-  sheet.getRange(targetRowIdx, cExec + 1).setValue(dash(lead.bdmName));
-  sheet.getRange(targetRowIdx, cAgent + 1).setValue(dash(lead.agent));
-  sheet.getRange(targetRowIdx, cCrm + 1).setValue(dash(lead.crmName));
-  sheet.getRange(targetRowIdx, cId + 1).setValue(lead.id);
-  if (lead.stepFollowUp && lead.stepFollowUp[0]) {
-    sheet.getRange(targetRowIdx, cPlanned + 1).setValue(lead.stepFollowUp[0]);
-  }
-
-  SpreadsheetApp.flush();
-  return { success: true, id: lead.id, message: isNew ? "Lead created" : "Lead updated" };
-}
-
-function deleteLeadFromSheet(id) {
-  var sheet = getTargetSheet();
-  if (!sheet) return { success: false, message: "Sheet not found" };
-
-  var data = sheet.getDataRange().getValues();
-  var headerRowIdx = 6;
-  var cId = 14; // Column O — Lead ID only (do not match other FMS columns)
-  var want = String(id || '').trim().toLowerCase();
-  if (!want) return { success: false, message: "Lead ID is required" };
-
-  for (var r = headerRowIdx + 1; r < data.length; r++) {
-    var cell = data[r][cId] ? String(data[r][cId]).trim().toLowerCase() : '';
-    if (cell && cell === want) {
-      sheet.deleteRow(r + 1);
-      return { success: true };
-    }
-  }
-  return { success: false, message: "Lead ID not found" };
-} 
-
-function colToIndex(letter) {
-  var col = 0;
-  for (var i = 0; i < letter.length; i++) {
-    col = col * 26 + (letter.charCodeAt(i) - 64);
-  }
-  return col;
-}
-
-function getSheet_() {
-  var ss = SpreadsheetApp.openById(INTERIOR_SPREADSHEET_ID);
-  var sheet = ss.getSheetByName(INTERIOR_SHEET_NAME);
-  if (!sheet) throw new Error('Tab "' + INTERIOR_SHEET_NAME + '" not found in spreadsheet.');
-  return sheet;
-}
-
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('INTERIOR FMS')
@@ -5171,292 +4578,6 @@ function onOpen() {
 function showSidebar() {
   var html = HtmlService.createTemplateFromFile('Index').evaluate().setTitle('INTERIOR FMS').setWidth(480);
   SpreadsheetApp.getUi().showSidebar(html);
-}
-
-function nowStr_() {
-  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
-}
-
-function parseSheetDate_(v) {
-  if (!v) return null;
-  if (Object.prototype.toString.call(v) === '[object Date]') return v;
-  var s = String(v).trim();
-  var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-  if (!m) return null;
-  return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
-}
-
-function computeDelay_(plannedStr, actualStr) {
-  var p = parseSheetDate_(plannedStr);
-  var a = parseSheetDate_(actualStr);
-  if (!p || !a) return "";
-  
-  var diffMs = a.getTime() - p.getTime();
-  var diffMins = Math.round(diffMs / (1000 * 60));
-  
-  if (diffMins === 0) return "ON TIME";
-  
-  var absMins = Math.abs(diffMins);
-  var hours = Math.floor(absMins / 60);
-  var mins = absMins % 60;
-  
-  var timeStr = (hours > 0 ? hours + "H " : "") + mins + "M";
-  if (diffMins > 0) return timeStr + " LATE";
-  return timeStr + " EARLY";
-}
-
-function generateUniqueId_(sheet) {
-  var lastRow = sheet.getLastRow();
-  var maxNum = 1000;
-  if (lastRow >= INTERIOR_DATA_START_ROW) {
-    var idCol = colToIndex("O");
-    var ids = sheet.getRange(INTERIOR_DATA_START_ROW, idCol, lastRow - INTERIOR_DATA_START_ROW + 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) {
-      var v = String(ids[i][0] || "");
-      var m = v.match(/^ID-(\d+)$/i);
-      if (m) {
-        var n = parseInt(m[1], 10);
-        if (!isNaN(n) && n > maxNum) maxNum = n;
-      }
-    }
-  }
-  return "ID-" + (maxNum + 1);
-}
-
-/**
- * Saves a new entry (Columns B through N)
- */
-function saveRecord(formData) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-    var sheet = getSheet_();
-    var uniqueId = generateUniqueId_(sheet);
-    var now = new Date();
-    var plannedDateTime = Utilities.formatDate(now, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
-    
-    // Step 1 Planned Date = Timestamp + 1 Day (Skipping Sunday)
-    var step1PlannedDate = addDaysSkipSunday_(now, 1);
-    var step1PlannedStr = Utilities.formatDate(step1PlannedDate, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
-    var row = sheet.getLastRow() + 1;
-    if (row < INTERIOR_DATA_START_ROW) row = INTERIOR_DATA_START_ROW;
-
-    var values = {};
-    values[colToIndex("A")] = plannedDateTime; // Timestamp
-    values[colToIndex("B")] = formData.phoneVisit || "";
-    values[colToIndex("C")] = formData.clientName || "";
-    values[colToIndex("D")] = formData.interiorName || "";
-    values[colToIndex("E")] = formData.brand || "";
-    values[colToIndex("F")] = formData.mobile || "";
-    values[colToIndex("G")] = formData.requirement || "";
-    values[colToIndex("H")] = formData.salesCoord || "";
-    values[colToIndex("I")] = formData.agent || "";
-    values[colToIndex("J")] = formData.customerType || "";
-    values[colToIndex("K")] = formData.remarks || "";
-    values[colToIndex("L")] = formData.comment || "";
-    values[colToIndex("M")] = formData.siteType || "";
-    values[colToIndex("N")] = formData.refDirector || "";
-    values[colToIndex("O")] = uniqueId;
-    
-    // Step 1 Initial Planned Date set, status left empty until selected
-    values[colToIndex(STEP_DEFS[0].planned)] = step1PlannedStr;
-    values[colToIndex(STEP_DEFS[0].status)] = "";
-
-    var maxCol = colToIndex("BF");
-    var rowArr = new Array(maxCol).fill("");
-    for (var colIdx in values) {
-      rowArr[colIdx - 1] = values[colIdx];
-    }
-    sheet.getRange(row, 1, 1, maxCol).setValues([rowArr]);
-
-    return { success: true, message: "Entry saved successfully!", uniqueId: uniqueId, plannedDate: plannedDateTime };
-  } catch (err) {
-    return { success: false, message: "Error: " + err.toString() };
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-/**
- * Updates lead record metadata (Columns B through N)
- */
-function updateLeadRecord(rowIndex, formData) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-    var sheet = getSheet_();
-    
-    sheet.getRange(rowIndex, colToIndex("B")).setValue(formData.phoneVisit || "");
-    sheet.getRange(rowIndex, colToIndex("C")).setValue(formData.clientName || "");
-    sheet.getRange(rowIndex, colToIndex("D")).setValue(formData.interiorName || "");
-    sheet.getRange(rowIndex, colToIndex("E")).setValue(formData.brand || "");
-    sheet.getRange(rowIndex, colToIndex("F")).setValue(formData.mobile || "");
-    sheet.getRange(rowIndex, colToIndex("G")).setValue(formData.requirement || "");
-    sheet.getRange(rowIndex, colToIndex("H")).setValue(formData.salesCoord || "");
-    sheet.getRange(rowIndex, colToIndex("I")).setValue(formData.agent || "");
-    sheet.getRange(rowIndex, colToIndex("J")).setValue(formData.customerType || "");
-    sheet.getRange(rowIndex, colToIndex("K")).setValue(formData.remarks || "");
-    sheet.getRange(rowIndex, colToIndex("L")).setValue(formData.comment || "");
-    sheet.getRange(rowIndex, colToIndex("M")).setValue(formData.siteType || "");
-    sheet.getRange(rowIndex, colToIndex("N")).setValue(formData.refDirector || "");
-
-    return { success: true, message: "Lead updated successfully!" };
-  } catch (err) {
-    return { success: false, message: "Error: " + err.toString() };
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function listRecords() {
-  var sheet = getSheet_();
-  var lastRow = sheet.getLastRow();
-  if (lastRow < INTERIOR_DATA_START_ROW) return [];
-  var maxCol = colToIndex("BF");
-  var numRows = lastRow - INTERIOR_DATA_START_ROW + 1;
-  var data = sheet.getRange(INTERIOR_DATA_START_ROW, 1, numRows, maxCol).getValues();
-
-  var col = function (letter) { return colToIndex(letter) - 1; };
-
-  var records = [];
-  for (var r = 0; r < data.length; r++) {
-    var row = data[r];
-    var uniqueId = row[col("O")];
-    if (!uniqueId) continue;
-
-    var steps = STEP_DEFS.map(function (s) {
-      var stepObj = {
-        key: s.key,
-        name: s.name,
-        planned: fmtCell_(row[col(s.planned)]),
-        actual: fmtCell_(row[col(s.actual)]),
-        status: row[col(s.status)] || "",
-        remark: row[col(s.remark)] || "",
-        leadTime: row[col(s.leadTime)] || "",
-        delay: row[col(s.delay)] || ""
-      };
-      if (s.deliveryStatus) stepObj.deliveryStatus = row[col(s.deliveryStatus)] || "";
-      return stepObj;
-    });
-
-    records.push({
-      rowIndex: INTERIOR_DATA_START_ROW + r,
-      timestamp: fmtCell_(row[col("A")]),
-      phoneVisit: row[col("B")] || "",
-      clientName: row[col("C")] || "",
-      interiorName: row[col("D")] || "",
-      brand: row[col("E")] || "",
-      mobile: row[col("F")] || "",
-      requirement: row[col("G")] || "",
-      salesCoord: row[col("H")] || "",
-      agent: row[col("I")] || "",
-      customerType: row[col("J")] || "",
-      remarks: row[col("K")] || "",
-      comment: row[col("L")] || "",
-      siteType: row[col("M")] || "",
-      refDirector: row[col("N")] || "",
-      uniqueId: uniqueId,
-      steps: steps
-    });
-  }
-  records.reverse();
-  return records;
-}
-
-function fmtCell_(v) {
-  if (Object.prototype.toString.call(v) === '[object Date]') {
-    return Utilities.formatDate(v, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
-  }
-  return v || "";
-}
-
-function updateStep(rowIndex, payload) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-    var sheet = getSheet_();
-    var stepIdx = STEP_DEFS.findIndex(function (s) { return s.key === payload.stepKey; });
-    if (stepIdx === -1) return { success: false, message: "Unknown step." };
-    var s = STEP_DEFS[stepIdx];
-
-    var statusCol = colToIndex(s.status);
-    var remarkCol = colToIndex(s.remark);
-    sheet.getRange(rowIndex, statusCol).setValue(payload.status || "");
-    if (payload.remark !== undefined) sheet.getRange(rowIndex, remarkCol).setValue(payload.remark || "");
-
-    var plannedForDelay = sheet.getRange(rowIndex, colToIndex(s.planned)).getDisplayValue();
-
-    if (String(payload.status).toLowerCase() === "done") {
-      var actualNow = nowStr_();
-      sheet.getRange(rowIndex, colToIndex(s.actual)).setValue(actualNow);
-      if (payload.leadTime !== undefined) sheet.getRange(rowIndex, colToIndex(s.leadTime)).setValue(payload.leadTime || "");
-      
-      var delayLabel = computeDelay_(plannedForDelay, actualNow);
-      sheet.getRange(rowIndex, colToIndex(s.delay)).setValue(delayLabel);
-
-      if (s.deliveryStatus && payload.deliveryStatus !== undefined) {
-        sheet.getRange(rowIndex, colToIndex(s.deliveryStatus)).setValue(payload.deliveryStatus || "");
-      }
-
-      var next = STEP_DEFS[stepIdx + 1];
-      if (next) {
-        var nextPlannedCell = sheet.getRange(rowIndex, colToIndex(next.planned));
-        if (!nextPlannedCell.getDisplayValue()) {
-          var actualDateObj = new Date();
-          var nextPlannedDateObj = calculateNextPlannedDate_(actualDateObj, payload.leadTime);
-          var nextPlannedStr = Utilities.formatDate(nextPlannedDateObj, Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss");
-          nextPlannedCell.setValue(nextPlannedStr);
-        }
-      }
-    } else {
-      sheet.getRange(rowIndex, colToIndex(s.actual)).setValue("");
-      sheet.getRange(rowIndex, colToIndex(s.leadTime)).setValue("");
-      sheet.getRange(rowIndex, colToIndex(s.delay)).setValue("");
-    }
-
-    return { success: true, message: "Step updated successfully." };
-  } catch (err) {
-    return { success: false, message: "Error: " + err.toString() };
-  } finally {
-    lock.releaseLock();
-  }
-}
-// Sunday Skip karte hue Date calculate karne ka function
-function addDaysSkipSunday_(startDate, daysToAdd) {
-  var dt = new Date(startDate.getTime());
-  var days = Math.max(1, parseInt(daysToAdd, 10) || 1);
-  var added = 0;
-  while (added < days) {
-    dt.setDate(dt.getDate() + 1);
-    if (dt.getDay() !== 0) { // 0 = Sunday
-      added++;
-    }
-  }
-  return dt;
-}
-
-// Actual + Lead Time jodkar Sunday skip karne ka function
-function calculateNextPlannedDate_(actualDate, leadTimeVal) {
-  var dt = new Date(actualDate.getTime());
-  var str = String(leadTimeVal || '').trim().toLowerCase();
-  var num = parseFloat(str.replace(/[^0-9.]/g, '')) || 1;
-  
-  if (str.indexOf('hour') !== -1 || str.indexOf('h') !== -1) {
-    dt.setHours(dt.getHours() + Math.round(num));
-    if (dt.getDay() === 0) { // Agar Sunday aa jaye toh Monday
-      dt.setDate(dt.getDate() + 1);
-    }
-  } else {
-    var days = Math.max(1, Math.round(num));
-    var added = 0;
-    while (added < days) {
-      dt.setDate(dt.getDate() + 1);
-      if (dt.getDay() !== 0) { // 0 = Sunday
-        added++;
-      }
-    }
-  }
-  return dt;
 }
 
 /**

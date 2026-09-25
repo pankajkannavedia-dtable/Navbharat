@@ -1585,6 +1585,20 @@
     return !!(res && res.success);
   };
 
+  // Reconstructs the compact {headers, rows} wire format (array-of-arrays,
+  // used to keep large sheet payloads small) back into the array-of-objects
+  // shape all existing code expects, so nothing downstream has to change.
+  window.expandCompactRows_ = function(res) {
+    if (Array.isArray(res.data)) return res.data; // backward compatible if server ever returns the old shape
+    const headers = res.headers || [];
+    const rows = res.rows || [];
+    return rows.map(function(rowArr) {
+      const obj = {};
+      for (let i = 0; i < headers.length; i++) obj[headers[i]] = rowArr[i];
+      return obj;
+    });
+  };
+
   window.formatDateForInput = function(val) {
     if (!val) return '';
     if (val instanceof Date && !isNaN(val.getTime())) {
@@ -2571,8 +2585,9 @@
     google.script.run
       .withSuccessHandler(function(res) {
         if (window.gasOk(res)) {
-          window._allDashRawDataUnfiltered = res.data;
-          window.allDashRawData = res.data;
+          const expanded = window.expandCompactRows_(res);
+          window._allDashRawDataUnfiltered = expanded;
+          window.allDashRawData = expanded;
         } else console.error("Sales err:", res.message);
         markDone(function() { salesDone = true; });
       })
