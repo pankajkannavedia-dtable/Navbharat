@@ -1,0 +1,552 @@
+﻿<div class="h-full flex flex-col animate-fadeIn relative" id="usersModuleContainer">
+  <!-- Banner Header -->
+  <div class="relative p-4 sm:px-6 shadow-lg shrink-0 rounded-b-[2rem] z-30 pb-4 -mt-4 sm:-mt-6 -mx-4 sm:-mx-6" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+    <div class="relative z-10 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-sm text-white">
+          <i class="fas fa-users text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-black text-white font-display">User Management</h1>
+          <p class="text-[10px] text-white/80 font-bold uppercase tracking-wider mt-0.5">Hi, <span class="headerUserName">User</span> (<span class="headerUserRole">Role</span>)</p>
+        </div>
+        <button onclick="logout()" class="ml-2 w-9 h-9 rounded-xl bg-white/20 hover:bg-red-500/80 border border-white/30 text-white flex items-center justify-center transition-all shadow-sm" title="Log Out">
+          <i class="fas fa-sign-out-alt text-sm"></i>
+        </button>
+      </div>
+      <script>
+        setTimeout(() => {
+          const u = localStorage.getItem('erp_logged_user') || 'User';
+          const r = localStorage.getItem('erp_logged_role') || '';
+          document.querySelectorAll('.headerUserName').forEach(e => e.innerText = u);
+          document.querySelectorAll('.headerUserRole').forEach(e => e.innerText = r);
+        }, 50);
+      </script>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/70"></i>
+          <input type="text" id="usersSearchInput" placeholder="Search..." onkeyup="window.searchUsers()" class="w-full sm:w-48 pl-8 pr-3 py-2 text-sm border border-white/30 rounded-xl focus:ring-2 focus:ring-white focus:border-white bg-white/20 text-white placeholder-white/70 outline-none transition-all shadow-sm backdrop-blur-md">
+        </div>
+        <button onclick="window.openUserModal()" class="px-4 py-2 bg-white text-green-600 hover:bg-green-50 font-bold rounded-xl shadow-sm transition-all flex items-center gap-2">
+          <i class="fas fa-plus"></i> Add User
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="flex-1 overflow-y-auto mt-4 pb-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden relative">
+      <div id="usersLoader" class="absolute inset-0 bg-white/80 dark:bg-slate-900/80 z-20 flex items-center justify-center backdrop-blur-sm">
+         <i class="fas fa-circle-notch fa-spin text-3xl text-green-500"></i>
+      </div>
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-gray-50 dark:bg-slate-800/80 border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider">
+            <tr>
+              <th class="p-4">Username</th>
+              <th class="p-4">Email</th>
+              <th class="p-4">Password</th>
+              <th class="p-4">Role</th>
+              <th class="p-4">Page Visibility</th>
+              <th class="p-4 text-center w-24">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody" class="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+             <!-- Rows injected here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div id="userModalOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity" onclick="window.closeUserModal()"></div>
+<div id="userModal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1.5rem)] max-w-3xl max-h-[92vh] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl z-[60] hidden scale-95 opacity-0 transition-all flex flex-col overflow-hidden border border-green-100 dark:border-gray-800">
+  <div class="px-6 pt-5 pb-4 shrink-0 bg-green-50 dark:from-slate-800 dark:to-slate-800">
+    <div class="flex justify-between items-start gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-2xl text-white flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <div>
+          <h2 id="userModalTitle" class="text-xl font-bold text-green-600 dark:text-green-300 font-display">Add User</h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Create a login and choose which pages they can open</p>
+        </div>
+      </div>
+      <button onclick="window.closeUserModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/80 dark:hover:bg-slate-700 border border-gray-200 dark:border-gray-700 transition-colors"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+
+  <div class="px-6 pb-4 overflow-y-auto flex-1 space-y-5">
+    <input type="hidden" id="userOriginalUsername">
+    <input type="hidden" id="userRole" value="User">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="flex items-center gap-2 text-[11px] font-bold text-green-700 dark:text-green-300 mb-1.5 uppercase tracking-wider">
+          <i class="fas fa-user text-[10px]"></i> Username *
+        </label>
+        <div class="relative">
+          <i class="fas fa-id-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input type="text" id="userUsername" placeholder="e.g. John Doe" class="w-full pl-9 pr-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-green-400/30 focus:border-green-500 outline-none bg-white dark:bg-slate-800 text-gray-800 dark:text-white font-medium shadow-sm transition-all">
+        </div>
+      </div>
+      <div>
+        <label class="flex items-center gap-2 text-[11px] font-bold text-green-700 dark:text-green-300 mb-1.5 uppercase tracking-wider">
+          <i class="fas fa-lock text-[10px]"></i> Password *
+        </label>
+        <div class="relative">
+          <i class="fas fa-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input type="text" id="userPassword" placeholder="Login password" class="w-full pl-9 pr-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-green-400/30 focus:border-green-500 outline-none bg-white dark:bg-slate-800 text-gray-800 dark:text-white font-medium shadow-sm transition-all">
+        </div>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="flex items-center gap-2 text-[11px] font-bold text-green-700 dark:text-green-300 mb-1.5 uppercase tracking-wider">
+          <i class="fas fa-envelope text-[10px]"></i> Email
+        </label>
+        <div class="relative">
+          <i class="fas fa-at absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input type="email" id="userEmail" placeholder="name@company.com" class="w-full pl-9 pr-3 py-2.5 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-green-400/30 focus:border-green-500 outline-none bg-white dark:bg-slate-800 text-gray-800 dark:text-white font-medium shadow-sm transition-all">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <label class="flex items-center gap-2 text-[11px] font-bold text-green-700 dark:text-green-300 mb-2 uppercase tracking-wider">
+        <i class="fas fa-shield-halved text-[10px]"></i> Role *
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" id="roleCardUser" onclick="window.setUserRole('User')" class="role-card text-left p-4 rounded-2xl border-2 border-green-500 bg-green-50 dark:bg-green-900/20 shadow-sm transition-all">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+              <i class="fas fa-user"></i>
+            </div>
+            <div>
+              <div class="font-bold text-gray-800 dark:text-white">User</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">Sees only assigned pages</div>
+            </div>
+          </div>
+        </button>
+        <button type="button" id="roleCardAdmin" onclick="window.setUserRole('Admin')" class="role-card text-left p-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 shadow-sm transition-all">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300 flex items-center justify-center shrink-0">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+              <div class="font-bold text-gray-800 dark:text-white">Admin</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">Full access to every page</div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div id="userPageVisibilitySection">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <label class="flex items-center gap-2 text-[11px] font-bold text-green-700 dark:text-green-300 uppercase tracking-wider">
+          <i class="fas fa-table-cells-large text-[10px]"></i> Page Visibility
+        </label>
+        <div id="pageVisibilityActions" class="flex items-center gap-2">
+          <button type="button" onclick="window.setAllUserPages(true)" class="px-3 py-1 text-xs font-bold rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
+            <i class="fas fa-check mr-1"></i> All
+          </button>
+          <button type="button" onclick="window.setAllUserPages(false)" class="px-3 py-1 text-xs font-bold rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+            <i class="far fa-square mr-1"></i> None
+          </button>
+        </div>
+      </div>
+      <div id="userPageGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <p id="userPageHint" class="text-xs text-gray-500 dark:text-gray-400 mt-3">Tap a page to show or hide it for this user. Unselected pages stay hidden.</p>
+    </div>
+  </div>
+
+  <div class="p-4 border-t border-green-100 dark:border-gray-800 bg-white/70 dark:bg-slate-800/80 flex justify-end gap-3 shrink-0">
+    <button onclick="window.closeUserModal()" class="px-4 py-2 font-bold text-gray-600 bg-white hover:bg-gray-100 dark:bg-slate-700 dark:text-gray-300 dark:hover:bg-slate-600 border border-gray-200 dark:border-gray-600 rounded-xl transition-all shadow-sm">Cancel</button>
+    <button onclick="window.saveUser()" id="btnSaveUser" class="px-5 py-2 font-bold text-white rounded-xl transition-all shadow-md flex items-center gap-2 hover:opacity-90" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+      <i class="fas fa-save"></i> Save User
+    </button>
+  </div>
+</div>
+
+<script>
+  window.allUsersData = [];
+  window.selectedUserPages = [];
+  window.savedUserPagesBeforeAdmin = [];
+
+  window.getAppPages = function() {
+    if (Array.isArray(window.APP_PAGES) && window.APP_PAGES.length) return window.APP_PAGES;
+    return [
+      { id: 'dashboard', title: 'Dashboard', icon: 'fa-border-all' },
+      { id: 'sales', title: 'Sales', icon: 'fa-chart-line' },
+      { id: 'leadToSales', title: 'Lead to Sales', icon: 'fa-funnel-dollar' },
+      { id: 'matrixFms', title: 'Matrix FMS', icon: 'fa-project-diagram' },
+      { id: 'clientDatabaseFms', title: 'Client Database FMS', icon: 'fa-address-book' },
+      { id: 'expenseVsSales', title: 'Expense vs Sales', icon: 'fa-balance-scale' },
+      { id: 'meca', title: 'Meca', icon: 'fa-cogs' },
+      { id: 'users', title: 'Users', icon: 'fa-users' },
+      { id: 'salesReport', title: 'Sales Reports', icon: 'fa-file-invoice-dollar' },
+      { id: 'office', title: 'Office', icon: 'fa-building' },
+      { id: 'metrixReport', title: 'Metrix Report', icon: 'fa-chart-bar' },
+      { id: 'serviceReport', title: 'Service Report', icon: 'fa-screwdriver-wrench' },
+      { id: 'interiorReport', title: 'Interior Report', icon: 'fa-couch' },
+      { id: 'test', title: 'Test', icon: 'fa-vial' }
+    ];
+  };
+
+  window.getAllPageIds = function() {
+    return window.getAppPages().map(p => p.id);
+  };
+
+  window.isAdminUserRole = function(role) {
+    const r = String(role || '').trim().toLowerCase();
+    return r === 'admin' || r === 'super admin';
+  };
+
+  window.normalizePageIds = function(value, role) {
+    if (window.isAdminUserRole(role)) return window.getAllPageIds();
+    if (Array.isArray(value)) {
+      const known = window.getAllPageIds();
+      return value.map(v => String(v || '').trim()).filter(v => known.indexOf(v) !== -1);
+    }
+    const raw = String(value || '').trim();
+    if (!raw) return [];
+    if (raw.toLowerCase() === 'all' || raw === '*') return window.getAllPageIds();
+    const known = window.getAllPageIds();
+    const titles = {};
+    window.getAppPages().forEach(p => {
+      titles[p.id.toLowerCase()] = p.id;
+      titles[p.title.toLowerCase()] = p.id;
+      titles[p.title.toLowerCase().replace(/\s+/g, '')] = p.id;
+    });
+    return raw.split(/[,;|]/).map(part => {
+      const key = String(part || '').trim().toLowerCase();
+      return titles[key] || titles[key.replace(/\s+/g, '')] || '';
+    }).filter(id => id && known.indexOf(id) !== -1);
+  };
+
+  window.searchUsers = function() {
+    const term = document.getElementById('usersSearchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#usersTableBody tr');
+    rows.forEach(row => {
+       const text = row.textContent.toLowerCase();
+       if (text.includes(term)) {
+          row.style.display = '';
+       } else {
+          row.style.display = 'none';
+       }
+    });
+  };
+
+  window.loadUsersData = function() {
+    const loader = document.getElementById('usersLoader');
+    if(loader) loader.classList.remove('hidden');
+    
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if(res.success) {
+          let raw = res.data;
+          const loggedRole = (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase();
+          const loggedUser = (localStorage.getItem('erp_logged_user') || '').trim().toLowerCase();
+          
+          if (loggedRole && loggedRole !== 'admin' && loggedRole !== 'super admin') {
+            raw = raw.filter(row => {
+              const uName = (row['Username'] || '').trim().toLowerCase();
+              return uName === loggedUser;
+            });
+            const addBtn = document.querySelector('button[onclick="window.openUserModal()"]');
+            if(addBtn) addBtn.style.display = 'none';
+          }
+          
+          window.allUsersData = raw;
+          window.renderUsersTable();
+        } else {
+          alert('Error loading users: ' + res.message);
+        }
+        if(loader) loader.classList.add('hidden');
+      })
+      .withFailureHandler(function(err) {
+        alert('Server error loading users.');
+        if(loader) loader.classList.add('hidden');
+      })
+      .getAllUsers();
+  };
+
+  window.renderUsersTable = function() {
+    const tbody = document.getElementById('usersTableBody');
+    if(!tbody) return;
+    
+    if(window.allUsersData.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-400 font-medium">No users found</td></tr>`;
+      return;
+    }
+    
+    let html = '';
+    window.allUsersData.forEach((u, idx) => {
+      let roleClass = 'bg-gray-100 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700';
+      if(u.Role === 'Admin') roleClass = 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800';
+      const pageIds = window.normalizePageIds(u.PageVisibility || u.pages, u.Role);
+      const pageTitles = window.getAppPages().filter(p => pageIds.indexOf(p.id) !== -1).map(p => p.title);
+      const pageLabel = window.isAdminUserRole(u.Role)
+        ? 'All pages'
+        : (pageTitles.length ? pageTitles.slice(0, 3).join(', ') + (pageTitles.length > 3 ? ' +' + (pageTitles.length - 3) : '') : 'None');
+      
+      html += `
+        <tr class="hover:bg-gray-50/80 dark:hover:bg-slate-800/80 transition-colors group">
+          <td class="p-4 font-bold text-gray-800 dark:text-gray-200">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300 flex items-center justify-center font-bold shadow-sm shrink-0">
+                ${(u.Username||'U').charAt(0).toUpperCase()}
+              </div>
+              ${u.Username}
+            </div>
+          </td>
+          <td class="p-4 text-sm text-gray-700 dark:text-gray-200">
+            ${u.Email || ''}
+          </td>
+          <td class="p-4 font-mono text-gray-600 dark:text-gray-400">
+            <div class="flex items-center gap-2">
+              <span class="obscured-pass text-xl leading-none translate-y-1">••••••••</span>
+              <span class="actual-pass hidden text-sm">${u.Password}</span>
+              <button onclick="window.toggleUserPass(this)" class="text-gray-400 hover:text-green-500 transition-colors p-1" title="Toggle Visibility">
+                 <i class="far fa-eye text-xs"></i>
+              </button>
+            </div>
+          </td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 text-xs font-bold rounded-md border ${roleClass}">${u.Role || 'User'}</span>
+          </td>
+          <td class="p-4 text-xs text-gray-600 dark:text-gray-300" title="${pageTitles.join(', ')}">
+            ${pageLabel}
+          </td>
+          <td class="p-4 text-center">
+            <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onclick="window.editUser(${idx})" class="w-8 h-8 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50 flex items-center justify-center transition-colors" title="Edit User">
+                <i class="fas fa-pen text-xs"></i>
+              </button>
+              <button onclick="window.deleteUser('${u.Username}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50 flex items-center justify-center transition-colors" title="Delete User">
+                <i class="fas fa-trash-alt text-xs"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  };
+  
+  window.toggleUserPass = function(btn) {
+      const container = btn.closest('div');
+      const obs = container.querySelector('.obscured-pass');
+      const act = container.querySelector('.actual-pass');
+      const icon = btn.querySelector('i');
+      if(obs.classList.contains('hidden')) {
+          obs.classList.remove('hidden');
+          act.classList.add('hidden');
+          icon.className = 'far fa-eye text-xs';
+      } else {
+          obs.classList.add('hidden');
+          act.classList.remove('hidden');
+          icon.className = 'far fa-eye-slash text-xs';
+      }
+  };
+
+  window.setUserRole = function(role) {
+    const prevRole = document.getElementById('userRole').value;
+    document.getElementById('userRole').value = role;
+    const userCard = document.getElementById('roleCardUser');
+    const adminCard = document.getElementById('roleCardAdmin');
+    const selected = 'role-card text-left p-4 rounded-2xl border-2 border-green-500 bg-green-50 dark:bg-green-900/20 shadow-sm transition-all';
+    const idle = 'role-card text-left p-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 shadow-sm transition-all';
+    if (role === 'Admin') {
+      if (prevRole !== 'Admin') {
+        window.savedUserPagesBeforeAdmin = window.selectedUserPages.slice();
+      }
+      adminCard.className = selected;
+      userCard.className = idle;
+      window.selectedUserPages = window.getAllPageIds();
+    } else {
+      if (prevRole === 'Admin' && Array.isArray(window.savedUserPagesBeforeAdmin)) {
+        window.selectedUserPages = window.savedUserPagesBeforeAdmin.slice();
+      }
+      userCard.className = selected;
+      adminCard.className = idle;
+    }
+    window.renderUserPageGrid();
+  };
+
+  window.setAllUserPages = function(on) {
+    if (window.isAdminUserRole(document.getElementById('userRole').value)) return;
+    window.selectedUserPages = on ? window.getAllPageIds() : [];
+    window.renderUserPageGrid();
+  };
+
+  window.toggleUserPage = function(pageId) {
+    if (window.isAdminUserRole(document.getElementById('userRole').value)) return;
+    const idx = window.selectedUserPages.indexOf(pageId);
+    if (idx === -1) window.selectedUserPages.push(pageId);
+    else window.selectedUserPages.splice(idx, 1);
+    window.renderUserPageGrid();
+  };
+
+  window.renderUserPageGrid = function() {
+    const grid = document.getElementById('userPageGrid');
+    const hint = document.getElementById('userPageHint');
+    const actions = document.getElementById('pageVisibilityActions');
+    if (!grid) return;
+    const isAdmin = window.isAdminUserRole(document.getElementById('userRole').value);
+    if (actions) actions.classList.toggle('hidden', isAdmin);
+    if (hint) {
+      hint.innerText = isAdmin
+        ? 'Admin accounts can open every page automatically.'
+        : 'Tap a page to show or hide it for this user. Unselected pages stay hidden.';
+    }
+    grid.innerHTML = window.getAppPages().map(page => {
+      const selected = isAdmin || window.selectedUserPages.indexOf(page.id) !== -1;
+      const tileClass = selected
+        ? 'relative text-center p-3 rounded-2xl border-2 border-green-500 bg-white dark:bg-slate-800 shadow-sm transition-all'
+        : 'relative text-center p-3 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 shadow-sm transition-all opacity-80';
+      const iconWrap = selected ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-500 dark:bg-slate-700 dark:text-gray-300';
+      const check = selected
+        ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full text-white flex items-center justify-center text-[10px]" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);"><i class="fas fa-check"></i></span>'
+        : '';
+      const disabled = isAdmin ? 'opacity-90 cursor-default' : 'cursor-pointer hover:-translate-y-0.5';
+      return `
+        <button type="button" onclick="window.toggleUserPage('${page.id}')" class="${tileClass} ${disabled}">
+          ${check}
+          <div class="w-10 h-10 mx-auto mb-2 rounded-xl ${iconWrap} flex items-center justify-center">
+            <i class="fas ${page.icon}"></i>
+          </div>
+          <div class="text-xs font-bold text-gray-800 dark:text-gray-100 leading-tight">${page.title}</div>
+        </button>
+      `;
+    }).join('');
+  };
+
+  window.openUserModal = function(user = null) {
+    const modal = document.getElementById('userModal');
+    const overlay = document.getElementById('userModalOverlay');
+    
+    if(user) {
+      document.getElementById('userModalTitle').innerText = 'Edit User';
+      document.getElementById('userOriginalUsername').value = user.Username;
+      document.getElementById('userUsername').value = user.Username;
+      document.getElementById('userEmail').value = user.Email || '';
+      document.getElementById('userPassword').value = user.Password;
+      document.getElementById('userRole').value = '';
+      window.savedUserPagesBeforeAdmin = [];
+      window.selectedUserPages = Array.isArray(user.pages)
+        ? user.pages.slice()
+        : window.normalizePageIds(user.PageVisibility, user.Role);
+      window.setUserRole(user.Role || 'User');
+    } else {
+      document.getElementById('userModalTitle').innerText = 'Add User';
+      document.getElementById('userOriginalUsername').value = '';
+      document.getElementById('userUsername').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userPassword').value = '';
+      document.getElementById('userRole').value = '';
+      window.savedUserPagesBeforeAdmin = [];
+      window.selectedUserPages = [];
+      window.setUserRole('User');
+    }
+    
+    overlay.classList.remove('hidden');
+    modal.classList.remove('hidden');
+    
+    // Animate in
+    setTimeout(() => {
+      overlay.classList.remove('opacity-0');
+      modal.classList.remove('opacity-0', 'scale-95');
+      modal.classList.add('opacity-100', 'scale-100');
+    }, 10);
+  };
+
+  window.closeUserModal = function() {
+    const modal = document.getElementById('userModal');
+    const overlay = document.getElementById('userModalOverlay');
+    
+    overlay.classList.add('opacity-0');
+    modal.classList.remove('opacity-100', 'scale-100');
+    modal.classList.add('opacity-0', 'scale-95');
+    
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+      modal.classList.add('hidden');
+    }, 300);
+  };
+
+  window.editUser = function(index) {
+    const user = window.allUsersData[index];
+    if(user) window.openUserModal(user);
+  };
+
+  window.saveUser = function() {
+    const originalUsername = document.getElementById('userOriginalUsername').value;
+    const username = document.getElementById('userUsername').value.trim();
+    const password = document.getElementById('userPassword').value;
+    const role = document.getElementById('userRole').value;
+    const email = (document.getElementById('userEmail') || {}).value || '';
+    const pageIds = window.isAdminUserRole(role) ? window.getAllPageIds() : window.selectedUserPages.slice();
+    
+    if(!username || !password) {
+      alert('Username and Password are required!');
+      return;
+    }
+    
+    const btn = document.getElementById('btnSaveUser');
+    const ogHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+    
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerHTML = ogHtml;
+        if(res.success) {
+          window.closeUserModal();
+          window.loadUsersData();
+        } else {
+          alert('Error: ' + res.message);
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerHTML = ogHtml;
+        alert('Server Error saving user.');
+      })
+      .saveUserRecord(originalUsername, {
+        Username: username,
+        Email: email,
+        Password: password,
+        Role: role,
+        PageVisibility: window.isAdminUserRole(role) ? 'all' : pageIds.join(',')
+      });
+  };
+
+  window.deleteUser = function(username) {
+    if(!confirm('Are you sure you want to delete the user "' + username + '"?')) return;
+    
+    const loader = document.getElementById('usersLoader');
+    if(loader) loader.classList.remove('hidden');
+    
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if(res.success) {
+          window.loadUsersData();
+        } else {
+          alert('Error: ' + res.message);
+          if(loader) loader.classList.add('hidden');
+        }
+      })
+      .withFailureHandler(function(err) {
+        alert('Server Error deleting user.');
+        if(loader) loader.classList.add('hidden');
+      })
+      .deleteUserRecord(username);
+  };
+
+  // Init
+  window.loadUsersData();
+</script>

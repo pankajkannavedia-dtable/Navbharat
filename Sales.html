@@ -1,0 +1,1400 @@
+﻿  <style>
+    /* Sales Module Styles */
+    .sales-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Drawer CSS */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      max-width: 1000px;
+      height: 100vh;
+      transition: right 0.3s ease-in-out;
+      z-index: 60;
+      background: var(--panel-bg);
+      backdrop-filter: blur(25px);
+      border-left: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+    }
+    .dark .drawer { box-shadow: -10px 0 40px rgba(0,0,0,0.5); }
+    .drawer.open { right: 0; }
+    
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 50;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+    /* Product Row Hover Action */
+    .product-row-wrapper:hover .product-remove-btn { display: flex !important; }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      80% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    
+    /* Filter List Scrollbar */
+    .filter-list::-webkit-scrollbar { width: 4px; }
+    .filter-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+    .dark .filter-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+    
+    .page-btn {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .page-btn.active {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);
+      color: white; box-shadow: 0 2px 8px rgba(45,92,0,0.3);
+    }
+    .page-btn:not(.active):hover { background: rgba(0,0,0,0.05); }
+    .dark .page-btn:not(.active):hover { background: rgba(255,255,255,0.05); color: white; }
+  </style>
+
+  <div class="h-full flex flex-col animate-fadeIn pb-4 relative">
+    
+    <!-- Orange Banner Header -->
+    <div id="salesBanner" class="relative bg-[#2d5c00] p-4 sm:px-6 sm:pt-4 sm:pb-12 shadow-lg overflow-hidden shrink-0 rounded-b-[3rem] transition-all duration-300 opacity-0">
+      <!-- Decorative elements -->
+      <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+      <div class="absolute bottom-0 left-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl translate-y-1/2 pointer-events-none"></div>
+      
+      <div class="relative z-10 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-sm shrink-0">
+            <i class="fas fa-chart-line text-xl text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-black text-white font-display tracking-tight leading-tight">
+              Sales Management
+            </h1>
+            <p class="text-[10px] text-white/80 font-bold uppercase tracking-wider mt-0.5">Hi, <span class="headerUserName">User</span> (<span class="headerUserRole">Role</span>)</p>
+          </div>
+          <button onclick="logout()" class="ml-2 w-9 h-9 rounded-xl bg-white/20 hover:bg-red-500/80 border border-white/30 text-white flex items-center justify-center transition-all shadow-sm" title="Log Out">
+            <i class="fas fa-sign-out-alt text-sm"></i>
+          </button>
+        </div>
+        <script>
+          setTimeout(() => {
+            const u = localStorage.getItem('erp_logged_user') || 'User';
+            const r = localStorage.getItem('erp_logged_role') || '';
+            document.querySelectorAll('.headerUserName').forEach(e => e.innerText = u);
+            document.querySelectorAll('.headerUserRole').forEach(e => e.innerText = r);
+          }, 50);
+        </script>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="window.fetchSalesData()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm" title="Refresh">
+            <i class="fas fa-sync-alt text-sm"></i>
+          </button>
+          <button onclick="window.openFilterDrawer()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm relative">
+            <i class="fas fa-filter text-sm"></i> Filter
+            <span id="filterCountBadge" class="hidden absolute -top-2 -right-2 bg-blue-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm">0</span>
+          </button>
+          <button onclick="window.downloadSalesTemplate()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-file-csv text-sm"></i> Template
+          </button>
+          <button onclick="document.getElementById('salesImportInput').click()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-upload text-sm"></i> Import
+          </button>
+          <input type="file" id="salesImportInput" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="hidden" onchange="window.handleSalesImport(event)">
+          <button onclick="window.exportSalesCSV()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-download text-sm"></i> Export
+          </button>
+          <button onclick="window.openSalesDrawer()" class="px-4 py-2 rounded-xl bg-white text-green-600 hover:bg-gray-50 transition-colors font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-95">
+            <i class="fas fa-plus text-sm"></i> Add Bill
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlapping Summary Tiles (Pills) -->
+    <div class="px-2 sm:px-6 relative z-20 -mt-10 flex justify-center w-full">
+      <div class="flex flex-nowrap overflow-x-auto gap-4 pb-4 hide-scrollbar w-full xl:w-auto xl:justify-center" id="salesSummaryTiles">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <!-- Search & Pagination Bar -->
+    <div class="sales-panel rounded-2xl p-4 sm:p-5 flex flex-col xl:flex-row items-center justify-between gap-4 mt-2 mb-4 shrink-0">
+      <!-- Search Bar -->
+      <div class="relative w-full xl:max-w-sm">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" id="salesSearchInput" placeholder="Quick search..." 
+          class="w-full pl-11 pr-4 py-2.5 rounded-xl outline-none transition-all text-sm font-medium bg-transparent border border-gray-200 dark:border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-gray-800 dark:text-white"
+          onkeyup="window.filterSalesTable()">
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-end">
+        <div class="text-gray-500 dark:text-gray-400 font-medium font-body text-xs mr-2 hidden sm:block" id="salesPageInfo">Showing 0 to 0 of 0</div>
+        <div class="flex items-center gap-1 bg-gray-50 dark:bg-slate-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700" id="salesPaginationControls"></div>
+      </div>
+    </div>
+
+    <!-- Content Container (Cards View) -->
+    <div class="flex-1 overflow-y-auto relative rounded-2xl">
+      <div id="salesLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm hidden rounded-2xl">
+        <i class="fas fa-circle-notch fa-spin text-3xl mb-2" style="color: var(--accent-gold);"></i>
+        <p class="text-sm font-medium text-gray-800 dark:text-gray-200 font-body">Syncing Bills...</p>
+      </div>
+      
+      <!-- Cards Grid -->
+      <div id="salesCardsContainer" class="flex flex-col gap-4 p-1">
+        <!-- Cards injected via JS -->
+      </div>
+      
+      <!-- Empty State -->
+      <div id="salesEmptyState" class="hidden flex flex-col items-center justify-center h-64 text-center">
+        <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500 text-2xl">
+          <i class="fas fa-box-open"></i>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 font-medium">No bills found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Overlay -->
+  <div id="drawerOverlay" class="drawer-overlay" onclick="window.closeAllDrawers()"></div>
+
+  <!-- Add/Edit Bill Drawer -->
+  <div id="salesDrawer" class="drawer">
+    <div class="p-5 border-b flex justify-between items-center bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <h2 id="salesDrawerTitle" class="text-xl font-bold font-display tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-file-invoice text-green-500"></i> Add New Bill
+      </h2>
+      <button onclick="window.closeSalesDrawer()" class="text-gray-400 hover:text-red-500 transition-colors w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-6 relative">
+      <div id="drawerLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm hidden">
+        <i class="fas fa-circle-notch fa-spin text-3xl mb-2" style="color: var(--accent-gold);"></i>
+      </div>
+      
+      <form id="salesForm" onsubmit="window.submitSalesForm(event)">
+        <!-- Master Fields -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border shadow-sm mb-6" style="border-color: var(--panel-border);">
+          <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-wider mb-4 border-b pb-2 dark:border-gray-700">Master Details</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Bill No</label><input type="text" id="master_BillNo" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white" required autocomplete="off"></div>
+            <div><label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">DocDate</label><input type="date" id="master_DocDate" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white" required></div>
+            <div><label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Party</label><input type="text" id="master_Party" list="dl_parties" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white" autocomplete="off" onchange="window.autoFillAgent(this.value)"></div>
+            <div><label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Agent</label><input type="text" id="master_Agent" list="dl_agents" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white" autocomplete="off"></div>
+          </div>
+        </div>
+        
+        <!-- Detail Rows (Products) -->
+        <div class="flex justify-between items-center mb-4 mt-2">
+          <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-wider">Products List</h3>
+          <button type="button" onclick="window.addProductRow()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 shadow-sm">
+            <i class="fas fa-plus"></i> Add Product
+          </button>
+        </div>
+        
+        <div id="productRowsContainer" class="flex flex-col gap-4">
+          <!-- Rows injected via JS -->
+        </div>
+        
+        <!-- Error Message -->
+        <div id="salesFormError" class="mt-5 text-red-500 text-sm hidden p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 font-medium"></div>
+      </form>
+    </div>
+    
+    <div class="p-5 border-t flex justify-end gap-3 bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <button type="button" onclick="window.closeSalesDrawer()" class="px-5 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 shadow-sm">Cancel</button>
+      <button type="submit" form="salesForm" id="salesSubmitBtn" class="px-6 py-2.5 rounded-xl text-sm font-medium text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+        <i class="fas fa-save"></i> Save Bill
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Drawer -->
+  <div id="filterDrawer" class="drawer" style="max-width: 450px;">
+    <div class="p-5 border-b flex justify-between items-center bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <h2 class="text-lg font-bold font-display tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-filter text-blue-500"></i> Advanced Filters
+      </h2>
+      <button onclick="window.closeFilterDrawer()" class="text-gray-400 hover:text-red-500 transition-colors w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+      
+      <!-- Bill No Filter -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 uppercase tracking-wider"><i class="fas fa-hashtag text-gray-400 mr-1"></i> Bill No</label>
+        <div class="relative filter-dropdown-container">
+          <input type="text" placeholder="Select or Search Bill No..." onkeyup="window.searchFilterList('filterBillNoList', this.value)" onclick="window.openFilterDropdown('filterBillNoList')" class="w-full px-3 py-2 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white cursor-pointer">
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs transition-transform duration-200"></i>
+          <div id="filterBillNoList" class="filter-list filter-list-dropdown hidden absolute z-[60] left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-56 overflow-y-auto flex-col p-2 gap-1"></div>
+        </div>
+      </div>
+      
+      <!-- Party Filter -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 uppercase tracking-wider"><i class="fas fa-building text-gray-400 mr-1"></i> Party</label>
+        <div class="relative filter-dropdown-container">
+          <input type="text" placeholder="Select or Search Party..." onkeyup="window.searchFilterList('filterPartyList', this.value)" onclick="window.openFilterDropdown('filterPartyList')" class="w-full px-3 py-2 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white cursor-pointer">
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs transition-transform duration-200"></i>
+          <div id="filterPartyList" class="filter-list filter-list-dropdown hidden absolute z-[60] left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-56 overflow-y-auto flex-col p-2 gap-1"></div>
+        </div>
+      </div>
+      
+      <!-- Agent Filter -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 uppercase tracking-wider"><i class="fas fa-user-tie text-gray-400 mr-1"></i> Agent</label>
+        <div class="relative filter-dropdown-container">
+          <input type="text" placeholder="Select or Search Agent..." onkeyup="window.searchFilterList('filterAgentList', this.value)" onclick="window.openFilterDropdown('filterAgentList')" class="w-full px-3 py-2 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white cursor-pointer">
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs transition-transform duration-200"></i>
+          <div id="filterAgentList" class="filter-list filter-list-dropdown hidden absolute z-[60] left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-56 overflow-y-auto flex-col p-2 gap-1"></div>
+        </div>
+      </div>
+      
+      <!-- Product Filter -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 uppercase tracking-wider"><i class="fas fa-box text-gray-400 mr-1"></i> Product</label>
+        <div class="relative filter-dropdown-container">
+          <input type="text" placeholder="Select or Search Product..." onkeyup="window.searchFilterList('filterProductList', this.value)" onclick="window.openFilterDropdown('filterProductList')" class="w-full px-3 py-2 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white cursor-pointer">
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs transition-transform duration-200"></i>
+          <div id="filterProductList" class="filter-list filter-list-dropdown hidden absolute z-[60] left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-56 overflow-y-auto flex-col p-2 gap-1"></div>
+        </div>
+      </div>
+      
+    </div>
+    <div class="p-5 border-t flex justify-end gap-3 bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <button type="button" onclick="window.clearFilters()" class="px-5 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 shadow-sm">Clear All</button>
+      <button type="button" onclick="window.applyFilters()" class="px-6 py-2.5 rounded-xl text-sm font-medium text-white shadow-md transition-all bg-blue-600 hover:bg-blue-700 flex items-center gap-2"><i class="fas fa-check"></i> Apply Filters</button>
+    </div>
+  </div>
+
+  <!-- Animated Success Modal -->
+  <div id="successModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-gray-900/60 backdrop-blur-sm transition-opacity opacity-0">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 flex flex-col items-center shadow-2xl" id="successModalContent">
+      <div class="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-5 animate-pop">
+        <i class="fas fa-check text-4xl text-emerald-500"></i>
+      </div>
+      <h3 class="text-xl font-bold font-display tracking-tight text-gray-800 dark:text-white mb-2" id="successMsg">Bill Saved Successfully!</h3>
+      <button onclick="window.closeSuccessModal()" class="mt-4 px-6 py-2 rounded-xl bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors font-medium text-sm">Continue</button>
+    </div>
+  </div>
+
+  <!-- Datalists for Form Auto-completion -->
+  <datalist id="dl_parties"></datalist>
+  <datalist id="dl_agents"></datalist>
+  <datalist id="dl_products"></datalist>
+  <datalist id="dl_groups"></datalist>
+
+  <script>
+    window.parseNumber = function(val) {
+      if (val === undefined || val === null || val === '') return 0;
+      if (typeof val === 'number') return val;
+      let str = String(val).trim();
+      if (str === '-' || str === '--') return 0;
+      let isNegative = false;
+      if (str.startsWith('(') && str.endsWith(')')) {
+        isNegative = true;
+        str = str.slice(1, -1);
+      } else if (str.startsWith('-')) {
+        isNegative = true;
+        str = str.substring(1);
+      }
+      str = str.replace(/,/g, '').replace(/ /g, '').replace(/₹/g, '').replace(/Rs\.?/gi, '');
+      let num = parseFloat(str);
+      if (isNaN(num)) return 0;
+      return isNegative ? -num : num;
+    };
+
+    // --- State Management ---
+    window.allRawData = [];       
+    window.groupedBills = [];     
+    window.filteredBills = [];    
+    window.currentSalesPage = 1;
+    window.salesItemsPerPage = 5;
+    window.masterRates = {};      // { productName: rate } loaded from Master sheet
+    
+    window.uniqueParties = new Set();
+    window.uniqueAgents = new Set();
+    window.uniqueProducts = new Set();
+    window.uniqueGroups = new Set();
+    window.uniqueBillNos = new Set();
+    
+    window.activePartyFilters = new Set();
+    window.activeAgentFilters = new Set();
+    window.activeBillNoFilters = new Set();
+    window.activeProductFilters = new Set();
+
+    window.openFilterDropdown = function(id) {
+      document.querySelectorAll('.filter-list-dropdown').forEach(el => {
+        if (el.id !== id) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      
+      const dropdown = document.getElementById(id);
+      if (dropdown.classList.contains('hidden')) {
+        dropdown.classList.remove('hidden');
+        dropdown.classList.add('flex');
+      }
+    };
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.filter-dropdown-container')) {
+        document.querySelectorAll('.filter-list-dropdown').forEach(el => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+      }
+    });
+
+    window.initSalesModule = function() {
+      // Set current role state before loading data so UI controls can render correctly.
+      const loggedRole = (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase();
+      window.salesUserRole = loggedRole;
+      window.salesIsAdmin = loggedRole === 'admin';
+
+      // Load master product rates first, then sales data
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            window.masterRates = res.rates || {};
+          }
+        })
+        .getMasterRates();
+      window.fetchSalesData();
+    };
+    
+    // --- Data Fetching & Processing ---
+    window.fetchSalesData = function() {
+      document.getElementById('salesLoader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(function(res) {
+        if(res.success) {
+          let raw = res.data;
+          const loggedRole = (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase();
+          const loggedUser = (localStorage.getItem('erp_logged_user') || '').trim().toLowerCase();
+          window.salesUserRole = loggedRole;
+          window.salesIsAdmin = loggedRole === 'admin';
+          
+          if (!window.salesIsAdmin && loggedRole) {
+            raw = raw.filter(row => {
+              const agentName = (row['AGENT'] || '').trim().toLowerCase();
+              return agentName === loggedUser;
+            });
+          }
+          
+          window.allRawData = raw;
+          window.processDataIntoBills();
+        } else {
+          alert('Error: ' + res.message);
+        }
+        document.getElementById('salesLoader').classList.add('hidden');
+      }).getSalesSheetData();
+    };
+    
+    window.processDataIntoBills = function() {
+      const billsMap = new Map();
+      window.uniqueParties.clear();
+      window.uniqueAgents.clear();
+      window.uniqueProducts.clear();
+      window.uniqueGroups.clear();
+      window.uniqueBillNos.clear();
+      
+      window.allRawData.forEach(row => {
+        const billNo = row['Bill No'];
+        if (!billNo) return;
+        window.uniqueBillNos.add(billNo);
+        
+        if (!billsMap.has(billNo)) {
+          billsMap.set(billNo, {
+            billNo: billNo,
+            master: {
+              DocDate: row.DocDate || '',
+              Party: row.Party || '',
+              AGENT: row.AGENT || ''
+            },
+            products: [],
+            totalAmount: 0
+          });
+        }
+        
+        const bill = billsMap.get(billNo);
+        if(row.Party) { bill.master.Party = row.Party; window.uniqueParties.add(row.Party); }
+        if(row.AGENT) { bill.master.AGENT = row.AGENT; window.uniqueAgents.add(row.AGENT); }
+        if(row.DocDate) bill.master.DocDate = row.DocDate;
+        
+        const amt = window.parseNumber(row.Amount);
+        bill.totalAmount += amt;
+        
+        if(row.Product) window.uniqueProducts.add(row.Product);
+        if(row['PRODUCT GRP']) window.uniqueGroups.add(row['PRODUCT GRP']);
+        
+        bill.products.push({
+          UUID: row.UUID,
+          Product: row.Product || '',
+          'PRODUCT GRP': row['PRODUCT GRP'] || '',
+          Qty1: row.Qty1 || '',
+          Rate: row.Rate || '',
+          Amount: row.Amount || '',
+          'Purc Rate': row['Purc Rate'] || '',
+          'Profit %': row['Profit %'] || '',
+          'Profit Amount': row['Profit Amount'] || ''
+        });
+      });
+      
+      window.groupedBills = Array.from(billsMap.values());
+      window.populateFilterOptions();
+      window.populateDataLists();
+      window.applyFilters();
+    };
+
+    window.populateDataLists = function() {
+      const buildOptions = (set) => Array.from(set).filter(Boolean).sort().map(v => `<option value="${v}">`).join('');
+      document.getElementById('dl_parties').innerHTML = buildOptions(window.uniqueParties);
+      document.getElementById('dl_agents').innerHTML = buildOptions(window.uniqueAgents);
+      document.getElementById('dl_products').innerHTML = buildOptions(window.uniqueProducts);
+      document.getElementById('dl_groups').innerHTML = buildOptions(window.uniqueGroups);
+    };
+    
+    window.updateSummaryTiles = function() {
+      let tBills = window.filteredBills.length;
+      let tAmt = 0;
+      let tQty = 0;
+      let tProfit = 0;
+      
+      window.filteredBills.forEach(b => {
+        tAmt += b.totalAmount;
+        b.products.forEach(p => {
+          tQty += window.parseNumber(p.Qty1);
+          tProfit += window.parseNumber(p['Profit Amount']);
+        });
+      });
+      
+      const profitTileHTML = window.salesIsAdmin ? `
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[200px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 dark:bg-slate-700 flex items-center justify-center text-emerald-500 text-sm">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Profit</div>
+            <div class="text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none">₹ ${tProfit.toLocaleString('en-IN', {maximumFractionDigits:0})}</div>
+          </div>
+        </div>
+      ` : '';
+
+      const tilesHTML = `
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[200px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-slate-700 flex items-center justify-center text-blue-500 text-sm">
+            <i class="fas fa-file-invoice"></i>
+          </div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Bills</div>
+            <div class="text-lg font-black text-blue-700 dark:text-blue-400 leading-none">${tBills.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[200px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-slate-700 flex items-center justify-center text-green-500 text-sm">
+            <i class="fas fa-rupee-sign"></i>
+          </div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Amount</div>
+            <div class="text-lg font-black text-green-600 dark:text-green-400 leading-none">₹ ${tAmt.toLocaleString('en-IN', {maximumFractionDigits:0})}</div>
+          </div>
+        </div>
+        ${profitTileHTML}
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[200px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-purple-50 dark:bg-slate-700 flex items-center justify-center text-purple-500 text-sm">
+            <i class="fas fa-boxes"></i>
+          </div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Qty</div>
+            <div class="text-lg font-black text-purple-600 dark:text-purple-400 leading-none">${tQty.toLocaleString('en-IN', {maximumFractionDigits:0})}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('salesSummaryTiles').innerHTML = tilesHTML;
+    };
+
+    // --- Rendering UI ---
+    window.renderCards = function() {
+      const container = document.getElementById('salesCardsContainer');
+      const emptyState = document.getElementById('salesEmptyState');
+      container.innerHTML = '';
+      
+      const startIndex = (window.currentSalesPage - 1) * window.salesItemsPerPage;
+      const endIndex = startIndex + window.salesItemsPerPage;
+      const pageData = window.filteredBills.slice(startIndex, endIndex);
+      
+      if (window.filteredBills.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        
+        pageData.forEach(bill => {
+          let displayDate = bill.master.DocDate;
+          if (displayDate) {
+            try {
+              const d = new Date(displayDate);
+              if(!isNaN(d)) displayDate = d.toLocaleDateString();
+            } catch(e){}
+          } else {
+            displayDate = '-';
+          }
+          
+          const party = bill.master.Party || '-';
+          const agent = bill.master.AGENT || '-';
+          const productsCount = bill.products.length;
+          const purchaseHeaderHTML = window.salesIsAdmin ? `
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Purc Rate</th>
+          ` : '';
+          const profitHeaderHTML = window.salesIsAdmin ? `
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Profit %</th>
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Profit Amt</th>
+          ` : '';
+          
+          let productsHTML = '';
+          bill.products.forEach((p, idx) => {
+            const isHidden = idx >= 2 ? 'hidden extra-row' : '';
+            const purchaseCellHTML = window.salesIsAdmin ? `
+                <td class="p-2 whitespace-nowrap text-right text-gray-400">${p['Purc Rate'] || '-'}</td>
+            ` : '';
+            const profitCellsHTML = window.salesIsAdmin ? `
+                <td class="p-2 whitespace-nowrap text-right text-gray-400">${p['Profit %'] || '-'}</td>
+                <td class="p-2 whitespace-nowrap text-right text-gray-400">${p['Profit Amount'] || '-'}</td>
+            ` : '';
+            productsHTML += `
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-slate-700/30 transition-colors ${isHidden}">
+                <td class="p-2 whitespace-nowrap font-medium text-gray-800 dark:text-gray-200">${p.Product || '-'}</td>
+                <td class="p-2 whitespace-nowrap">${p['PRODUCT GRP'] || '-'}</td>
+                <td class="p-2 whitespace-nowrap text-right">${p.Qty1 || '-'}</td>
+                <td class="p-2 whitespace-nowrap text-right">${p.Rate || '-'}</td>
+                <td class="p-2 whitespace-nowrap text-right font-bold text-emerald-600 dark:text-emerald-400">₹ ${window.parseNumber(p.Amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>${purchaseCellHTML}${profitCellsHTML}
+              </tr>
+            `;
+          });
+          
+          let expandBtnHTML = '';
+          if (productsCount > 2) {
+            expandBtnHTML = `
+              <div class="text-center py-2 bg-gray-50/50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-gray-700 rounded-b-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-green-600 dark:hover:text-green-400" onclick="window.toggleProducts(this)">
+                <span class="expand-text">View ${productsCount - 2} More Products</span>
+                <i class="fas fa-chevron-down expand-icon transition-transform duration-300"></i>
+              </div>
+            `;
+          }
+          
+          const card = document.createElement('div');
+          card.className = 'sales-panel bg-white dark:bg-slate-800 rounded-2xl p-5 flex flex-col hover:shadow-lg transition-all duration-300 relative group border border-gray-100 dark:border-gray-700 w-full';
+          
+          const accent = document.createElement('div');
+          accent.className = 'absolute top-0 left-0 w-1 h-full rounded-l-2xl';
+          accent.style.background = 'linear-gradient(180deg, var(--accent-gold) 0%, var(--accent-orange) 100%)';
+          card.appendChild(accent);
+          
+          card.innerHTML += `
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4 pl-2">
+              <div class="flex flex-wrap items-center gap-4 md:gap-8">
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Bill No</div>
+                  <div class="text-lg font-bold text-gray-800 dark:text-white leading-tight">${bill.billNo}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Date</div>
+                  <div class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> ${displayDate}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Party</div>
+                  <div class="text-sm font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1.5"><i class="fas fa-building opacity-70"></i> ${party}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Agent</div>
+                  <div class="text-sm font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5"><i class="fas fa-user-tie opacity-70"></i> ${agent}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Products</div>
+                  <div class="text-sm font-bold text-indigo-500 dark:text-indigo-400 flex items-center gap-1.5"><i class="fas fa-box opacity-70"></i> ${productsCount}</div>
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-4 w-full md:w-auto border-t md:border-t-0 pt-3 md:pt-0 border-gray-100 dark:border-gray-700">
+                <div class="text-right flex-1 md:flex-none">
+                  <div class="text-[10px] text-gray-500 font-bold uppercase mb-0.5">Bill Total</div>
+                  <div class="text-lg font-black text-green-500">₹ ${bill.totalAmount.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="window.editSalesBill('${bill.billNo}')" class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors dark:bg-slate-700 dark:text-blue-400 dark:hover:bg-blue-600 flex items-center justify-center shadow-sm" title="Edit Bill"><i class="fas fa-pen"></i></button>
+                  <button onclick="window.deleteSalesBill('${bill.billNo}')" class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors dark:bg-slate-700 dark:text-red-400 dark:hover:bg-red-600 flex items-center justify-center shadow-sm" title="Delete Bill"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mt-2 overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-slate-900/50">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="bg-gray-100/50 dark:bg-slate-800 text-[10px] uppercase text-gray-500 font-bold tracking-wider">
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700">Product</th>
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700">Grp</th>
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Qty</th>
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Rate</th>
+                    <th class="p-2.5 border-b border-gray-200 dark:border-gray-700 text-right">Amount</th>
+                    ${purchaseHeaderHTML}
+                    ${profitHeaderHTML}
+                  </tr>
+                </thead>
+                <tbody class="text-xs text-gray-600 dark:text-gray-400 divide-y divide-gray-100 dark:divide-gray-700/50">
+                  ${productsHTML}
+                </tbody>
+              </table>
+            </div>
+            ${expandBtnHTML}
+          `;
+          
+          container.appendChild(card);
+        });
+      }
+      
+      window.updatePagination();
+    };
+
+    window.toggleProducts = function(btn) {
+      const card = btn.closest('.sales-panel');
+      const rows = card.querySelectorAll('.extra-row');
+      const expandText = btn.querySelector('.expand-text');
+      const expandIcon = btn.querySelector('.expand-icon');
+      
+      if (btn.classList.contains('expanded')) {
+        rows.forEach(r => r.classList.add('hidden'));
+        btn.classList.remove('expanded');
+        expandText.innerText = `View ${rows.length} More Products`;
+        expandIcon.style.transform = 'rotate(0deg)';
+      } else {
+        rows.forEach(r => r.classList.remove('hidden'));
+        btn.classList.add('expanded');
+        expandText.innerText = 'Show Less';
+        expandIcon.style.transform = 'rotate(180deg)';
+      }
+    };
+
+    window.updatePagination = function() {
+      const total = window.filteredBills.length;
+      const totalPages = Math.ceil(total / window.salesItemsPerPage) || 1;
+      const startIndex = (window.currentSalesPage - 1) * window.salesItemsPerPage;
+      const endIndex = Math.min(startIndex + window.salesItemsPerPage, total);
+      
+      document.getElementById('salesPageInfo').innerText = 'Showing ' + (total === 0 ? 0 : startIndex + 1) + ' to ' + endIndex + ' of ' + total;
+      
+      // Build Pagination Numbers
+      let pagHTML = `
+        <button onclick="window.changeSalesPage(-1)" ${window.currentSalesPage === 1 ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300 shadow-sm"><i class="fas fa-chevron-left text-xs"></i></button>
+      `;
+      
+      // Logic for displaying page numbers nicely
+      let startPage = Math.max(1, window.currentSalesPage - 1);
+      let endPage = Math.min(totalPages, window.currentSalesPage + 1);
+      
+      if (window.currentSalesPage === 1) endPage = Math.min(3, totalPages);
+      if (window.currentSalesPage === totalPages) startPage = Math.max(1, totalPages - 2);
+      
+      for (let i = startPage; i <= endPage; i++) {
+        pagHTML += `<div onclick="window.setSalesPage(${i})" class="page-btn ${i === window.currentSalesPage ? 'active' : 'text-gray-600 dark:text-gray-300'}">${i}</div>`;
+      }
+      
+      pagHTML += `
+        <button onclick="window.changeSalesPage(1)" ${window.currentSalesPage === totalPages ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300 shadow-sm"><i class="fas fa-chevron-right text-xs"></i></button>
+      `;
+      
+      document.getElementById('salesPaginationControls').innerHTML = pagHTML;
+    };
+    
+    window.changeSalesPage = function(delta) {
+      window.currentSalesPage += delta;
+      window.renderCards();
+    };
+    
+    window.setSalesPage = function(page) {
+      window.currentSalesPage = page;
+      window.renderCards();
+    };
+
+    // --- Search & Filters ---
+    window.filterSalesTable = function() {
+      window.applyFilters();
+    };
+    
+    window.populateFilterOptions = function() {
+      const buildCheckboxHTML = (val, cssClass) => {
+        return `<label class="flex items-center gap-2 p-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 rounded cursor-pointer text-sm text-gray-700 dark:text-gray-300 transition-colors">
+          <input type="checkbox" value="${val}" class="${cssClass} rounded border-gray-300 text-green-500 focus:ring-green-500"> <span class="truncate">${val}</span>
+        </label>`;
+      };
+      
+      document.getElementById('filterBillNoList').innerHTML = Array.from(window.uniqueBillNos).filter(Boolean).sort().map(v => buildCheckboxHTML(v, 'billno-cb')).join('');
+      document.getElementById('filterPartyList').innerHTML = Array.from(window.uniqueParties).filter(Boolean).sort().map(v => buildCheckboxHTML(v, 'party-cb')).join('');
+      document.getElementById('filterAgentList').innerHTML = Array.from(window.uniqueAgents).filter(Boolean).sort().map(v => buildCheckboxHTML(v, 'agent-cb')).join('');
+      document.getElementById('filterProductList').innerHTML = Array.from(window.uniqueProducts).filter(Boolean).sort().map(v => buildCheckboxHTML(v, 'product-cb')).join('');
+    };
+    
+    window.searchFilterList = function(listId, term) {
+      term = term.toLowerCase();
+      const labels = document.querySelectorAll('#' + listId + ' label');
+      labels.forEach(label => {
+        const text = label.textContent.toLowerCase();
+        label.style.display = text.includes(term) ? 'flex' : 'none';
+      });
+    };
+    
+    window.applyFilters = function() {
+      const term = document.getElementById('salesSearchInput').value.toLowerCase();
+      
+      window.activeBillNoFilters.clear();
+      document.querySelectorAll('.billno-cb:checked').forEach(cb => window.activeBillNoFilters.add(cb.value));
+      
+      window.activePartyFilters.clear();
+      document.querySelectorAll('.party-cb:checked').forEach(cb => window.activePartyFilters.add(cb.value));
+      
+      window.activeAgentFilters.clear();
+      document.querySelectorAll('.agent-cb:checked').forEach(cb => window.activeAgentFilters.add(cb.value));
+      
+      window.activeProductFilters.clear();
+      document.querySelectorAll('.product-cb:checked').forEach(cb => window.activeProductFilters.add(cb.value));
+      
+      let activeCount = window.activeBillNoFilters.size + window.activePartyFilters.size + window.activeAgentFilters.size + window.activeProductFilters.size;
+      const badge = document.getElementById('filterCountBadge');
+      if (activeCount > 0) {
+        badge.innerText = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      
+      window.filteredBills = window.groupedBills.filter(bill => {
+        if (window.activeBillNoFilters.size > 0 && !window.activeBillNoFilters.has(bill.billNo)) return false;
+        if (window.activePartyFilters.size > 0 && !window.activePartyFilters.has(bill.master.Party)) return false;
+        if (window.activeAgentFilters.size > 0 && !window.activeAgentFilters.has(bill.master.AGENT)) return false;
+        
+        if (window.activeProductFilters.size > 0) {
+          const hasMatchingProduct = bill.products.some(p => window.activeProductFilters.has(p.Product));
+          if (!hasMatchingProduct) return false;
+        }
+        
+        if (term) {
+          let text = (bill.billNo + ' ' + bill.master.Party + ' ' + bill.master.AGENT).toLowerCase();
+          bill.products.forEach(p => text += ' ' + (p.Product || '').toLowerCase());
+          if (!text.includes(term)) return false;
+        }
+        return true;
+      });
+      
+      window.currentSalesPage = 1;
+      window.updateSummaryTiles();
+      window.renderCards();
+      window.closeFilterDrawer();
+    };
+    
+    window.clearFilters = function() {
+      document.querySelectorAll('#filterDrawer input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.querySelectorAll('#filterDrawer input[type="text"]').forEach(input => {
+        input.value = '';
+        const listDiv = input.parentElement.querySelector('.filter-list');
+        if (listDiv && listDiv.id) {
+          window.searchFilterList(listDiv.id, '');
+        }
+      });
+      document.getElementById('salesSearchInput').value = '';
+      window.applyFilters();
+    };
+
+    // --- Drawers Logic ---
+    window.openSalesDrawer = function() {
+      document.getElementById('salesDrawerTitle').innerHTML = '<i class="fas fa-file-invoice text-green-500"></i> Add New Bill';
+      document.getElementById('salesForm').reset();
+      document.getElementById('productRowsContainer').innerHTML = '';
+      document.getElementById('salesFormError').classList.add('hidden');
+      document.getElementById('master_BillNo').readOnly = false;
+      
+      window.addProductRow();
+      window.openDrawer('salesDrawer');
+    };
+    
+    window.editSalesBill = function(billNo) {
+      document.getElementById('salesDrawerTitle').innerHTML = '<i class="fas fa-pen text-blue-500"></i> Edit Bill ' + billNo;
+      document.getElementById('salesFormError').classList.add('hidden');
+      
+      const bill = window.groupedBills.find(b => b.billNo == billNo);
+      if (!bill) return;
+      
+      document.getElementById('master_BillNo').value = bill.billNo;
+      document.getElementById('master_BillNo').readOnly = true;
+      document.getElementById('master_Party').value = bill.master.Party;
+      document.getElementById('master_Agent').value = bill.master.AGENT;
+      
+      if (bill.master.DocDate) {
+        try {
+          const d = new Date(bill.master.DocDate);
+          if(!isNaN(d)) {
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const dy = String(d.getDate()).padStart(2, '0');
+            document.getElementById('master_DocDate').value = d.getFullYear() + '-' + m + '-' + dy;
+          }
+        } catch(e){}
+      }
+      
+      const container = document.getElementById('productRowsContainer');
+      container.innerHTML = '';
+      bill.products.forEach(p => window.addProductRow(p));
+      
+      window.openDrawer('salesDrawer');
+    };
+    
+    window.openFilterDrawer = function() { window.openDrawer('filterDrawer'); };
+    window.closeSalesDrawer = function() { window.closeDrawer('salesDrawer'); };
+    window.closeFilterDrawer = function() { window.closeDrawer('filterDrawer'); };
+    
+    window.openDrawer = function(id) {
+      document.getElementById('drawerOverlay').classList.add('open');
+      document.getElementById(id).classList.add('open');
+    };
+    window.closeDrawer = function(id) {
+      document.getElementById(id).classList.remove('open');
+      document.getElementById('drawerOverlay').classList.remove('open');
+    };
+    window.closeAllDrawers = function() {
+      window.closeSalesDrawer();
+      window.closeFilterDrawer();
+    };
+
+    // --- Dynamic Product Rows ---
+    window.addProductRow = function(data = {}) {
+      const container = document.getElementById('productRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'product-row-wrapper bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700 relative group shadow-sm';
+      
+      const idSuffix = Date.now() + Math.floor(Math.random() * 1000);
+      
+      const purchaseFieldHTML = window.salesIsAdmin ? `
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Purc Rate</label><input type="number" step="any" name="Purc_Rate" id="purcrate_`+idSuffix+`" value="` + (data['Purc Rate'] || '') + `" oninput="window.calcAmount('`+idSuffix+`')" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm"></div>
+      ` : `
+          <input type="hidden" name="Purc_Rate" id="purcrate_`+idSuffix+`" value="` + (data['Purc Rate'] || '') + `">
+      `;
+      const profitFieldsHTML = window.salesIsAdmin ? `
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Profit %</label><input type="number" step="any" name="Profit_Per" id="profitper_`+idSuffix+`" value="` + (data['Profit %'] || '') + `" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-slate-900/50 outline-none text-sm dark:text-white shadow-sm" readonly tabindex="-1"></div>
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Profit Amt</label><input type="number" step="any" name="Profit_Amount" id="profitamt_`+idSuffix+`" value="` + (data['Profit Amount'] || '') + `" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-slate-900/50 outline-none text-sm dark:text-white shadow-sm" readonly tabindex="-1"></div>
+      ` : '';
+      const hiddenProfitFieldsHTML = window.salesIsAdmin ? '' : `
+          <input type="hidden" name="Profit_Per" value="` + (data['Profit %'] || '') + `">
+          <input type="hidden" name="Profit_Amount" value="` + (data['Profit Amount'] || '') + `">
+      `;
+      row.innerHTML = `
+        <button type="button" onclick="this.closest('.product-row-wrapper').remove()" class="product-remove-btn absolute -top-3 -right-3 w-7 h-7 rounded-full bg-red-100 text-red-600 hidden items-center justify-center shadow hover:bg-red-600 hover:text-white transition-colors z-10 dark:bg-red-900/50 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white border border-red-200 dark:border-red-800"><i class="fas fa-times text-xs"></i></button>
+        
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Row 1: Product | Grp | Qty | Disc% | Rate -->
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Product</label><input type="text" name="Product" list="dl_products" value="` + (data.Product || '') + `" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm" autocomplete="off" onchange="window.autoFillProductDetails(this)"></div>
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Grp</label><input type="text" name="PRODUCT_GRP" list="dl_groups" value="` + (data['PRODUCT GRP'] || '') + `" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm" autocomplete="off"></div>
+          <div class="md:col-span-2"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Qty</label><input type="number" step="any" name="Qty1" id="qty_`+idSuffix+`" value="` + (data.Qty1 || '') + `" oninput="window.calcAmount('`+idSuffix+`')" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm"></div>
+          <div class="md:col-span-2"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Disc %</label><input type="number" step="any" name="Discount" id="disc_`+idSuffix+`" value="" oninput="window.onDiscInput('`+idSuffix+`')" class="w-full px-3 py-2.5 rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm" placeholder="0"></div>
+          <div class="md:col-span-2"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Rate</label><input type="number" step="any" name="Rate" id="rate_`+idSuffix+`" value="` + (data.Rate || '') + `" oninput="window.onRateInput('`+idSuffix+`')" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-sm dark:text-white shadow-sm"><input type="hidden" name="BaseRate" id="baserate_`+idSuffix+`" value="` + (data.Rate || '') + `"></div>
+          
+          <!-- Row 2: Amount | Purc Rate | Profit % | Profit Amt -->
+          <div class="md:col-span-3"><label class="block text-[10px] font-bold text-gray-500 uppercase mb-1 pl-1">Amount</label><input type="number" step="any" name="Amount" id="amt_`+idSuffix+`" value="` + (data.Amount || '') + `" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-slate-900/50 outline-none text-sm dark:text-white font-bold text-emerald-600 dark:text-emerald-400 shadow-sm" readonly tabindex="-1"></div>
+          ${purchaseFieldHTML}
+          ${profitFieldsHTML}
+          ${hiddenProfitFieldsHTML}
+        </div>
+      `;
+      container.appendChild(row);
+    };
+    
+    // Called when Rate is typed manually → saves as new base rate, then recalcs
+    window.onRateInput = function(id) {
+      const rateEl = document.getElementById('rate_' + id);
+      const baseRateEl = document.getElementById('baserate_' + id);
+      if (baseRateEl) baseRateEl.value = rateEl.value; // new manual rate becomes base
+      // Reset disc to 0 so rate shows as-is
+      const discEl = document.getElementById('disc_' + id);
+      if (discEl) discEl.value = '';
+      window.calcAmount(id);
+    };
+
+    // Called when Disc% is typed → update Rate field to show discounted rate
+    window.onDiscInput = function(id) {
+      const baseRateEl = document.getElementById('baserate_' + id);
+      const rateEl     = document.getElementById('rate_' + id);
+      const discEl     = document.getElementById('disc_' + id);
+      if (!baseRateEl || !rateEl || !discEl) { window.calcAmount(id); return; }
+      
+      const baseRate = window.parseNumber(baseRateEl.value);
+      const discPer  = window.parseNumber(discEl.value);
+      const discountedRate = baseRate * (1 - discPer / 100);
+      rateEl.value = discountedRate % 1 === 0 ? discountedRate : discountedRate.toFixed(2);
+      window.calcAmount(id);
+    };
+
+    window.calcAmount = function(id) {
+      const qty      = window.parseNumber(document.getElementById('qty_'  + id).value);
+      const rate     = window.parseNumber(document.getElementById('rate_' + id).value);
+      const purcRateInput = document.getElementById('purcrate_' + id);
+      const purcRate = purcRateInput ? window.parseNumber(purcRateInput.value) : 0;
+      
+      // Rate field already shows the effective discounted rate
+      const amount = qty * rate;
+      
+      document.getElementById('amt_' + id).value = amount.toFixed(2);
+      
+      const cost = qty * purcRate;
+      const profitAmt = amount - cost;
+      const profitAmtInput = document.getElementById('profitamt_' + id);
+      if (profitAmtInput) profitAmtInput.value = profitAmt.toFixed(2);
+      
+      let profitPer = 0;
+      if (cost > 0) {
+        profitPer = (profitAmt / cost) * 100;
+      } else if (amount > 0) {
+        profitPer = 100;
+      }
+      const profitPerInput = document.getElementById('profitper_' + id);
+      if (profitPerInput) profitPerInput.value = profitPer.toFixed(2);
+    };
+
+    // --- CRUD Operations ---
+    window.submitSalesForm = function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('salesSubmitBtn');
+      const errDiv = document.getElementById('salesFormError');
+      errDiv.classList.add('hidden');
+      
+      const billData = {
+        master: {
+          'DocDate': document.getElementById('master_DocDate').value,
+          'Bill No': document.getElementById('master_BillNo').value,
+          'Party': document.getElementById('master_Party').value,
+          'AGENT': document.getElementById('master_Agent').value
+        },
+        products: []
+      };
+      
+      const rows = document.querySelectorAll('#productRowsContainer .product-row-wrapper');
+      if (rows.length === 0) {
+        errDiv.innerText = "Please add at least one product.";
+        errDiv.classList.remove('hidden');
+        return;
+      }
+      
+      rows.forEach(r => {
+        const p = {
+          'Product': r.querySelector('[name="Product"]').value,
+          'PRODUCT GRP': r.querySelector('[name="PRODUCT_GRP"]').value,
+          'Qty1': r.querySelector('[name="Qty1"]').value,
+          'Rate': r.querySelector('[name="Rate"]').value,
+          'Amount': r.querySelector('[name="Amount"]').value,
+          'Purc Rate': r.querySelector('[name="Purc_Rate"]').value,
+          'Profit %': r.querySelector('[name="Profit_Per"]').value,
+          'Profit Amount': r.querySelector('[name="Profit_Amount"]').value
+        };
+        billData.products.push(p);
+      });
+      
+      document.getElementById('drawerLoader').classList.remove('hidden');
+      btn.disabled = true;
+      
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        document.getElementById('drawerLoader').classList.add('hidden');
+        if (res.success) {
+          window.closeSalesDrawer();
+          window.fetchSalesData();
+          window.showSuccessModal('Bill Saved Successfully!');
+        } else {
+          errDiv.innerText = res.message;
+          errDiv.classList.remove('hidden');
+        }
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        document.getElementById('drawerLoader').classList.add('hidden');
+        errDiv.innerText = err.message;
+        errDiv.classList.remove('hidden');
+      }).saveSalesBill(billData);
+    };
+    
+    window.deleteSalesBill = function(billNo) {
+      if(!confirm('Are you sure you want to delete Bill ' + billNo + ' and all its products?')) return;
+      
+      document.getElementById('salesLoader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(function(res) {
+        if(res.success) {
+          window.fetchSalesData();
+          window.showSuccessModal('Bill Deleted Successfully!');
+        } else {
+          alert('Error: ' + res.message);
+          document.getElementById('salesLoader').classList.add('hidden');
+        }
+      }).deleteSalesBill(billNo);
+    };
+
+    // --- Success Modal ---
+    window.showSuccessModal = function(msg) {
+      document.getElementById('successMsg').innerText = msg;
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+      }, 10);
+      
+      setTimeout(window.closeSuccessModal, 3000);
+    };
+    
+    window.closeSuccessModal = function() {
+      const modal = document.getElementById('successModal');
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 300);
+    };
+
+    // --- Export ---
+    window.exportSalesCSV = function() {
+      if (window.filteredBills.length === 0) return alert('No data to export');
+      
+      const cols = window.salesIsAdmin
+        ? ['UUID', 'DocDate', 'Bill No', 'Party', 'AGENT', 'Product', 'PRODUCT GRP', 'Qty1', 'Rate', 'Amount', 'Purc Rate', 'Profit %', 'Profit Amount']
+        : ['UUID', 'DocDate', 'Bill No', 'Party', 'AGENT', 'Product', 'PRODUCT GRP', 'Qty1', 'Rate', 'Amount'];
+      
+      let csv = cols.join(',') + '\n';
+      
+      window.filteredBills.forEach(bill => {
+        bill.products.forEach(prod => {
+          const rowObj = { ...bill.master, ...prod };
+          const vals = cols.map(c => {
+            let v = rowObj[c] || '';
+            if (c === 'DocDate' && v) {
+              try {
+                const d = new Date(v);
+                if(!isNaN(d)) v = d.toLocaleDateString();
+              } catch(e){}
+            }
+            v = v.toString().replace(/"/g, '""');
+            if (v.includes(',') || v.includes('"') || v.includes('\n')) v = '"' + v + '"';
+            return v;
+          });
+          csv += vals.join(',') + '\n';
+        });
+      });
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", "Sales_Export.csv");
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      document.body.removeChild(link);
+    };
+    
+    window.downloadSalesTemplate = function() {
+      const headers = window.salesIsAdmin
+        ? ['Bill No', 'DocDate', 'Party', 'AGENT', 'Product', 'PRODUCT GRP', 'Qty1', 'Rate', 'Amount', 'Purc Rate', 'Profit %', 'Profit Amount']
+        : ['Bill No', 'DocDate', 'Party', 'AGENT', 'Product', 'PRODUCT GRP', 'Qty1', 'Rate', 'Amount'];
+      
+      // Create dummy rows showing 2 products in 1 bill, and 1 product in another bill
+      const dummyRows = window.salesIsAdmin
+        ? [
+            ['BILL-001', '01-01-2026', 'Example Party A', 'Agent X', 'Example Product 1', 'Category A', '10', '100', '1000', '80', '25', '200'],
+            ['BILL-001', '01-01-2026', 'Example Party A', 'Agent X', 'Example Product 2', 'Category B', '5', '50', '250', '40', '25', '50'],
+            ['BILL-002', '02-01-2026', 'Example Party B', 'Agent Y', 'Example Product 3', 'Category C', '2', '500', '1000', '400', '25', '200']
+          ]
+        : [
+            ['BILL-001', '01-01-2026', 'Example Party A', 'Agent X', 'Example Product 1', 'Category A', '10', '100', '1000', '80'],
+            ['BILL-001', '01-01-2026', 'Example Party A', 'Agent X', 'Example Product 2', 'Category B', '5', '50', '250', '40'],
+            ['BILL-002', '02-01-2026', 'Example Party B', 'Agent Y', 'Example Product 3', 'Category C', '2', '500', '1000', '400']
+          ];
+      
+      let csv = headers.join(',') + '\n';
+      dummyRows.forEach(row => {
+        csv += row.map(v => '"' + v + '"').join(',') + '\n';
+      });
+      
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", "Sales_Import_Template.csv");
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+    
+    // --- Import ---
+    window.handleSalesImport = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      document.getElementById('salesLoader').classList.remove('hidden');
+      document.getElementById('salesLoader').querySelector('p').innerText = 'Parsing File...';
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = e.target.result;
+          let jsonData = [];
+          
+          // Use SheetJS to read file (supports both xlsx and csv)
+          if (typeof XLSX === 'undefined') {
+            throw new Error("Parser not loaded. Please ensure you have internet connection.");
+          }
+          
+          const workbook = XLSX.read(data, {type: 'binary', cellDates: true});
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          jsonData = XLSX.utils.sheet_to_json(worksheet, {defval: ''});
+          
+          if (!jsonData || jsonData.length === 0) {
+            throw new Error("File is empty or could not be parsed.");
+          }
+          
+          // Process jsonData into billsDataArray
+          const billsMap = new Map();
+          
+          jsonData.forEach((row, idx) => {
+            // Case-insensitive key lookup
+            const getVal = (key) => {
+              const foundKey = Object.keys(row).find(k => k.trim().toLowerCase() === key.toLowerCase());
+              return foundKey ? row[foundKey] : '';
+            };
+            
+            let billNo = getVal('Bill No');
+            if (!billNo) billNo = getVal('BillNo');
+            if (!billNo) return; // Skip rows without Bill No
+            
+            billNo = billNo.toString().trim();
+            
+            if (!billsMap.has(billNo)) {
+              billsMap.set(billNo, {
+                master: {
+                  'DocDate': '',
+                  'Bill No': billNo,
+                  'Party': getVal('Party') || '',
+                  'AGENT': getVal('AGENT') || getVal('Agent') || ''
+                },
+                products: []
+              });
+            }
+            
+            const bill = billsMap.get(billNo);
+            
+            // Fill master data if missing
+            if (!bill.master.Party && getVal('Party')) bill.master.Party = getVal('Party');
+            if (!bill.master.AGENT && (getVal('AGENT') || getVal('Agent'))) bill.master.AGENT = getVal('AGENT') || getVal('Agent');
+            
+            let rawDocDate = getVal('DocDate') || getVal('Doc Date') || '';
+            if (!bill.master.DocDate && rawDocDate) {
+              let formattedDate = rawDocDate;
+              if (Object.prototype.toString.call(rawDocDate) === '[object Date]') {
+                const yyyy = rawDocDate.getFullYear();
+                const mm = String(rawDocDate.getMonth() + 1).padStart(2, '0');
+                const dd = String(rawDocDate.getDate()).padStart(2, '0');
+                formattedDate = `${yyyy}-${mm}-${dd}`;
+              } else if (typeof rawDocDate === 'number') {
+                const d = new Date(Math.round((rawDocDate - 25569) * 86400 * 1000));
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                formattedDate = `${yyyy}-${mm}-${dd}`;
+              } else if (typeof rawDocDate === 'string') {
+                let parts = rawDocDate.split(/[-/]/);
+                if (parts.length === 3) {
+                  if (parts[2].length === 4) {
+                    let dd = parts[0];
+                    let mm = parts[1];
+                    let yyyy = parts[2];
+                    if (parseInt(mm) > 12) {
+                      mm = parts[0];
+                      dd = parts[1];
+                    }
+                    formattedDate = `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+                  } else if (parts[0].length === 4) {
+                    formattedDate = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+                  }
+                }
+              }
+              bill.master.DocDate = formattedDate;
+            }
+            
+            // Product data
+            bill.products.push({
+              'Product': getVal('Product') || '',
+              'PRODUCT GRP': getVal('PRODUCT GRP') || getVal('Product Grp') || getVal('Group') || '',
+              'Qty1': getVal('Qty1') || getVal('Qty') || 0,
+              'Rate': getVal('Rate') || 0,
+              'Amount': getVal('Amount') || 0,
+              'Purc Rate': getVal('Purc Rate') || getVal('PurcRate') || 0,
+              'Profit %': getVal('Profit %') || getVal('Profit Per') || 0,
+              'Profit Amount': getVal('Profit Amount') || getVal('Profit Amt') || 0
+            });
+          });
+          
+          const billsArray = Array.from(billsMap.values());
+          
+          if (billsArray.length === 0) {
+            throw new Error("No valid data found. Ensure 'Bill No' column exists.");
+          }
+          
+          document.getElementById('salesLoader').querySelector('p').innerText = 'Uploading ' + billsArray.length + ' bills...';
+          
+          google.script.run
+            .withSuccessHandler(function(res) {
+              document.getElementById('salesLoader').classList.add('hidden');
+              document.getElementById('salesLoader').querySelector('p').innerText = 'Syncing Bills...';
+              document.getElementById('salesImportInput').value = '';
+              if (res.success) {
+                window.fetchSalesData();
+                window.showSuccessModal(res.message || 'Import Successful!');
+              } else {
+                alert('Import Error: ' + res.message);
+              }
+            })
+            .withFailureHandler(function(err) {
+              document.getElementById('salesLoader').classList.add('hidden');
+              document.getElementById('salesLoader').querySelector('p').innerText = 'Syncing Bills...';
+              document.getElementById('salesImportInput').value = '';
+              alert('Server Error: ' + err.message);
+            })
+            .bulkSaveSalesBills(billsArray);
+            
+        } catch (err) {
+          document.getElementById('salesLoader').classList.add('hidden');
+          document.getElementById('salesLoader').querySelector('p').innerText = 'Syncing Bills...';
+          document.getElementById('salesImportInput').value = '';
+          alert('Parsing Error: ' + err.message);
+        }
+      };
+      
+      reader.onerror = function() {
+        document.getElementById('salesLoader').classList.add('hidden');
+        document.getElementById('salesLoader').querySelector('p').innerText = 'Syncing Bills...';
+        document.getElementById('salesImportInput').value = '';
+        alert("Error reading file.");
+      };
+      
+      reader.readAsBinaryString(file);
+    };
+
+
+    // --- Auto-fill Logic ---
+    window.autoFillAgent = function(partyName) {
+      if (!partyName || !window.allRawData) return;
+      const agentInput = document.getElementById('master_Agent');
+      
+      const match = window.allRawData.find(r => r.Party === partyName && r.AGENT);
+      if (match) {
+        agentInput.value = match.AGENT;
+      }
+    };
+
+    window.autoFillProductDetails = function(inputEl) {
+      const productName = inputEl.value;
+      if (!productName) return;
+      
+      const row = inputEl.closest('.product-row-wrapper');
+      if (!row) return;
+      
+      const grpInput = row.querySelector('[name="PRODUCT_GRP"]');
+      const rateInput = row.querySelector('[name="Rate"]');
+      const purcRateInput = row.querySelector('[name="Purc_Rate"]');
+      
+      const productNameLower = productName.trim().toLowerCase();
+      let rateSet = false;
+
+      // --- Priority 1: Master sheet rates (exact match, case-insensitive) ---
+      const masterKey = Object.keys(window.masterRates).find(
+        k => k.trim().toLowerCase() === productNameLower
+      );
+      if (masterKey !== undefined) {
+        const masterRate = window.masterRates[masterKey];
+        if (masterRate > 0) {
+          rateInput.value = masterRate;
+          // Seed the hidden base rate so disc% can apply against it
+          const baseRateEl = row.querySelector('[name="BaseRate"]');
+          if (baseRateEl) baseRateEl.value = masterRate;
+          rateSet = true;
+        }
+      }
+
+      // --- Priority 2: Last known rate from Sales history (fallback) ---
+      if (!rateSet && window.allRawData) {
+        const match = window.allRawData.find(
+          r => r.Product && r.Product.trim().toLowerCase() === productNameLower && window.parseNumber(r.Rate) > 0
+        );
+        if (match) {
+          const fallbackRate = window.parseNumber(match.Rate);
+          rateInput.value = fallbackRate;
+          // Seed the hidden base rate
+          const baseRateEl = row.querySelector('[name="BaseRate"]');
+          if (baseRateEl) baseRateEl.value = fallbackRate;
+          rateSet = true;
+        }
+      }
+
+      // Auto-fill product group from sales history regardless
+      if (window.allRawData) {
+        const grpMatch = window.allRawData.find(
+          r => r.Product && r.Product.trim().toLowerCase() === productNameLower && r['PRODUCT GRP']
+        );
+        if (grpMatch && grpInput) grpInput.value = grpMatch['PRODUCT GRP'];
+
+        // Purc Rate from sales history
+        const purcMatch = window.allRawData.find(
+          r => r.Product && r.Product.trim().toLowerCase() === productNameLower && window.parseNumber(r['Purc Rate']) > 0
+        );
+        if (purcMatch && purcRateInput) purcRateInput.value = window.parseNumber(purcMatch['Purc Rate']);
+      }
+      
+      // Recalculate amount
+      const qtyInput = row.querySelector('[name="Qty1"]');
+      if (qtyInput && qtyInput.id) {
+        const idSuffix = qtyInput.id.split('_')[1];
+        if (idSuffix) window.calcAmount(idSuffix);
+      }
+    };
+
+    // --- Banner Alignment ---
+    window.alignSalesBanner = function() {
+      const main = document.querySelector('main');
+      const banner = document.getElementById('salesBanner');
+      if (main && banner) {
+        const style = window.getComputedStyle(main);
+        banner.style.marginTop = '-' + style.paddingTop;
+        banner.style.marginLeft = '-' + style.paddingLeft;
+        banner.style.marginRight = '-' + style.paddingRight;
+        banner.classList.remove('opacity-0');
+      }
+    };
+    
+    // Kick off
+    window.initSalesModule();
+    
+    // Align immediately and on resize to guarantee edge-to-edge
+    setTimeout(window.alignSalesBanner, 10);
+    window.addEventListener('resize', window.alignSalesBanner);
+  </script>

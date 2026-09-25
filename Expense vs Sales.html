@@ -1,0 +1,1008 @@
+﻿  <style>
+    .sales-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 100%;
+      max-width: 560px;
+      height: 100vh;
+      transition: right 0.3s ease-in-out;
+      z-index: 60;
+      background: var(--panel-bg);
+      backdrop-filter: blur(25px);
+      border-left: 1px solid var(--panel-border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+    }
+    .dark .drawer { box-shadow: -10px 0 40px rgba(0,0,0,0.5); }
+    .drawer.open { right: 0; }
+
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 50;
+    }
+    .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      80% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    .filter-list::-webkit-scrollbar { width: 4px; }
+    .filter-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+    .dark .filter-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+
+    .page-btn {
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .page-btn.active {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);
+      color: white; box-shadow: 0 2px 8px rgba(45,92,0,0.3);
+    }
+    .page-btn:not(.active):hover { background: rgba(0,0,0,0.05); }
+    .dark .page-btn:not(.active):hover { background: rgba(255,255,255,0.05); color: white; }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+
+  <div id="expenseVsSalesModule" class="h-full flex flex-col animate-fadeIn pb-4 relative">
+
+    <div id="evsBanner" class="relative bg-[#2d5c00] p-4 sm:px-6 sm:pt-4 sm:pb-12 shadow-lg overflow-hidden shrink-0 rounded-b-[3rem] transition-all duration-300 opacity-0">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+      <div class="absolute bottom-0 left-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl translate-y-1/2 pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-sm shrink-0">
+            <i class="fas fa-balance-scale text-xl text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-black text-white font-display tracking-tight leading-tight">
+              Expense vs Sales
+            </h1>
+            <p class="text-[10px] text-white/80 font-bold uppercase tracking-wider mt-0.5">Hi, <span class="headerUserName">User</span> (<span class="headerUserRole">Role</span>)</p>
+          </div>
+          <button onclick="logout()" class="ml-2 w-9 h-9 rounded-xl bg-white/20 hover:bg-red-500/80 border border-white/30 text-white flex items-center justify-center transition-all shadow-sm" title="Log Out">
+            <i class="fas fa-sign-out-alt text-sm"></i>
+          </button>
+        </div>
+        <script>
+          setTimeout(() => {
+            const u = localStorage.getItem('erp_logged_user') || 'User';
+            const r = localStorage.getItem('erp_logged_role') || '';
+            document.querySelectorAll('.headerUserName').forEach(e => e.innerText = u);
+            document.querySelectorAll('.headerUserRole').forEach(e => e.innerText = r);
+          }, 50);
+        </script>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="window.fetchEvsData()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors flex items-center justify-center backdrop-blur-md border border-white/20 shadow-sm" title="Refresh">
+            <i class="fas fa-sync-alt text-sm"></i>
+          </button>
+          <button onclick="window.openEvsFilterDrawer()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm relative">
+            <i class="fas fa-filter text-sm"></i> Filter
+            <span id="evsFilterCountBadge" class="hidden absolute -top-2 -right-2 bg-blue-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm">0</span>
+          </button>
+          <button onclick="window.downloadEvsTemplate()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-file-excel text-sm"></i> Template
+          </button>
+          <button onclick="document.getElementById('evsImportInput').click()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-upload text-sm"></i> Import
+          </button>
+          <input type="file" id="evsImportInput" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="hidden" onchange="window.handleEvsImport(event)">
+          <button onclick="window.exportEvsExcel()" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-colors font-medium text-sm flex items-center justify-center gap-2 backdrop-blur-md border border-white/20 shadow-sm">
+            <i class="fas fa-download text-sm"></i> Export
+          </button>
+          <button onclick="window.openEvsDrawer()" class="px-4 py-2 rounded-xl bg-white text-green-600 hover:bg-gray-50 transition-colors font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-95">
+            <i class="fas fa-plus text-sm"></i> Add Entry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-2 sm:px-6 relative z-20 -mt-10 flex justify-center w-full">
+      <div class="flex flex-nowrap overflow-x-auto gap-4 pb-4 hide-scrollbar w-full xl:w-auto xl:justify-center" id="evsSummaryTiles"></div>
+    </div>
+
+    <div class="sales-panel rounded-2xl p-4 sm:p-5 flex flex-col xl:flex-row items-center justify-between gap-4 mt-2 mb-4 shrink-0">
+      <div class="relative w-full xl:max-w-sm">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" id="evsSearchInput" placeholder="Quick search by name, date or amount..."
+          class="w-full pl-11 pr-4 py-2.5 rounded-xl outline-none transition-all text-sm font-medium bg-transparent border border-gray-200 dark:border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-gray-800 dark:text-white"
+          onkeyup="window.filterEvsTable()">
+      </div>
+      <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-end">
+        <div class="text-gray-500 dark:text-gray-400 font-medium font-body text-xs mr-2 hidden sm:block" id="evsPageInfo">Showing 0 to 0 of 0</div>
+        <div class="flex items-center gap-1 bg-gray-50 dark:bg-slate-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700" id="evsPaginationControls"></div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto relative rounded-2xl">
+      <div id="evsLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm hidden rounded-2xl">
+        <i class="fas fa-circle-notch fa-spin text-3xl mb-2" style="color: var(--accent-gold);"></i>
+        <p class="text-sm font-medium text-gray-800 dark:text-gray-200 font-body">Syncing entries...</p>
+      </div>
+
+      <div id="evsCardsContainer" class="flex flex-col gap-4 p-1"></div>
+
+      <div id="evsEmptyState" class="hidden flex flex-col items-center justify-center h-64 text-center">
+        <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center mb-4 text-gray-400 dark:text-gray-500 text-2xl">
+          <i class="fas fa-box-open"></i>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 font-medium">No entries found.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="evsDrawerOverlay" class="drawer-overlay" onclick="window.closeAllEvsDrawers()"></div>
+
+  <div id="evsDrawer" class="drawer">
+    <div class="p-5 border-b flex justify-between items-center bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <h2 id="evsDrawerTitle" class="text-xl font-bold font-display tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-plus-circle text-green-500"></i> Add Entry
+      </h2>
+      <button onclick="window.closeEvsDrawer()" class="text-gray-400 hover:text-red-500 transition-colors w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center">
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 relative">
+      <div id="evsDrawerLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm hidden">
+        <i class="fas fa-circle-notch fa-spin text-3xl mb-2" style="color: var(--accent-gold);"></i>
+      </div>
+
+      <form id="evsForm" onsubmit="window.submitEvsForm(event)">
+        <input type="hidden" id="evs_rowIndex" value="">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border shadow-sm mb-4" style="border-color: var(--panel-border);">
+          <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-wider mb-4 border-b pb-2 dark:border-gray-700">Entry Details</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Name</label>
+              <select id="evs_Name" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white">
+                <option value="">Select name</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Date</label>
+              <input type="date" id="evs_Date" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Sales</label>
+              <input type="number" step="any" min="0" id="evs_Sales" value="0" oninput="window.updateEvsNetPreview()" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Expense</label>
+              <input type="number" step="any" min="0" id="evs_Expense" value="0" oninput="window.updateEvsNetPreview()" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Salary</label>
+              <input type="number" step="any" min="0" id="evs_Salary" value="0" oninput="window.updateEvsNetPreview()" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 text-sm text-gray-800 dark:text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider pl-1">Net</label>
+              <div id="evs_NetPreview" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-slate-900/50 text-sm font-bold text-emerald-600 dark:text-emerald-400">₹ 0.00</div>
+            </div>
+          </div>
+        </div>
+        <div id="evsFormError" class="mt-2 text-red-500 text-sm hidden p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800 font-medium"></div>
+      </form>
+    </div>
+
+    <div class="p-5 border-t flex justify-end gap-3 bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <button type="button" onclick="window.closeEvsDrawer()" class="px-5 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 shadow-sm">Cancel</button>
+      <button type="submit" form="evsForm" id="evsSubmitBtn" class="px-6 py-2.5 rounded-xl text-sm font-medium text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);">
+        <i class="fas fa-save"></i> Save Entry
+      </button>
+    </div>
+  </div>
+
+  <div id="evsFilterDrawer" class="drawer" style="max-width: 450px;">
+    <div class="p-5 border-b flex justify-between items-center bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <h2 class="text-lg font-bold font-display tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+        <i class="fas fa-filter text-blue-500"></i> Advanced Filters
+      </h2>
+      <button onclick="window.closeEvsFilterDrawer()" class="text-gray-400 hover:text-red-500 transition-colors w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 uppercase tracking-wider"><i class="fas fa-user text-gray-400 mr-1"></i> Name</label>
+        <div class="relative filter-dropdown-container">
+          <input type="text" placeholder="Select or Search Name..." onkeyup="window.searchEvsFilterList('evsFilterNameList', this.value)" onclick="window.openEvsFilterDropdown('evsFilterNameList')" class="w-full px-3 py-2 pr-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white cursor-pointer">
+          <i class="fas fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-xs"></i>
+          <div id="evsFilterNameList" class="filter-list filter-list-dropdown hidden absolute z-[60] left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl max-h-56 overflow-y-auto flex-col p-2 gap-1"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <label class="block text-xs font-bold text-gray-800 dark:text-gray-200 mb-3 uppercase tracking-wider"><i class="far fa-calendar-alt text-gray-400 mr-1"></i> Date Range</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 uppercase">From</label>
+            <input type="date" id="evsFilterFrom" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 mb-1 uppercase">To</label>
+            <input type="date" id="evsFilterTo" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 outline-none focus:border-green-500 text-xs text-gray-800 dark:text-white">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-5 border-t flex justify-end gap-3 bg-gray-50/50 dark:bg-slate-800/50" style="border-color: var(--panel-border);">
+      <button type="button" onclick="window.clearEvsFilters()" class="px-5 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors bg-white dark:bg-slate-800 shadow-sm">Clear All</button>
+      <button type="button" onclick="window.applyEvsFilters()" class="px-6 py-2.5 rounded-xl text-sm font-medium text-white shadow-md transition-all bg-blue-600 hover:bg-blue-700 flex items-center gap-2"><i class="fas fa-check"></i> Apply Filters</button>
+    </div>
+  </div>
+
+  <div id="evsSuccessModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-gray-900/60 backdrop-blur-sm transition-opacity opacity-0">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 flex flex-col items-center shadow-2xl">
+      <div class="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-5 animate-pop">
+        <i class="fas fa-check text-4xl text-emerald-500"></i>
+      </div>
+      <h3 class="text-xl font-bold font-display tracking-tight text-gray-800 dark:text-white mb-2" id="evsSuccessMsg">Saved Successfully!</h3>
+      <button onclick="window.closeEvsSuccessModal()" class="mt-4 px-6 py-2 rounded-xl bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors font-medium text-sm">Continue</button>
+    </div>
+  </div>
+
+  <script>
+    window.parseNumber = window.parseNumber || function(val) {
+      if (val === undefined || val === null || val === '') return 0;
+      if (typeof val === 'number') return val;
+      let str = String(val).trim();
+      if (str === '-' || str === '--') return 0;
+      let isNegative = false;
+      if (str.startsWith('(') && str.endsWith(')')) {
+        isNegative = true;
+        str = str.slice(1, -1);
+      } else if (str.startsWith('-')) {
+        isNegative = true;
+        str = str.substring(1);
+      }
+      str = str.replace(/,/g, '').replace(/ /g, '').replace(/₹/g, '').replace(/Rs\.?/gi, '');
+      let num = parseFloat(str);
+      if (isNaN(num)) return 0;
+      return isNegative ? -num : num;
+    };
+
+    window.evsAllData = [];
+    window.evsFiltered = [];
+    window.evsUserNames = [];
+    window.evsUniqueNames = new Set();
+    window.evsActiveNameFilters = new Set();
+    window.evsCurrentPage = 1;
+    window.evsItemsPerPage = 8;
+    window.evsIsAdmin = false;
+    window.evsLoggedUser = '';
+
+    window.evsEscape = function(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    };
+
+    window.evsFormatMoney = function(val) {
+      return '₹ ' + window.parseNumber(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    window.EVS_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    /** Always treat slash/dash dates as DD/MM/YYYY — never swap day/month. */
+    window.evsParseDdMmYyyyToIso = function(s) {
+      s = String(s || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+
+      const parts = s.split(/[\/\-\.]/).map(function(p) { return p.trim(); });
+      if (parts.length !== 3) return '';
+
+      let day, mon, yr;
+      if (parts[0].length === 4) {
+        // yyyy-mm-dd or yyyy/mm/dd
+        yr = parseInt(parts[0], 10);
+        mon = parseInt(parts[1], 10);
+        day = parseInt(parts[2], 10);
+      } else {
+        // dd/mm/yyyy (sheet / import format)
+        day = parseInt(parts[0], 10);
+        mon = parseInt(parts[1], 10);
+        yr = parseInt(parts[2], 10);
+        if (yr < 100) yr += 2000;
+      }
+
+      if (!day || !mon || !yr || mon < 1 || mon > 12 || day < 1 || day > 31) return '';
+      return yr + '-' + String(mon).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    };
+
+    window.evsExcelSerialToIso = function(serial) {
+      const n = Number(serial);
+      if (!isFinite(n) || n < 1) return '';
+      // Excel serial → UTC calendar date (avoids local timezone day shift)
+      const utc = new Date(Date.UTC(1899, 11, 30) + Math.round(n * 86400000));
+      if (isNaN(utc.getTime())) return '';
+      return utc.getUTCFullYear() + '-' +
+        String(utc.getUTCMonth() + 1).padStart(2, '0') + '-' +
+        String(utc.getUTCDate()).padStart(2, '0');
+    };
+
+    /** Display: dd mmm yy  e.g. 01 Sep 26 */
+    window.evsFormatDate = function(val) {
+      const iso = window.evsToInputDate(val);
+      if (!iso) return val ? String(val) : '-';
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(val);
+      const monName = window.EVS_MONTHS[parseInt(m[2], 10) - 1] || m[2];
+      return m[3] + ' ' + monName + ' ' + m[1].slice(2);
+    };
+
+    /** Export / template format: dd/mm/yyyy */
+    window.evsFormatDateDdMmYyyy = function(val) {
+      const iso = window.evsToInputDate(val);
+      if (!iso) return '';
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      return m[3] + '/' + m[2] + '/' + m[1];
+    };
+
+    window.evsToInputDate = function(val) {
+      if (!val && val !== 0) return '';
+      if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+        return val.getFullYear() + '-' +
+          String(val.getMonth() + 1).padStart(2, '0') + '-' +
+          String(val.getDate()).padStart(2, '0');
+      }
+      if (typeof val === 'number' && isFinite(val)) {
+        return window.evsExcelSerialToIso(val);
+      }
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      // Prefer DD/MM/YYYY parsing — do not use new Date('d/m/y') (browser may swap)
+      return window.evsParseDdMmYyyyToIso(s);
+    };
+
+    window.evsNetOf = function(row) {
+      return window.parseNumber(row.Sales) - window.parseNumber(row.Expense) - window.parseNumber(row.Salary);
+    };
+
+    window.openEvsFilterDropdown = function(id) {
+      document.querySelectorAll('.filter-list-dropdown').forEach(el => {
+        if (el.id !== id) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      const dropdown = document.getElementById(id);
+      if (dropdown.classList.contains('hidden')) {
+        dropdown.classList.remove('hidden');
+        dropdown.classList.add('flex');
+      }
+    };
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.filter-dropdown-container')) {
+        document.querySelectorAll('.filter-list-dropdown').forEach(el => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+      }
+    });
+
+    window.populateEvsNameDropdown = function(selected) {
+      const sel = document.getElementById('evs_Name');
+      const names = window.evsUserNames.slice();
+      const logged = window.evsLoggedUser;
+      if (logged && names.indexOf(logged) === -1) names.unshift(logged);
+
+      let html = '<option value="">Select name</option>';
+      names.forEach(function(n) {
+        html += '<option value="' + window.evsEscape(n) + '">' + window.evsEscape(n) + '</option>';
+      });
+      sel.innerHTML = html;
+
+      if (selected) sel.value = selected;
+      else if (!window.evsIsAdmin && logged) sel.value = logged;
+
+      sel.disabled = !window.evsIsAdmin && !!logged;
+    };
+
+    window.initEvsModule = function() {
+      const loggedRole = (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase();
+      window.evsLoggedUser = (localStorage.getItem('erp_logged_user') || '').trim();
+      window.evsIsAdmin = loggedRole === 'admin' || loggedRole === 'super admin';
+
+      google.script.run
+        .withSuccessHandler(function(names) {
+          window.evsUserNames = Array.isArray(names) ? names.filter(Boolean) : [];
+          window.populateEvsNameDropdown();
+        })
+        .withFailureHandler(function() {
+          window.evsUserNames = [];
+        })
+        .getUsernames();
+
+      window.fetchEvsData();
+    };
+
+    window.fetchEvsData = function() {
+      const loader = document.getElementById('evsLoader');
+      loader.classList.remove('hidden');
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          let raw = res.data || [];
+          const loggedUser = (window.evsLoggedUser || '').trim().toLowerCase();
+          if (!window.evsIsAdmin && loggedUser) {
+            raw = raw.filter(function(row) {
+              return String(row.Name || '').trim().toLowerCase() === loggedUser;
+            });
+          }
+          window.evsAllData = raw;
+          window.evsUniqueNames = new Set();
+          raw.forEach(function(r) {
+            if (r.Name) window.evsUniqueNames.add(String(r.Name).trim());
+          });
+          window.populateEvsFilterOptions();
+          window.applyEvsFilters(true);
+        } else {
+          alert('Error: ' + ((res && res.message) || 'Could not load data'));
+        }
+        loader.classList.add('hidden');
+        loader.querySelector('p').innerText = 'Syncing entries...';
+      }).withFailureHandler(function(err) {
+        loader.classList.add('hidden');
+        alert('Error: ' + (err.message || err));
+      }).getExpenseVsSalesData();
+    };
+
+    window.updateEvsSummaryTiles = function() {
+      let tSales = 0, tExpense = 0, tSalary = 0;
+      window.evsFiltered.forEach(function(r) {
+        tSales += window.parseNumber(r.Sales);
+        tExpense += window.parseNumber(r.Expense);
+        tSalary += window.parseNumber(r.Salary);
+      });
+      const tNet = tSales - tExpense - tSalary;
+      const netColor = tNet >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
+      const netBg = tNet >= 0 ? 'bg-emerald-50 dark:bg-slate-700 text-emerald-500' : 'bg-red-50 dark:bg-slate-700 text-red-500';
+
+      document.getElementById('evsSummaryTiles').innerHTML = `
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[180px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-slate-700 flex items-center justify-center text-blue-500 text-sm"><i class="fas fa-list"></i></div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Entries</div>
+            <div class="text-lg font-black text-blue-700 dark:text-blue-400 leading-none">${window.evsFiltered.length.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[180px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-green-50 dark:bg-slate-700 flex items-center justify-center text-green-500 text-sm"><i class="fas fa-chart-line"></i></div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Sales</div>
+            <div class="text-lg font-black text-green-600 dark:text-green-400 leading-none">${window.evsFormatMoney(tSales)}</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[180px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-rose-50 dark:bg-slate-700 flex items-center justify-center text-rose-500 text-sm"><i class="fas fa-receipt"></i></div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Expense</div>
+            <div class="text-lg font-black text-rose-600 dark:text-rose-400 leading-none">${window.evsFormatMoney(tExpense)}</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[180px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full bg-purple-50 dark:bg-slate-700 flex items-center justify-center text-purple-500 text-sm"><i class="fas fa-wallet"></i></div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Total Salary</div>
+            <div class="text-lg font-black text-purple-600 dark:text-purple-400 leading-none">${window.evsFormatMoney(tSalary)}</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-full py-2 px-5 flex items-center gap-3 shadow-md border border-gray-100 dark:border-gray-700 flex-shrink-0 min-w-[180px] hover:shadow-lg transition-shadow">
+          <div class="w-8 h-8 rounded-full ${netBg} flex items-center justify-center text-sm"><i class="fas fa-balance-scale"></i></div>
+          <div class="flex flex-col justify-center">
+            <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest leading-none mb-1 mt-0.5">Net</div>
+            <div class="text-lg font-black ${netColor} leading-none">${window.evsFormatMoney(tNet)}</div>
+          </div>
+        </div>
+      `;
+    };
+
+    window.renderEvsCards = function() {
+      const container = document.getElementById('evsCardsContainer');
+      const emptyState = document.getElementById('evsEmptyState');
+      container.innerHTML = '';
+
+      const startIndex = (window.evsCurrentPage - 1) * window.evsItemsPerPage;
+      const endIndex = startIndex + window.evsItemsPerPage;
+      const pageData = window.evsFiltered.slice(startIndex, endIndex);
+
+      if (window.evsFiltered.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+
+        pageData.forEach(function(row) {
+          const net = window.evsNetOf(row);
+          const netClass = net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400';
+          const card = document.createElement('div');
+          card.className = 'sales-panel bg-white dark:bg-slate-800 rounded-2xl p-5 flex flex-col hover:shadow-lg transition-all duration-300 relative group border border-gray-100 dark:border-gray-700 w-full';
+          card.innerHTML = `
+            <div class="absolute top-0 left-0 w-1 h-full rounded-l-2xl" style="background: linear-gradient(180deg, var(--accent-gold) 0%, var(--accent-orange) 100%);"></div>
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pl-2">
+              <div class="flex flex-wrap items-center gap-4 md:gap-8">
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Name</div>
+                  <div class="text-lg font-bold text-gray-800 dark:text-white leading-tight flex items-center gap-1.5"><i class="fas fa-user text-green-500 text-sm"></i> ${window.evsEscape(row.Name || '-')}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Date</div>
+                  <div class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5"><i class="far fa-calendar-alt text-gray-400"></i> ${window.evsEscape(window.evsFormatDate(row.Date))}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Sales</div>
+                  <div class="text-sm font-bold text-green-600 dark:text-green-400">${window.evsFormatMoney(row.Sales)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Expense</div>
+                  <div class="text-sm font-bold text-rose-600 dark:text-rose-400">${window.evsFormatMoney(row.Expense)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-0.5">Salary</div>
+                  <div class="text-sm font-bold text-purple-600 dark:text-purple-400">${window.evsFormatMoney(row.Salary)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 w-full md:w-auto border-t md:border-t-0 pt-3 md:pt-0 border-gray-100 dark:border-gray-700">
+                <div class="text-right flex-1 md:flex-none">
+                  <div class="text-[10px] text-gray-500 font-bold uppercase mb-0.5">Net</div>
+                  <div class="text-lg font-black ${netClass}">${window.evsFormatMoney(net)}</div>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="window.editEvsEntry(${Number(row._rowIndex)})" class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-colors dark:bg-slate-700 dark:text-blue-400 dark:hover:bg-blue-600 flex items-center justify-center shadow-sm" title="Edit"><i class="fas fa-pen"></i></button>
+                  <button onclick="window.deleteEvsEntry(${Number(row._rowIndex)})" class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors dark:bg-slate-700 dark:text-red-400 dark:hover:bg-red-600 flex items-center justify-center shadow-sm" title="Delete"><i class="fas fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+      window.updateEvsPagination();
+    };
+
+    window.updateEvsPagination = function() {
+      const total = window.evsFiltered.length;
+      const totalPages = Math.ceil(total / window.evsItemsPerPage) || 1;
+      const startIndex = (window.evsCurrentPage - 1) * window.evsItemsPerPage;
+      const endIndex = Math.min(startIndex + window.evsItemsPerPage, total);
+
+      document.getElementById('evsPageInfo').innerText = 'Showing ' + (total === 0 ? 0 : startIndex + 1) + ' to ' + endIndex + ' of ' + total;
+
+      let pagHTML = `
+        <button onclick="window.changeEvsPage(-1)" ${window.evsCurrentPage === 1 ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300 shadow-sm"><i class="fas fa-chevron-left text-xs"></i></button>
+      `;
+      let startPage = Math.max(1, window.evsCurrentPage - 1);
+      let endPage = Math.min(totalPages, window.evsCurrentPage + 1);
+      if (window.evsCurrentPage === 1) endPage = Math.min(3, totalPages);
+      if (window.evsCurrentPage === totalPages) startPage = Math.max(1, totalPages - 2);
+      for (let i = startPage; i <= endPage; i++) {
+        pagHTML += `<div onclick="window.setEvsPage(${i})" class="page-btn ${i === window.evsCurrentPage ? 'active' : 'text-gray-600 dark:text-gray-300'}">${i}</div>`;
+      }
+      pagHTML += `
+        <button onclick="window.changeEvsPage(1)" ${window.evsCurrentPage === totalPages ? 'disabled' : ''} class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300 shadow-sm"><i class="fas fa-chevron-right text-xs"></i></button>
+      `;
+      document.getElementById('evsPaginationControls').innerHTML = pagHTML;
+    };
+
+    window.changeEvsPage = function(delta) {
+      window.evsCurrentPage += delta;
+      window.renderEvsCards();
+    };
+    window.setEvsPage = function(page) {
+      window.evsCurrentPage = page;
+      window.renderEvsCards();
+    };
+
+    window.filterEvsTable = function() {
+      window.applyEvsFilters(true);
+    };
+
+    window.populateEvsFilterOptions = function() {
+      const list = document.getElementById('evsFilterNameList');
+      if (!list) return;
+      list.innerHTML = Array.from(window.evsUniqueNames).filter(Boolean).sort().map(function(v) {
+        return `<label class="flex items-center gap-2 p-1.5 hover:bg-gray-50 dark:hover:bg-slate-700 rounded cursor-pointer text-sm text-gray-700 dark:text-gray-300 transition-colors">
+          <input type="checkbox" value="${window.evsEscape(v)}" class="evs-name-cb rounded border-gray-300 text-green-500 focus:ring-green-500"> <span class="truncate">${window.evsEscape(v)}</span>
+        </label>`;
+      }).join('');
+    };
+
+    window.searchEvsFilterList = function(listId, term) {
+      term = (term || '').toLowerCase();
+      document.querySelectorAll('#' + listId + ' label').forEach(function(label) {
+        label.style.display = label.textContent.toLowerCase().includes(term) ? 'flex' : 'none';
+      });
+    };
+
+    window.applyEvsFilters = function(keepDrawer) {
+      const term = (document.getElementById('evsSearchInput').value || '').toLowerCase();
+      const fromDate = document.getElementById('evsFilterFrom').value || '';
+      const toDate = document.getElementById('evsFilterTo').value || '';
+
+      window.evsActiveNameFilters.clear();
+      document.querySelectorAll('.evs-name-cb:checked').forEach(function(cb) {
+        window.evsActiveNameFilters.add(cb.value);
+      });
+
+      let activeCount = window.evsActiveNameFilters.size;
+      if (fromDate) activeCount++;
+      if (toDate) activeCount++;
+      const badge = document.getElementById('evsFilterCountBadge');
+      if (activeCount > 0) {
+        badge.innerText = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      window.evsFiltered = window.evsAllData.filter(function(row) {
+        if (window.evsActiveNameFilters.size > 0 && !window.evsActiveNameFilters.has(String(row.Name || '').trim())) return false;
+        const d = window.evsToInputDate(row.Date);
+        if (fromDate && d && d < fromDate) return false;
+        if (toDate && d && d > toDate) return false;
+        if (term) {
+          const text = [
+            row.Name,
+            row.Date,
+            window.evsFormatDate(row.Date),
+            window.evsFormatDateDdMmYyyy(row.Date),
+            row.Sales,
+            row.Expense,
+            row.Salary
+          ].join(' ').toLowerCase();
+          if (text.indexOf(term) === -1) return false;
+        }
+        return true;
+      });
+
+      window.evsCurrentPage = 1;
+      window.updateEvsSummaryTiles();
+      window.renderEvsCards();
+      if (!keepDrawer) window.closeEvsFilterDrawer();
+    };
+
+    window.clearEvsFilters = function() {
+      document.querySelectorAll('#evsFilterDrawer input[type="checkbox"]').forEach(function(cb) { cb.checked = false; });
+      document.querySelectorAll('#evsFilterDrawer input[type="text"], #evsFilterDrawer input[type="date"]').forEach(function(input) { input.value = ''; });
+      document.getElementById('evsSearchInput').value = '';
+      window.applyEvsFilters();
+    };
+
+    window.updateEvsNetPreview = function() {
+      const sales = window.parseNumber(document.getElementById('evs_Sales').value);
+      const expense = window.parseNumber(document.getElementById('evs_Expense').value);
+      const salary = window.parseNumber(document.getElementById('evs_Salary').value);
+      const net = sales - expense - salary;
+      const el = document.getElementById('evs_NetPreview');
+      el.innerText = window.evsFormatMoney(net);
+      el.className = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-slate-900/50 text-sm font-bold ' + (net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400');
+    };
+
+    window.openEvsDrawer = function() {
+      document.getElementById('evsDrawerTitle').innerHTML = '<i class="fas fa-plus-circle text-green-500"></i> Add Entry';
+      document.getElementById('evsForm').reset();
+      document.getElementById('evs_rowIndex').value = '';
+      document.getElementById('evsFormError').classList.add('hidden');
+      document.getElementById('evs_Sales').value = 0;
+      document.getElementById('evs_Expense').value = 0;
+      document.getElementById('evs_Salary').value = 0;
+      const today = new Date();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d = String(today.getDate()).padStart(2, '0');
+      document.getElementById('evs_Date').value = today.getFullYear() + '-' + m + '-' + d;
+      window.populateEvsNameDropdown();
+      window.updateEvsNetPreview();
+      window.openEvsDrawerEl('evsDrawer');
+    };
+
+    window.editEvsEntry = function(rowIndex) {
+      const row = window.evsAllData.find(function(r) { return Number(r._rowIndex) === Number(rowIndex); });
+      if (!row) return;
+      document.getElementById('evsDrawerTitle').innerHTML = '<i class="fas fa-pen text-blue-500"></i> Edit Entry';
+      document.getElementById('evsFormError').classList.add('hidden');
+      document.getElementById('evs_rowIndex').value = row._rowIndex || '';
+      window.populateEvsNameDropdown(row.Name || '');
+      document.getElementById('evs_Date').value = window.evsToInputDate(row.Date);
+      document.getElementById('evs_Sales').value = window.parseNumber(row.Sales);
+      document.getElementById('evs_Expense').value = window.parseNumber(row.Expense);
+      document.getElementById('evs_Salary').value = window.parseNumber(row.Salary);
+      window.updateEvsNetPreview();
+      window.openEvsDrawerEl('evsDrawer');
+    };
+
+    window.submitEvsForm = function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('evsSubmitBtn');
+      const errDiv = document.getElementById('evsFormError');
+      errDiv.classList.add('hidden');
+
+      const nameSel = document.getElementById('evs_Name');
+      const entry = {
+        _rowIndex: document.getElementById('evs_rowIndex').value,
+        Name: nameSel.disabled ? (window.evsLoggedUser || nameSel.value) : nameSel.value,
+        Date: document.getElementById('evs_Date').value,
+        Sales: document.getElementById('evs_Sales').value,
+        Expense: document.getElementById('evs_Expense').value,
+        Salary: document.getElementById('evs_Salary').value
+      };
+
+      if (!entry.Name) {
+        errDiv.innerText = 'Please select a name.';
+        errDiv.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('evsDrawerLoader').classList.remove('hidden');
+      btn.disabled = true;
+
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        document.getElementById('evsDrawerLoader').classList.add('hidden');
+        if (res && res.success) {
+          window.closeEvsDrawer();
+          window.fetchEvsData();
+          window.showEvsSuccessModal(res.message || 'Entry saved successfully!');
+        } else {
+          errDiv.innerText = (res && res.message) || 'Save failed';
+          errDiv.classList.remove('hidden');
+        }
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        document.getElementById('evsDrawerLoader').classList.add('hidden');
+        errDiv.innerText = err.message || String(err);
+        errDiv.classList.remove('hidden');
+      }).saveExpenseVsSalesEntry(entry);
+    };
+
+    window.deleteEvsEntry = function(rowIndex) {
+      if (!confirm('Delete this entry? This cannot be undone.')) return;
+      document.getElementById('evsLoader').classList.remove('hidden');
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          window.fetchEvsData();
+          window.showEvsSuccessModal('Entry deleted successfully!');
+        } else {
+          document.getElementById('evsLoader').classList.add('hidden');
+          alert('Error: ' + ((res && res.message) || 'Delete failed'));
+        }
+      }).withFailureHandler(function(err) {
+        document.getElementById('evsLoader').classList.add('hidden');
+        alert('Error: ' + (err.message || err));
+      }).deleteExpenseVsSalesEntry(rowIndex);
+    };
+
+    window.showEvsSuccessModal = function(msg) {
+      document.getElementById('evsSuccessMsg').innerText = msg;
+      const modal = document.getElementById('evsSuccessModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(function() {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+      }, 10);
+      setTimeout(window.closeEvsSuccessModal, 3000);
+    };
+
+    window.closeEvsSuccessModal = function() {
+      const modal = document.getElementById('evsSuccessModal');
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0');
+      setTimeout(function() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 300);
+    };
+
+    /** Import dates: Excel serials via UTC; text always DD/MM/YYYY (no day/month swap). */
+    window.evsParseImportDate = function(raw) {
+      if (raw === null || raw === undefined || raw === '') return '';
+
+      if (Object.prototype.toString.call(raw) === '[object Date]' && !isNaN(raw.getTime())) {
+        // Prefer UTC parts when SheetJS emits a Date from a serial
+        return raw.getUTCFullYear() + '-' +
+          String(raw.getUTCMonth() + 1).padStart(2, '0') + '-' +
+          String(raw.getUTCDate()).padStart(2, '0');
+      }
+
+      if (typeof raw === 'number' && isFinite(raw)) {
+        // Real Excel date cells are serial numbers — no DD/MM ambiguity
+        return window.evsExcelSerialToIso(raw);
+      }
+
+      const s = String(raw).trim();
+      // Numeric string that looks like an Excel serial
+      if (/^\d+(\.\d+)?$/.test(s) && Number(s) > 20000 && Number(s) < 80000) {
+        return window.evsExcelSerialToIso(Number(s));
+      }
+
+      // Text / formatted cells: always DD/MM/YYYY — never swap
+      return window.evsParseDdMmYyyyToIso(s);
+    };
+
+    window.downloadEvsTemplate = function() {
+      const headers = ['Name', 'Date', 'Sales', 'Expense', 'Salary'];
+      // Date column uses dd/mm/yyyy to match the ExpenseVsSales sheet format
+      const sample = [
+        [window.evsLoggedUser || 'Example User', '01/09/2026', 100000, 25000, 15000],
+        ['Example User 2', '02/09/2026', 80000, 18000, 12000]
+      ];
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.aoa_to_sheet([headers].concat(sample));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'ExpenseVsSales');
+        XLSX.writeFile(wb, 'ExpenseVsSales_Template.xlsx');
+        return;
+      }
+      let csv = headers.join(',') + '\n';
+      sample.forEach(function(row) { csv += row.join(',') + '\n'; });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'ExpenseVsSales_Template.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    window.exportEvsExcel = function() {
+      if (!window.evsFiltered.length) return alert('No data to export');
+      const headers = ['Name', 'Date', 'Sales', 'Expense', 'Salary'];
+      const rows = window.evsFiltered.map(function(r) {
+        return {
+          Name: r.Name || '',
+          Date: window.evsFormatDateDdMmYyyy(r.Date),
+          Sales: window.parseNumber(r.Sales),
+          Expense: window.parseNumber(r.Expense),
+          Salary: window.parseNumber(r.Salary)
+        };
+      });
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(rows, { header: headers });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'ExpenseVsSales');
+        XLSX.writeFile(wb, 'ExpenseVsSales_Export.xlsx');
+        return;
+      }
+      let csv = headers.join(',') + '\n';
+      rows.forEach(function(r) {
+        csv += [r.Name, r.Date, r.Sales, r.Expense, r.Salary].map(function(v) {
+          v = String(v).replace(/"/g, '""');
+          if (v.indexOf(',') !== -1 || v.indexOf('"') !== -1) v = '"' + v + '"';
+          return v;
+        }).join(',') + '\n';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'ExpenseVsSales_Export.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    window.handleEvsImport = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const loader = document.getElementById('evsLoader');
+      loader.classList.remove('hidden');
+      loader.querySelector('p').innerText = 'Parsing file...';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          if (typeof XLSX === 'undefined') throw new Error('Excel parser not loaded. Check your internet connection.');
+          // cellDates:false + raw:false → keep dd/mm/yyyy formatted text (no US month/day swap)
+          // Real Excel date cells still come back as formatted dd/mm/yyyy when that is the cell format
+          const workbook = XLSX.read(e.target.result, { type: 'binary', cellDates: false });
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false });
+          if (!jsonData || !jsonData.length) throw new Error('File is empty or could not be parsed.');
+
+          const rows = [];
+          jsonData.forEach(function(row) {
+            const getVal = function(key) {
+              const foundKey = Object.keys(row).find(function(k) { return String(k).trim().toLowerCase() === key.toLowerCase(); });
+              return foundKey ? row[foundKey] : '';
+            };
+            const name = String(getVal('Name') || getVal('Username') || '').trim();
+            if (!name) return;
+            rows.push({
+              Name: name,
+              Date: window.evsParseImportDate(getVal('Date') || getVal('DocDate')),
+              Sales: window.parseNumber(getVal('Sales')),
+              Expense: window.parseNumber(getVal('Expense')),
+              Salary: window.parseNumber(getVal('Salary'))
+            });
+          });
+
+          if (!rows.length) throw new Error("No valid rows found. Ensure a 'Name' column exists.");
+
+          loader.querySelector('p').innerText = 'Uploading ' + rows.length + ' row(s)...';
+          google.script.run
+            .withSuccessHandler(function(res) {
+              loader.classList.add('hidden');
+              loader.querySelector('p').innerText = 'Syncing entries...';
+              document.getElementById('evsImportInput').value = '';
+              if (res && res.success) {
+                window.fetchEvsData();
+                window.showEvsSuccessModal(res.message || 'Import successful!');
+              } else {
+                alert('Import Error: ' + ((res && res.message) || 'Unknown error'));
+              }
+            })
+            .withFailureHandler(function(err) {
+              loader.classList.add('hidden');
+              loader.querySelector('p').innerText = 'Syncing entries...';
+              document.getElementById('evsImportInput').value = '';
+              alert('Server Error: ' + (err.message || err));
+            })
+            .bulkSaveExpenseVsSales(rows);
+        } catch (err) {
+          loader.classList.add('hidden');
+          loader.querySelector('p').innerText = 'Syncing entries...';
+          document.getElementById('evsImportInput').value = '';
+          alert('Parsing Error: ' + err.message);
+        }
+      };
+      reader.onerror = function() {
+        loader.classList.add('hidden');
+        loader.querySelector('p').innerText = 'Syncing entries...';
+        document.getElementById('evsImportInput').value = '';
+        alert('Error reading file.');
+      };
+      reader.readAsBinaryString(file);
+    };
+
+    window.openEvsFilterDrawer = function() { window.openEvsDrawerEl('evsFilterDrawer'); };
+    window.closeEvsDrawer = function() { window.closeEvsDrawerEl('evsDrawer'); };
+    window.closeEvsFilterDrawer = function() { window.closeEvsDrawerEl('evsFilterDrawer'); };
+
+    window.openEvsDrawerEl = function(id) {
+      document.getElementById('evsDrawerOverlay').classList.add('open');
+      document.getElementById(id).classList.add('open');
+    };
+    window.closeEvsDrawerEl = function(id) {
+      document.getElementById(id).classList.remove('open');
+      document.getElementById('evsDrawerOverlay').classList.remove('open');
+    };
+    window.closeAllEvsDrawers = function() {
+      window.closeEvsDrawer();
+      window.closeEvsFilterDrawer();
+    };
+
+    window.alignEvsBanner = function() {
+      const main = document.querySelector('main');
+      const banner = document.getElementById('evsBanner');
+      if (main && banner) {
+        const style = window.getComputedStyle(main);
+        banner.style.marginTop = '-' + style.paddingTop;
+        banner.style.marginLeft = '-' + style.paddingLeft;
+        banner.style.marginRight = '-' + style.paddingRight;
+        banner.classList.remove('opacity-0');
+      }
+    };
+
+    window.initEvsModule();
+    setTimeout(window.alignEvsBanner, 10);
+    window.addEventListener('resize', window.alignEvsBanner);
+  </script>

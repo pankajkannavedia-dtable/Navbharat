@@ -1,0 +1,1771 @@
+﻿<style>
+#serviceReportModule {
+  width: 100%;
+  font-family: Inter, sans-serif;
+  color: #0f172a;
+}
+#serviceReportModule *, #serviceReportModule *::before, #serviceReportModule *::after { box-sizing: border-box; }
+#serviceReportModule .row { display: flex; flex-wrap: wrap; margin-left: -6px; margin-right: -6px; }
+#serviceReportModule .row > * { padding-left: 6px; padding-right: 6px; min-width: 0; }
+#serviceReportModule .g-3 > * { padding: 6px; }
+#serviceReportModule .col { flex: 1 0 0%; max-width: 100%; }
+#serviceReportModule .col-12 { flex: 0 0 100%; max-width: 100%; }
+#serviceReportModule .col-lg { flex: 1 0 0%; }
+#serviceReportModule .col-md-auto { flex: 0 0 auto; width: auto; }
+#serviceReportModule .row-cols-1 > * { flex: 0 0 100%; max-width: 100%; }
+#serviceReportModule .w-100 { width: 100%; }
+#serviceReportModule .h-100 { height: 100%; }
+#serviceReportModule .d-flex { display: flex; }
+#serviceReportModule .justify-content-between { justify-content: space-between; }
+#serviceReportModule .align-items-center { align-items: center; }
+#serviceReportModule .align-items-end { align-items: flex-end; }
+#serviceReportModule .text-center { text-align: center; }
+#serviceReportModule .text-start { text-align: left; }
+#serviceReportModule .text-muted { color: #64748b; }
+#serviceReportModule .text-success { color: #16a34a; }
+#serviceReportModule .text-warning { color: #2d5c00; }
+#serviceReportModule .text-danger { color: #dc2626; }
+#serviceReportModule .text-primary { color: #1f4000; }
+#serviceReportModule .mb-0 { margin-bottom: 0; }
+#serviceReportModule .mb-2 { margin-bottom: 0.5rem; }
+#serviceReportModule .mb-3 { margin-bottom: 1rem; }
+#serviceReportModule .mb-4 { margin-bottom: 1.25rem; }
+#serviceReportModule .mt-2 { margin-top: 0.5rem; }
+#serviceReportModule .me-1 { margin-right: 0.25rem; }
+#serviceReportModule .me-2 { margin-right: 0.5rem; }
+#serviceReportModule .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+#serviceReportModule .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+#serviceReportModule .px-4 { padding-left: 1rem; padding-right: 1rem; }
+#serviceReportModule .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+#serviceReportModule .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+#serviceReportModule .py-5 { padding-top: 2rem; padding-bottom: 2rem; }
+#serviceReportModule .pt-1 { padding-top: 0.25rem; }
+#serviceReportModule .pt-2 { padding-top: 0.5rem; }
+#serviceReportModule .pb-1 { padding-bottom: 0.25rem; }
+#serviceReportModule .gap-2 { gap: 0.5rem; }
+#serviceReportModule .fw-bold { font-weight: 700; }
+#serviceReportModule .fw-semibold { font-weight: 600; }
+#serviceReportModule .fw-normal { font-weight: 400; }
+#serviceReportModule .small { font-size: 0.8rem; }
+#serviceReportModule .border-bottom { border-bottom: 1px solid #e2e8f0; }
+#serviceReportModule .border-top { border-top: 1px solid #e2e8f0; }
+#serviceReportModule .border { border: 1px solid #e2e8f0; }
+#serviceReportModule .sticky-top { position: sticky; top: 0; z-index: 5; }
+#serviceReportModule .form-control {
+  width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none; background: #fff;
+}
+#serviceReportModule .form-control-sm { padding: 5px 8px; font-size: 11.5px; }
+#serviceReportModule .form-check { display: flex; align-items: center; gap: 8px; }
+#serviceReportModule .form-check-input { width: 14px; height: 14px; accent-color: #1f4000; }
+#serviceReportModule .form-check-label { cursor: pointer; }
+#serviceReportModule .btn { cursor: pointer; border: none; background: transparent; }
+#serviceReportModule .btn-outline-danger {
+  background: #fff; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+}
+#serviceReportModule .btn-outline-danger:hover { background: #fef2f2; }
+#serviceReportModule .btn-sm { font-size: 11px; }
+#serviceReportModule .table { width: 100%; border-collapse: collapse; }
+#serviceReportModule .align-middle td { vertical-align: middle; }
+#serviceReportModule .badge { display: inline-block; }
+#serviceReportModule .bg-light { background: #f8fafc; }
+#serviceReportModule .text-dark { color: #0f172a; }
+#serviceReportModule .spinner-border {
+  width: 2rem; height: 2rem; border: 3px solid #bbf7d0; border-top-color: #1f4000;
+  border-radius: 50%; animation: svcSpin 0.7s linear infinite; display: inline-block;
+}
+@keyframes svcSpin { to { transform: rotate(360deg); } }
+#serviceReportModule .svc-dropdown { position: relative; }
+#serviceReportModule .dropdown-menu-custom {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 80;
+}
+#serviceReportModule .svc-dropdown.open .dropdown-menu-custom { display: block; }
+#serviceReportModule .svc-dropdown.open .multiselect-btn {
+  border-color: #2d5c00 !important; background-color: #f0fdf4 !important; color: #1f4000 !important;
+}
+@media (min-width: 576px) {
+  #serviceReportModule .row-cols-sm-2 > * { flex: 0 0 50%; max-width: 50%; }
+}
+@media (min-width: 768px) {
+  #serviceReportModule .row-cols-md-3 > * { flex: 0 0 33.333%; max-width: 33.333%; }
+  #serviceReportModule .col-md-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+}
+@media (min-width: 992px) {
+  #serviceReportModule .col-lg-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+  #serviceReportModule .col-lg-6 { flex: 0 0 50%; max-width: 50%; }
+  #serviceReportModule .col-lg-8 { flex: 0 0 66.666%; max-width: 66.666%; }
+  #serviceReportModule .col-lg { flex: 1 0 0%; max-width: none; }
+  #serviceReportModule .mb-lg-0 { margin-bottom: 0; }
+}
+@media (min-width: 1200px) {
+  #serviceReportModule .row-cols-xl-6 > * { flex: 0 0 16.666%; max-width: 16.666%; }
+}
+#serviceReportModule {
+      --bg-dark-sidebar: #0f172a;
+      --bg-dark-header: #2d5c00;
+      --bg-main: #f3f4f6;
+      --card-border: #e2e8f0;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --color-done: #10b981;
+      --color-pending: #f59e0b;
+      --color-notreq: #ef4444;
+      --color-purple: #8b5cf6;
+      --accent-blue: #1f4000;
+      --color-teal: #0d9488;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+    }
+#serviceReportModule /* Top Dashboard Header (Vibrant Orange Gradient) */
+    .top-header {
+      background: linear-gradient(135deg, #FF8C00 0%, #2d5c00 100%);
+      padding: 16px 28px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.25);
+    }
+#serviceReportModule .header-title-box h4 {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+#serviceReportModule .header-title-box p {
+      font-size: 11px;
+      color: #dcfce7;
+      margin: 2px 0 0;
+      font-weight: 600;
+    }
+#serviceReportModule .btn-pro {
+      background-color: #ffffff;
+      color: #1f4000;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: none;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+#serviceReportModule .btn-pro:hover {
+      background-color: #f0fdf4;
+      color: #14330f;
+    }
+#serviceReportModule /* Summary KPI Cards Styling */
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      height: 100%;
+    }
+#serviceReportModule .kpi-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+#serviceReportModule .icon-gold { background: #fef3c7; color: #2d5c00; }
+#serviceReportModule .icon-green { background: #dcfce7; color: #16a34a; }
+#serviceReportModule .icon-orange { background: #dcfce7; color: #1f4000; }
+#serviceReportModule .icon-red { background: #fee2e2; color: #dc2626; }
+#serviceReportModule .icon-purple { background: #f3e8ff; color: #9333ea; }
+#serviceReportModule .icon-teal { background: #ccfbf1; color: #0d9488; }
+#serviceReportModule .kpi-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+    }
+#serviceReportModule .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.1;
+    }
+#serviceReportModule /* View Switcher Controls */
+    .view-switcher-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+#serviceReportModule .segmented-control {
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      display: inline-flex;
+      gap: 3px;
+    }
+#serviceReportModule .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+#serviceReportModule .view-btn.active {
+      background: #2d5c00;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);
+    }
+#serviceReportModule /* Filters Section Styling */
+    .filter-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1060 !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+#serviceReportModule .filter-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+#serviceReportModule .multiselect-btn {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      color: #334155;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+#serviceReportModule /* Filter Click / Focus / Active State (Light Orange Effect) */
+    .multiselect-btn:focus, #serviceReportModule .multiselect-btn:active, #serviceReportModule .dropdown.show .multiselect-btn {
+      border-color: #2d5c00 !important;
+      background-color: #f0fdf4 !important;
+      color: #1f4000 !important;
+      box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25) !important;
+      outline: none;
+    }
+#serviceReportModule .multiselect-btn {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      color: #334155;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+#serviceReportModule /* Filter Click / Focus / Active State (Light Orange Effect) */
+    .multiselect-btn:focus, #serviceReportModule .multiselect-btn:active, #serviceReportModule .dropdown.show .multiselect-btn {
+      border-color: #2d5c00 !important;
+      background-color: #f0fdf4 !important;
+      color: #1f4000 !important;
+      box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25) !important;
+      outline: none;
+    }
+#serviceReportModule .dropdown-menu-custom {
+      min-width: 230px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      background: #ffffff;
+      z-index: 9999 !important;
+    }
+#serviceReportModule .checkbox-container {
+      max-height: 180px;
+      overflow-y: auto;
+    }
+#serviceReportModule .checkbox-container .form-check {
+      padding: 4px 4px 4px 1.8em;
+      border-radius: 6px;
+    }
+#serviceReportModule .checkbox-container .form-check:hover {
+      background-color: #f1f5f9;
+    }
+#serviceReportModule .btn-link-action {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1f4000;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      user-select: none;
+    }
+#serviceReportModule .btn-link-action:hover {
+      background-color: #f0fdf4;
+    }
+#serviceReportModule .btn-link-action.text-danger:hover {
+      background-color: #fef2f2;
+    }
+#serviceReportModule /* ================= PRODUCTIVITY & TABLE STYLES ================= */
+    .productivity-container {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      position: relative;
+      z-index: 1;
+    }
+#serviceReportModule .productivity-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+#serviceReportModule .productivity-main-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+#serviceReportModule .toggle-btn-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+#serviceReportModule .img-style-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+    }
+#serviceReportModule .img-style-btn.active {
+      background: #1f4000;
+      color: #ffffff;
+      border-color: #1f4000;
+      box-shadow: 0 2px 6px rgba(31,64,0,0.25);
+    }
+#serviceReportModule /* Table Formatting */
+    .prod-table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+#serviceReportModule .prod-table thead th {
+      background-color: #1f4000 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px 16px;
+      border: 1px solid #14330f;
+    }
+#serviceReportModule .prod-table tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background-color 0.15s;
+    }
+#serviceReportModule .prod-table tbody tr:hover {
+      background-color: #f0fdf4;
+    }
+#serviceReportModule .prod-table tbody td {
+      padding: 11px 16px;
+      font-size: 13px;
+      vertical-align: middle;
+      border: 1px solid #e2e8f0;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+#serviceReportModule /* Column Specific Text Styling */
+    .val-name { font-weight: 700; color: #0f172a; }
+#serviceReportModule .val-blue { color: #1f4000; font-weight: 800; font-size: 14px; }
+#serviceReportModule .val-green { color: #10b981; font-weight: 800; font-size: 14px; }
+#serviceReportModule .val-orange { color: #f59e0b; font-weight: 800; font-size: 14px; }
+#serviceReportModule /* Responsive Table Wrappers */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+#serviceReportModule /* Card Widgets for Charts */
+    .widget-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      height: 100%;
+    }
+#serviceReportModule .widget-card:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+#serviceReportModule .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+#serviceReportModule .widget-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+#serviceReportModule .widget-select {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 3px 8px;
+      outline: none;
+    }
+#serviceReportModule /* Section Separator Title */
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 10px 0 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+#serviceReportModule .section-title::after {
+      content: '';
+      flex-grow: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+#serviceReportModule /* Chart Widgets Body Layout */
+    .status-widget-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+#serviceReportModule .donut-chart-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+#serviceReportModule .donut-center-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+#serviceReportModule .donut-center-text .title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: -2px;
+    }
+#serviceReportModule .donut-center-text .number {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+#serviceReportModule .status-legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+#serviceReportModule .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+#serviceReportModule .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+#serviceReportModule .legend-color-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+#serviceReportModule .legend-name {
+      font-weight: 600;
+      color: #334155;
+    }
+#serviceReportModule .legend-value {
+      font-weight: 700;
+      color: #0f172a;
+    }
+#serviceReportModule .chart-container-std {
+      position: relative;
+      height: 240px;
+      width: 100%;
+    }
+#serviceReportModule .chart-container-lg {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+#serviceReportModule /* Custom Table Styling */
+    .custom-table thead th {
+      background-color: #1f4000 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border: none;
+    }
+#serviceReportModule .custom-table tbody td {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+#serviceReportModule .badge-status {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 11px;
+      display: inline-block;
+    }
+#serviceReportModule .badge-done { background: #dcfce7; color: #15803d; }
+#serviceReportModule .badge-pending { background: #fef3c7; color: #b45309; }
+#serviceReportModule .badge-notreq { background: #fee2e2; color: #b91c1c; }
+</style>
+
+<div class="service-report-page office-grid-bg min-h-full rounded-2xl p-4 sm:p-5 flex flex-col gap-4 relative" id="serviceReportModule">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-lg" style="background:linear-gradient(135deg,#2d5c00,#1f4000)">
+        <i class="fas fa-screwdriver-wrench text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-gray-900 font-display">Service Report</h1>
+        <p class="text-[11px] text-gray-500 font-medium">Client &amp; service analytics dashboard</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-pro" onclick="window.reloadSheetData()"><i class="fas fa-sync-alt me-1"></i> Refresh Data</button>
+    </div>
+  </div>
+  <div class="svc-page-body">
+
+
+      <!-- Display View Switcher Control Bar -->
+      <div class="view-switcher-card">
+        <span class="filter-label mb-0" style="font-size: 11px; font-weight: 800;">DISPLAY VIEW:</span>
+        <div class="segmented-control">
+          <button id="btnGraphView" class="view-btn active" onclick="switchView('graph')">
+            <i class="fa-solid fa-chart-pie me-1"></i> Graph Analytics
+          </button>
+          <button id="btnTableView" class="view-btn" onclick="switchView('table')">
+            <i class="fa-solid fa-table-cells me-1"></i> Table View
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Cards Row -->
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-gold"><i class="fa-solid fa-list-check"></i></div>
+            <div>
+              <span class="kpi-label">TOTAL SERVICE</span>
+              <h3 class="kpi-value" id="cardTotalServices">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-green"><i class="fa-regular fa-circle-check"></i></div>
+            <div>
+              <span class="kpi-label"> DONE</span>
+              <h3 class="kpi-value text-success" id="cardDone">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-orange"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div>
+              <span class="kpi-label"> PENDING</span>
+              <h3 class="kpi-value text-warning" id="cardPending">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-red"><i class="fa-solid fa-ban"></i></div>
+            <div>
+              <span class="kpi-label">SERVICE NOT Required</span>
+              <h3 class="kpi-value text-danger" id="cardNotRequired">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-teal"><i class="fa-solid fa-file-circle-check"></i></div>
+            <div>
+              <span class="kpi-label">QUOTATION DONE</span>
+              <h3 class="kpi-value" style="color:#0d9488;" id="cardQuotationDone">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="kpi-card">
+            <div class="kpi-icon-box icon-orange"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div>
+              <span class="kpi-label">QUOTATION PENDING</span>
+              <h3 class="kpi-value text-warning" id="cardQuotationPending">0</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Select Filters Section -->
+      <div class="filter-card">
+        <div class="row g-3 align-items-end">
+
+          <div class="col-md-4 col-lg">
+            <span class="filter-label">CLIENT NAME</span>
+            <div class="svc-dropdown">
+              <button class="btn multiselect-btn w-100 d-flex justify-content-between align-items-center" type="button" onclick="window.svcToggleDropdown(this)">
+                <span id="labelClient">Select Clients...</span>
+                <i class="fa-solid fa-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-custom">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterSearchList(this, 'listClient')">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom px-1">
+                  <span class="btn-link-action" onclick="selectAll('listClient', 'labelClient', 'Clients')">Select All</span>
+                  <span class="btn-link-action text-danger" onclick="clearAll('listClient', 'labelClient', 'Clients')">Clear All</span>
+                </div>
+                <div class="checkbox-container" id="listClient"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-lg">
+            <span class="filter-label">SALES PERSON</span>
+            <div class="svc-dropdown">
+              <button class="btn multiselect-btn w-100 d-flex justify-content-between align-items-center" type="button" onclick="window.svcToggleDropdown(this)">
+                <span id="labelSales">Select Sales Person...</span>
+                <i class="fa-solid fa-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-custom">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterSearchList(this, 'listSales')">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom px-1">
+                  <span class="btn-link-action" onclick="selectAll('listSales', 'labelSales', 'Sales Persons')">Select All</span>
+                  <span class="btn-link-action text-danger" onclick="clearAll('listSales', 'labelSales', 'Sales Persons')">Clear All</span>
+                </div>
+                <div class="checkbox-container" id="listSales"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-lg">
+            <span class="filter-label">BRAND</span>
+            <div class="svc-dropdown">
+              <button class="btn multiselect-btn w-100 d-flex justify-content-between align-items-center" type="button" onclick="window.svcToggleDropdown(this)">
+                <span id="labelBrand">Select Brands...</span>
+                <i class="fa-solid fa-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-custom">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterSearchList(this, 'listBrand')">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom px-1">
+                  <span class="btn-link-action" onclick="selectAll('listBrand', 'labelBrand', 'Brands')">Select All</span>
+                  <span class="btn-link-action text-danger" onclick="clearAll('listBrand', 'labelBrand', 'Brands')">Clear All</span>
+                </div>
+                <div class="checkbox-container" id="listBrand"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-lg">
+            <span class="filter-label">SERVICE TYPE</span>
+            <div class="svc-dropdown">
+              <button class="btn multiselect-btn w-100 d-flex justify-content-between align-items-center" type="button" onclick="window.svcToggleDropdown(this)">
+                <span id="labelServiceType">Select Service Types...</span>
+                <i class="fa-solid fa-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-custom">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterSearchList(this, 'listServiceType')">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom px-1">
+                  <span class="btn-link-action" onclick="selectAll('listServiceType', 'labelServiceType', 'Service Types')">Select All</span>
+                  <span class="btn-link-action text-danger" onclick="clearAll('listServiceType', 'labelServiceType', 'Service Types')">Clear All</span>
+                </div>
+                <div class="checkbox-container" id="listServiceType"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 col-lg">
+            <span class="filter-label">SERVICE STATUS</span>
+            <div class="svc-dropdown">
+              <button class="btn multiselect-btn w-100 d-flex justify-content-between align-items-center" type="button" onclick="window.svcToggleDropdown(this)">
+                <span id="labelStatus">Select Status...</span>
+                <i class="fa-solid fa-chevron-down small text-muted"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-custom">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterSearchList(this, 'listStatus')">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom px-1">
+                  <span class="btn-link-action" onclick="selectAll('listStatus', 'labelStatus', 'Status')">Select All</span>
+                  <span class="btn-link-action text-danger" onclick="clearAll('listStatus', 'labelStatus', 'Status')">Clear All</span>
+                </div>
+                <div class="checkbox-container" id="listStatus"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-auto">
+            <button class="btn btn-outline-danger btn-sm py-2 px-3 fw-bold w-100" onclick="resetFilters()"><i class="fa-solid fa-rotate-left me-1"></i> CLEAR FILTER</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= TABLES SECTION ================= -->
+      
+      <!-- LINE 1: 2 TABLES IN 1 LINE (SALES PRODUCTIVITY & WORK TYPE SUMMARY) -->
+      <div class="row mb-4">
+        
+        <!-- TABLE 1: SALES PRODUCTIVITY TABLE (50% WIDTH) -->
+        <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+          <div class="productivity-container mb-0 h-100">
+            <div class="productivity-top-bar">
+              <h6 class="productivity-main-title"><i class="fa-solid fa-user-check me-2 text-primary"></i>SALES PRODUCTIVITY TABLE</h6>
+              <div class="toggle-btn-group">
+                <button id="btnSalesTop5" class="img-style-btn active" onclick="setSalesViewMode('top5')">Top 5</button>
+                <button id="btnSalesShowAll" class="img-style-btn" onclick="setSalesViewMode('all')">Show All</button>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+              <table class="prod-table align-middle" id="salesProductivityTable">
+                <thead class="sticky-top">
+                  <tr>
+                    <th>Sales Person</th>
+                    <th class="text-center">Total Lead</th>
+                    <th class="text-center">Done</th>
+                    <th class="text-center">Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="salesProductivityBody">
+                  <tr><td colspan="4" class="text-center text-muted py-3">Loading Sales Productivity Data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE 2: WORK TYPE SUMMARY TABLE (50% WIDTH) -->
+        <div class="col-12 col-lg-6">
+          <div class="productivity-container mb-0 h-100">
+            <div class="productivity-top-bar">
+              <h6 class="productivity-main-title"><i class="fa-solid fa-list-check me-2 text-warning"></i>WORK TYPE SUMMARY TABLE</h6>
+            </div>
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+              <table class="prod-table align-middle" id="workTypeTable">
+                <thead class="sticky-top">
+                  <tr>
+                    <th>Type of Work</th>
+                    <th class="text-center">Total</th>
+                    <th class="text-center">Done</th>
+                    <th class="text-center">On Going</th>
+                    <th class="text-center">Quotation Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="workTypeTableBody">
+                  <tr><td colspan="5" class="text-center text-muted py-3">Loading Work Type Data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LINE 2: SALES PERSON VS BRAND TABLE (TOP 10 BRANDS) -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="productivity-container mb-0">
+            <div class="productivity-top-bar">
+              <h6 class="productivity-main-title"><i class="fa-solid fa-layer-group me-2 text-indigo"></i>SALES PERSON VS BRAND</h6>
+              <div class="d-flex align-items-center gap-2">
+                <div class="toggle-btn-group">
+                  <button id="btnHeatmapTop5" class="img-style-btn active" onclick="setHeatmapViewMode('top5')">Top 5</button>
+                  <button id="btnHeatmapTop10" class="img-style-btn" onclick="setHeatmapViewMode('top10')">Top 10</button>
+                  <button id="btnHeatmapShowAll" class="img-style-btn" onclick="setHeatmapViewMode('all')">Show All</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+              <table class="prod-table align-middle text-center mb-0" id="brandHeatmapTable">
+                <thead class="sticky-top" id="brandHeatmapHeader">
+                  <!-- Dynamically Generated Brand Headers -->
+                </thead>
+                <tbody id="brandHeatmapBody">
+                  <tr><td colspan="13" class="text-center text-muted py-3">Loading Sales Person vs Brand Data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRAPH VIEW CONTAINER -->
+      <div id="graphViewContainer">
+
+        <div class="section-title"><i class="fa-solid fa-star text-warning"></i> Key Performance Analytics</div>
+        
+        <!-- Top Line Set of Charts -->
+        <div class="row g-3 mb-4">
+          <!-- Chart 1: Service Status -->
+          <div class="col-12 col-lg-4">
+            <div class="widget-card">
+              <div class="widget-header">
+                <h3 class="widget-title"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Service Status</h3>
+                <select class="widget-select"><option>This Week</option><option>All Time</option></select>
+              </div>
+              <div class="status-widget-body">
+                <div class="donut-chart-container">
+                  <canvas id="serviceStatusDonutChart"></canvas>
+                  <div class="donut-center-text">
+                    <div class="title">Total</div>
+                    <div class="number" id="donutTotalVal">0</div>
+                  </div>
+                </div>
+                <div class="status-legend-list pt-2 border-top">
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <div class="legend-color-box" style="background-color: var(--color-done);"></div>
+                      <span class="legend-name">Done</span>
+                    </div>
+                    <span class="legend-value" id="legDone">0 (0%)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <div class="legend-color-box" style="background-color: var(--color-pending);"></div>
+                      <span class="legend-name">Pending</span>
+                    </div>
+                    <span class="legend-value" id="legPending">0 (0%)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <div class="legend-color-box" style="background-color: var(--color-notreq);"></div>
+                      <span class="legend-name">Not Required</span>
+                    </div>
+                    <span class="legend-value" id="legNotReq">0 (0%)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 2: Top 5 Sales Persons -->
+          <div class="col-12 col-lg-4">
+            <div class="widget-card">
+              <div class="widget-header">
+                <h3 class="widget-title"><i class="fa-solid fa-user-tie me-2 text-indigo"></i>Top 5 Sales Persons</h3>
+                <select class="widget-select"><option>This Week</option><option>All Time</option></select>
+              </div>
+              <div class="chart-container-std pt-1">
+                <canvas id="topSalesChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 3: Service Type Breakdown -->
+          <div class="col-12 col-lg-4">
+            <div class="widget-card">
+              <div class="widget-header">
+                <h3 class="widget-title"><i class="fa-solid fa-layer-group me-2 text-emerald-600"></i>Service Type Breakdown</h3>
+                <select class="widget-select"><option>This Week</option><option>All Time</option></select>
+              </div>
+              <div class="chart-container-std pt-1">
+                <canvas id="brandServiceTypeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lower Section Charts -->
+        <div class="section-title"><i class="fa-solid fa-chart-bar text-primary"></i> Brand & Quotation Analytics</div>
+
+        <div class="row g-3 mb-4">
+          <!-- Chart 4: Top 10 Brands Status Breakdown -->
+          <div class="col-12 col-lg-8">
+            <div class="widget-card">
+              <div class="widget-header">
+                <h3 class="widget-title"><i class="fa-solid fa-chart-bar me-2 text-green-600"></i>Top 10 Brands - Status Breakdown</h3>
+                <select class="widget-select"><option>This Week</option><option>All Time</option></select>
+              </div>
+              <div class="chart-container-lg pt-1">
+                <canvas id="brandStatusChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 5: Quotation Status Breakdown -->
+          <div class="col-12 col-lg-4">
+            <div class="widget-card">
+              <div class="widget-header">
+                <h3 class="widget-title"><i class="fa-solid fa-file-invoice-dollar me-2 text-teal-600" style="color:#0d9488;"></i>Quotation Status</h3>
+                <select class="widget-select"><option>This Week</option><option>All Time</option></select>
+              </div>
+              <div class="status-widget-body">
+                <div class="donut-chart-container">
+                  <canvas id="quotationStatusChart"></canvas>
+                  <div class="donut-center-text">
+                    <div class="title">Total</div>
+                    <div class="number" id="quotationTotalVal">0</div>
+                  </div>
+                </div>
+                <div class="status-legend-list pt-2 border-top">
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <div class="legend-color-box" style="background-color: #0d9488;"></div>
+                      <span class="legend-name">Quotation Done</span>
+                    </div>
+                    <span class="legend-value" id="legQuotDone">0 (0%)</span>
+                  </div>
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <div class="legend-color-box" style="background-color: #f59e0b;"></div>
+                      <span class="legend-name">Quotation Pending</span>
+                    </div>
+                    <span class="legend-value" id="legQuotPending">0 (0%)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Detailed Records Table View Section -->
+      <div id="tableViewContainer" class="widget-card" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">Detailed Service Records</h6>
+          <span class="badge bg-light text-dark border px-3 py-2 fw-normal" id="rowCountText">Showing 0 rows</span>
+        </div>
+
+        <div id="loader" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2 text-muted small">Loading Data from Google Sheet...</p>
+        </div>
+
+        <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+          <table class="table custom-table align-middle" id="dataTable" style="display:none;">
+            <thead class="sticky-top"><tr id="tableHeader"></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(function() {
+// Global Data Store & Column Mapping Indexes
+  let rawData = [];
+  let headers = [];
+
+  let colTimestamp = 0;
+  let colClient = 1;
+  let colSales = 2;
+  let colBrand = 3;      // Column D
+  let colServiceType = 6;
+  let colUid = 7;
+  let colStatus = 8;
+  let colSiteVisit = 9;  // Column J
+  let colQuotation = 10; // Column K
+
+  let currentSalesData = [];
+  let salesViewMode = 'top5';    // View Mode for Table 1 (Top 5 vs Show All)
+  let heatmapViewMode = 'top5';  // View Mode for Table 2 (Top 5 / Top 10 / Show All)
+
+  // Chart Object Instances
+  let serviceStatusDonutInstance = null;
+  let quotationStatusChartInstance = null;
+  let topSalesChartInstance = null;
+  let brandServiceTypeChartInstance = null;
+  let brandStatusChartInstance = null;
+
+  function normalizeServiceType(val) {
+    if (!val) return '';
+    let str = val.toString().trim().toUpperCase();
+    if (str.includes('INSTAL') || str.includes('GUIDELINE')) {
+      return 'INSTALLATION';
+    }
+    if (str.includes('SITE') || str.includes('INSPECT') || str.includes('VISIT')) {
+      return 'SITE VISIT';
+    }
+    if (str.includes('REPLACE')) {
+      return 'REPLACEMENT';
+    }
+    if (str.includes('SERVICE')) {
+      return 'SERVICE';
+    }
+    return str;
+  }
+
+  function reloadSheetData() {
+    document.getElementById('loader').style.display = 'block';
+    document.getElementById('dataTable').style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(onDataLoaded)
+      .withFailureHandler(onDataError)
+      .getServiceSheetData();
+  }
+
+  function onDataError(err) {
+    document.getElementById('loader').style.display = 'none';
+    alert('Error loading sheet data: ' + (err.message || err));
+  }
+
+  function detectColumns(headerArray) {
+    headerArray.forEach((h, idx) => {
+      let title = h ? h.toString().toLowerCase().trim() : '';
+      if (title.includes('timestamp') || title.includes('date')) colTimestamp = idx;
+      else if (title.includes('client')) colClient = idx;
+      else if (title.includes('sales')) colSales = idx;
+      else if (title.includes('brand')) colBrand = idx;
+      else if (title.includes('service type') || title === 'type') colServiceType = idx;
+      else if (title.includes('uid')) colUid = idx;
+      else if (title.includes('status')) colStatus = idx;
+      else if (title.includes('site visit') || title.includes('visit')) colSiteVisit = idx;
+      else if (title.includes('quotation') || title.includes('quote')) colQuotation = idx;
+    });
+  }
+
+  function onDataLoaded(res) {
+    document.getElementById('loader').style.display = 'none';
+    if (!res || !res.success || !res.data) {
+      alert('Failed to load data from sheet.');
+      return;
+    }
+
+    headers = res.data[0];
+    detectColumns(headers);
+
+    rawData = res.data.slice(1).filter(row => {
+      let ts = (row[colTimestamp] || '').toString().trim();
+      let cl = (row[colClient] || '').toString().trim();
+      return ts !== '' || cl !== '';
+    });
+
+    let headHtml = '';
+    headers.forEach(h => headHtml += `<th>${h}</th>`);
+    document.getElementById('tableHeader').innerHTML = headHtml;
+
+    fillMultiSelectDropdown('listClient', 'labelClient', colClient, 'Clients');
+    fillMultiSelectDropdown('listSales', 'labelSales', colSales, 'Sales Persons');
+    fillMultiSelectDropdown('listBrand', 'labelBrand', colBrand, 'Brands');
+    fillMultiSelectDropdown('listServiceType', 'labelServiceType', colServiceType, 'Service Types');
+    fillMultiSelectDropdown('listStatus', 'labelStatus', colStatus, 'Status');
+
+    document.getElementById('dataTable').style.display = 'table';
+    applyFilters();
+  }
+
+  function fillMultiSelectDropdown(listId, labelId, colIdx, title) {
+    let listEl = document.getElementById(listId);
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    let rawValues = rawData.map(r => (r[colIdx] ? r[colIdx].toString().trim() : '')).filter(v => v !== '');
+
+    if (listId === 'listServiceType') {
+      rawValues = rawValues.map(v => normalizeServiceType(v));
+    }
+
+    let values = [...new Set(rawValues)].filter(v => v !== '').sort();
+
+    values.forEach((val, i) => {
+      let id = `${listId}_opt_${i}`;
+      let item = document.createElement('div');
+      item.className = 'form-check';
+      item.innerHTML = `
+        <input class="form-check-input ${listId}-cb" type="checkbox" value="${val}" id="${id}" onchange="window.updateMultiLabel('${listId}', '${labelId}', '${title}')">
+        <label class="form-check-label w-100" for="${id}" style="font-size:12.5px; cursor:pointer;">${val}</label>
+      `;
+      listEl.appendChild(item);
+    });
+  }
+
+  function filterSearchList(input, listId) {
+    let filter = input.value.toLowerCase();
+    let container = document.getElementById(listId);
+    let items = container.getElementsByClassName('form-check');
+
+    for (let i = 0; i < items.length; i++) {
+      let label = items[i].getElementsByTagName('label')[0];
+      items[i].style.display = label.innerText.toLowerCase().indexOf(filter) > -1 ? "" : "none";
+    }
+  }
+
+  function selectAll(listId, labelId, title) {
+    document.querySelectorAll(`.${listId}-cb`).forEach(cb => cb.checked = true);
+    updateMultiLabel(listId, labelId, title);
+  }
+
+  function clearAll(listId, labelId, title) {
+    document.querySelectorAll(`.${listId}-cb`).forEach(cb => cb.checked = false);
+    updateMultiLabel(listId, labelId, title);
+  }
+
+  function getSelectedValues(listId) {
+    return Array.from(document.querySelectorAll(`.${listId}-cb:checked`)).map(cb => cb.value.toLowerCase());
+  }
+
+  function updateMultiLabel(listId, labelId, title) {
+    let selected = getSelectedValues(listId);
+    let labelEl = document.getElementById(labelId);
+    if (selected.length === 0) labelEl.innerText = `Select ${title}...`;
+    else if (selected.length === 1) {
+      let cb = document.querySelector(`.${listId}-cb:checked`);
+      labelEl.innerText = cb ? cb.value : `Select ${title}...`;
+    } else {
+      labelEl.innerText = `${selected.length} Selected`;
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    let selectedClients = getSelectedValues('listClient');
+    let selectedSales = getSelectedValues('listSales');
+    let selectedBrands = getSelectedValues('listBrand');
+    let selectedServiceTypes = getSelectedValues('listServiceType');
+    let selectedStatuses = getSelectedValues('listStatus');
+
+    let filtered = rawData.filter(row => {
+      let c = (row[colClient] || '').toString().toLowerCase().trim();
+      let s = (row[colSales] || '').toString().toLowerCase().trim();
+      let b = (row[colBrand] || '').toString().toLowerCase().trim();
+
+      let stRaw = (row[colServiceType] || '').toString().trim();
+      let stNorm = normalizeServiceType(stRaw).toLowerCase();
+
+      let status = (row[colStatus] || '').toString().toLowerCase().trim();
+
+      return (selectedClients.length === 0 || selectedClients.includes(c)) &&
+             (selectedSales.length === 0 || selectedSales.includes(s)) &&
+             (selectedBrands.length === 0 || selectedBrands.includes(b)) &&
+             (selectedServiceTypes.length === 0 || selectedServiceTypes.includes(stNorm)) &&
+             (selectedStatuses.length === 0 || selectedStatuses.includes(status));
+    });
+
+    renderTable(filtered);
+    updateCards(filtered);
+    renderCharts(filtered);
+    updateSalesProductivity(filtered);
+    updateBrandHeatmap(filtered);
+    updateWorkTypeTable(filtered);
+  }
+
+  /* TOGGLE MODE FOR TABLE 1: SALES PRODUCTIVITY */
+  function setSalesViewMode(mode) {
+    salesViewMode = mode;
+    document.getElementById('btnSalesTop5').classList.toggle('active', mode === 'top5');
+    document.getElementById('btnSalesShowAll').classList.toggle('active', mode === 'all');
+    renderSalesProductivityTable();
+  }
+
+  /* TOGGLE MODE FOR TABLE 2: SALES PERSON VS BRAND (TOP 5 / TOP 10 / SHOW ALL) */
+  function setHeatmapViewMode(mode) {
+    heatmapViewMode = mode;
+    document.getElementById('btnHeatmapTop5').classList.toggle('active', mode === 'top5');
+    document.getElementById('btnHeatmapTop10').classList.toggle('active', mode === 'top10');
+    document.getElementById('btnHeatmapShowAll').classList.toggle('active', mode === 'all');
+    renderBrandHeatmapTable();
+  }
+
+  function updateSalesProductivity(data) {
+    currentSalesData = data;
+    renderSalesProductivityTable();
+  }
+
+  function updateBrandHeatmap(data) {
+    currentSalesData = data;
+    renderBrandHeatmapTable();
+  }
+
+  /* RENDER TABLE 1: SALES PRODUCTIVITY TABLE */
+  function renderSalesProductivityTable() {
+    let tbody = document.getElementById('salesProductivityBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    let salesMap = {};
+
+    currentSalesData.forEach(row => {
+      let salesName = (row[colSales] || '').toString().trim() || 'Unassigned';
+      if (!salesMap[salesName]) {
+        salesMap[salesName] = { total: 0, done: 0, pending: 0 };
+      }
+      
+      salesMap[salesName].total++;
+
+      let statusVal = (row[colStatus] || '').toString().trim().toLowerCase();
+
+      if (statusVal.includes('done')) {
+        salesMap[salesName].done++;
+      } else if (!statusVal.includes('not') && !statusVal.includes('cancel')) {
+        salesMap[salesName].pending++;
+      }
+    });
+
+    let sortedSales = Object.keys(salesMap).sort((a, b) => salesMap[b].total - salesMap[a].total);
+
+    if (salesViewMode === 'top5') {
+      sortedSales = sortedSales.slice(0, 5);
+    }
+
+    if (sortedSales.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No sales productivity data available</td></tr>';
+      return;
+    }
+
+    sortedSales.forEach(name => {
+      let item = salesMap[name];
+      let tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="val-name">${name}</td>
+        <td class="text-center val-blue">${item.total}</td>
+        <td class="text-center val-green">${item.done}</td>
+        <td class="text-center val-orange">${item.pending}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* RENDER TABLE 2: SALES PERSON VS BRAND MATRIX */
+  function renderBrandHeatmapTable() {
+    let tbody = document.getElementById('brandHeatmapBody');
+    let thead = document.getElementById('brandHeatmapHeader');
+    if (!tbody || !thead) return;
+
+    tbody.innerHTML = '';
+    thead.innerHTML = '';
+
+    let brandFrequency = {};
+    currentSalesData.forEach(row => {
+      let b = (row[colBrand] || '').toString().trim().toUpperCase();
+      if (b) brandFrequency[b] = (brandFrequency[b] || 0) + 1;
+    });
+
+    let topBrandsSorted = Object.entries(brandFrequency).sort((a, b) => b[1] - a[1]);
+    let top10Brands = topBrandsSorted.slice(0, 10).map(item => item[0]);
+
+    let headerTr = document.createElement('tr');
+    let headerContent = `
+      <th class="text-start">Sales Person</th>
+      <th class="text-center">Total Lead</th>
+    `;
+    top10Brands.forEach(bName => {
+      headerContent += `<th class="text-center">${bName}</th>`;
+    });
+    headerContent += `<th class="text-center">Others</th>`;
+    headerTr.innerHTML = headerContent;
+    thead.appendChild(headerTr);
+
+    let salesPivot = {};
+    currentSalesData.forEach(row => {
+      let salesName = (row[colSales] || '').toString().trim() || 'Unassigned';
+      let brandName = (row[colBrand] || '').toString().trim().toUpperCase();
+
+      if (!salesPivot[salesName]) {
+        salesPivot[salesName] = { total: 0, brands: {} };
+        top10Brands.forEach(b => salesPivot[salesName].brands[b] = 0);
+        salesPivot[salesName].brands['Others'] = 0;
+      }
+
+      salesPivot[salesName].total++;
+
+      if (top10Brands.includes(brandName)) {
+        salesPivot[salesName].brands[brandName]++;
+      } else {
+        salesPivot[salesName].brands['Others']++;
+      }
+    });
+
+    let sortedSalesPersons = Object.keys(salesPivot).sort((a, b) => salesPivot[b].total - salesPivot[a].total);
+
+    if (heatmapViewMode === 'top5') {
+      sortedSalesPersons = sortedSalesPersons.slice(0, 5);
+    } else if (heatmapViewMode === 'top10') {
+      sortedSalesPersons = sortedSalesPersons.slice(0, 10);
+    }
+
+    if (sortedSalesPersons.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${top10Brands.length + 3}" class="text-center text-muted py-3">No Sales Person vs Brand Data Available</td></tr>`;
+      return;
+    }
+
+    let fragmentHtml = '';
+    sortedSalesPersons.forEach(sName => {
+      let item = salesPivot[sName];
+      fragmentHtml += `<tr>
+        <td class="text-start val-name">${sName}</td>
+        <td class="text-center val-blue">${item.total}</td>`;
+
+      top10Brands.forEach(bName => {
+        let count = item.brands[bName] || 0;
+        fragmentHtml += `<td class="text-center fw-semibold">${count}</td>`;
+      });
+
+      let othersCount = item.brands['Others'] || 0;
+      fragmentHtml += `<td class="text-center fw-semibold">${othersCount}</td></tr>`;
+    });
+
+    tbody.innerHTML = fragmentHtml;
+  }
+
+  /* RENDER TABLE 3: WORK TYPE SUMMARY TABLE */
+  function updateWorkTypeTable(data) {
+    let tbody = document.getElementById('workTypeTableBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    let workTypes = ['SERVICE', 'INSTALLATION', 'SITE VISIT', 'REPLACEMENT'];
+    let metrics = {};
+
+    workTypes.forEach(type => {
+      metrics[type] = { total: 0, done: 0, ongoing: 0, quotationPending: 0 };
+    });
+
+    data.forEach(row => {
+      let rawType = (row[colServiceType] || '').toString().trim();
+      let normType = normalizeServiceType(rawType);
+
+      let matchedType = workTypes.find(t => normType.includes(t)) || null;
+
+      if (matchedType) {
+        metrics[matchedType].total++;
+
+        let statusVal = (row[colStatus] || '').toString().trim().toLowerCase();
+        if (statusVal.includes('done')) {
+          metrics[matchedType].done++;
+        } else if (!statusVal.includes('not') && !statusVal.includes('cancel')) {
+          metrics[matchedType].ongoing++;
+        }
+
+        let siteVisitVal = (row[colSiteVisit] || '').toString().trim().toLowerCase();
+        let quotationVal = (row[colQuotation] || '').toString().trim().toLowerCase();
+        let isSiteVisitYes = siteVisitVal.includes('yes') || siteVisitVal.includes('done');
+        let isQuotationYes = quotationVal.includes('yes') || quotationVal.includes('done');
+
+        if (isSiteVisitYes && !isQuotationYes) {
+          metrics[matchedType].quotationPending++;
+        }
+      }
+    });
+
+    let fragmentHtml = '';
+    workTypes.forEach(type => {
+      let item = metrics[type];
+      fragmentHtml += `<tr>
+        <td class="val-name">${type}</td>
+        <td class="text-center val-blue">${item.total}</td>
+        <td class="text-center val-green">${item.done}</td>
+        <td class="text-center val-orange">${item.ongoing}</td>
+        <td class="text-center fw-bold text-danger">${item.quotationPending}</td>
+      </tr>`;
+    });
+
+    tbody.innerHTML = fragmentHtml;
+  }
+
+  function renderTable(data) {
+    let tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    document.getElementById('rowCountText').innerText = `Showing ${data.length} of ${rawData.length} rows`;
+
+    data.forEach(row => {
+      let tr = document.createElement('tr');
+      row.forEach((cell, idx) => {
+        let td = document.createElement('td');
+        if (idx === colStatus) {
+          let val = (cell || '').toString().trim().toLowerCase();
+          if (val.includes('done')) {
+            td.innerHTML = `<span class="badge-status badge-done"><i class="fa-solid fa-check me-1"></i>Done</span>`;
+          } else if (val.includes('not') || val.includes('cancel')) {
+            td.innerHTML = `<span class="badge-status badge-notreq"><i class="fa-solid fa-ban me-1"></i>Not Required</span>`;
+          } else {
+            td.innerHTML = `<span class="badge-status badge-pending"><i class="fa-solid fa-clock me-1"></i>Pending</span>`;
+          }
+        } else {
+          td.textContent = cell;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateCards(data) {
+    let totalServices = data.length;
+    let done = 0, pending = 0, notRequired = 0, quotationDone = 0, quotationPending = 0;
+
+    data.forEach(row => {
+      let statusVal = (row[colStatus] || '').toString().trim().toLowerCase();
+      if (statusVal.includes('done')) done++;
+      else if (statusVal.includes('not') || statusVal.includes('cancel')) notRequired++;
+      else pending++;
+
+      let siteVisitVal = (row[colSiteVisit] || '').toString().trim().toLowerCase();
+      let quotationVal = (row[colQuotation] || '').toString().trim().toLowerCase();
+      
+      let isSiteVisitYes = siteVisitVal.includes('yes') || siteVisitVal.includes('done');
+      let isQuotationYes = quotationVal.includes('yes') || quotationVal.includes('done');
+
+      if (isSiteVisitYes) {
+        if (isQuotationYes) {
+          quotationDone++;
+        } else {
+          quotationPending++;
+        }
+      }
+    });
+
+    document.getElementById('cardTotalServices').innerText = totalServices;
+    document.getElementById('cardDone').innerText = done;
+    document.getElementById('cardPending').innerText = pending;
+    document.getElementById('cardNotRequired').innerText = notRequired;
+    document.getElementById('cardQuotationDone').innerText = quotationDone;
+    document.getElementById('cardQuotationPending').innerText = quotationPending;
+  }
+
+  function switchView(view) {
+    document.getElementById('graphViewContainer').style.display = view === 'graph' ? 'block' : 'none';
+    document.getElementById('tableViewContainer').style.display = view === 'graph' ? 'none' : 'block';
+    document.getElementById('btnGraphView').classList.toggle('active', view === 'graph');
+    document.getElementById('btnTableView').classList.toggle('active', view === 'table');
+  }
+
+  function renderCharts(data) {
+    let total = data.length;
+    let done = 0, pending = 0, notReq = 0;
+
+    data.forEach(r => {
+      let st = (r[colStatus] || '').toString().toLowerCase().trim();
+      if (st.includes('done')) done++;
+      else if (st.includes('not') || st.includes('cancel')) notReq++;
+      else pending++;
+    });
+
+    // 1. Service Status Donut Chart
+    document.getElementById('donutTotalVal').innerText = total;
+    let donePct = total ? ((done / total) * 100).toFixed(1) : 0;
+    let pendingPct = total ? ((pending / total) * 100).toFixed(1) : 0;
+    let notReqPct = total ? ((notReq / total) * 100).toFixed(1) : 0;
+
+    document.getElementById('legDone').innerText = `${done} (${donePct}%)`;
+    document.getElementById('legPending').innerText = `${pending} (${pendingPct}%)`;
+    document.getElementById('legNotReq').innerText = `${notReq} (${notReqPct}%)`;
+
+    if (serviceStatusDonutInstance) serviceStatusDonutInstance.destroy();
+    serviceStatusDonutInstance = new Chart(document.getElementById('serviceStatusDonutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Done', 'Pending', 'Not Required'],
+        datasets: [{
+          data: [done, pending, notReq],
+          backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '75%',
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // 2. Top 5 Sales Persons Chart
+    let salesMap = {};
+    data.forEach(r => {
+      let salesName = (r[colSales] || '').toString().trim();
+      if (salesName) salesMap[salesName] = (salesMap[salesName] || 0) + 1;
+    });
+
+    let sortedSales = Object.entries(salesMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    if (topSalesChartInstance) topSalesChartInstance.destroy();
+    topSalesChartInstance = new Chart(document.getElementById('topSalesChart'), {
+      type: 'bar',
+      data: {
+        labels: sortedSales.map(i => i[0]),
+        datasets: [{
+          data: sortedSales.map(i => i[1]),
+          backgroundColor: '#6366f1',
+          borderRadius: 20,
+          barThickness: 10
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { display: false },
+          y: { 
+            grid: { display: false }, 
+            ticks: { 
+              autoSkip: false, 
+              color: '#334155', 
+              font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 } 
+            } 
+          }
+        }
+      }
+    });
+
+    // 3. Service Type Breakdown Chart
+    let serviceTypeCounts = {}, totalServiceTypeCount = 0;
+    data.forEach(r => {
+      let rawT = (r[colServiceType] || '').toString().trim();
+      let t = normalizeServiceType(rawT);
+      if (t !== '') {
+        serviceTypeCounts[t] = (serviceTypeCounts[t] || 0) + 1;
+        totalServiceTypeCount++;
+      }
+    });
+
+    let serviceLabels = Object.keys(serviceTypeCounts);
+    let serviceValues = Object.values(serviceTypeCounts);
+
+    const serviceTypeColorMap = {
+      'SERVICE': '#3b82f6',
+      'SITE VISIT': '#10b981',
+      'INSTALLATION': '#a3e635',
+      'REPLACEMENT': '#2d5c00'
+    };
+    const fallbackPalette = ['#8e24aa', '#ec4899', '#0d9488', '#eab308'];
+    let fallbackIdx = 0;
+    let serviceColors = serviceLabels.map(label => {
+      if (serviceTypeColorMap[label]) return serviceTypeColorMap[label];
+      let c = fallbackPalette[fallbackIdx % fallbackPalette.length];
+      fallbackIdx++;
+      return c;
+    });
+
+    if (brandServiceTypeChartInstance) brandServiceTypeChartInstance.destroy();
+    brandServiceTypeChartInstance = new Chart(document.getElementById('brandServiceTypeChart'), {
+      type: 'doughnut',
+      data: {
+        labels: serviceLabels,
+        datasets: [{ data: serviceValues, backgroundColor: serviceColors, borderWidth: 2 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '70%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {
+              boxWidth: 10,
+              generateLabels: function(chart) {
+                const data = chart.data;
+                return data.labels.map((label, i) => {
+                  const value = data.datasets[0].data[i];
+                  const percentage = Math.round((value / totalServiceTypeCount) * 100) || 0;
+                  return { text: `${label} - ${percentage}% (${value})`, fillStyle: data.datasets[0].backgroundColor[i], index: i };
+                });
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // 4. Top 10 Brands Status Breakdown Chart
+    let brandMap = {};
+    data.forEach(r => {
+      let b = (r[colBrand] || '').toString().trim();
+      if (b) brandMap[b] = (brandMap[b] || 0) + 1;
+    });
+
+    let topBrandsSorted = Object.entries(brandMap).sort((a, b) => b[1] - a[1]);
+    let top10Brands = topBrandsSorted.slice(0, 10).map(item => item[0]);
+    let doneByBrand = [], pendingByBrand = [];
+
+    top10Brands.forEach(b => {
+      let d = 0, p = 0;
+      data.forEach(r => {
+        if ((r[colBrand] || '').toString().trim() === b) {
+          let st = (r[colStatus] || '').toString().trim().toLowerCase();
+          if (st.includes('done')) d++;
+          else if (st.includes('pend') || st === '') p++;
+        }
+      });
+      doneByBrand.push(d);
+      pendingByBrand.push(p);
+    });
+
+    if (brandStatusChartInstance) brandStatusChartInstance.destroy();
+    brandStatusChartInstance = new Chart(document.getElementById('brandStatusChart'), {
+      type: 'bar',
+      data: {
+        labels: top10Brands,
+        datasets: [
+          { label: 'Done', data: doneByBrand, backgroundColor: '#c88a58', borderRadius: 4 },
+          { label: 'Pending', data: pendingByBrand, backgroundColor: '#e2be9b', borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+        scales: { 
+          x: { stacked: true, grid: { color: '#f1f5f9' }, beginAtZero: true }, 
+          y: { 
+            stacked: true, 
+            grid: { display: false },
+            ticks: {
+              autoSkip: false,
+              color: '#334155',
+              font: { family: 'Plus Jakarta Sans', weight: '600', size: 10 }
+            }
+          } 
+        }
+      }
+    });
+
+    // 5. Quotation Status Donut Chart
+    let qDone = 0, qPending = 0;
+    data.forEach(r => {
+      let svVal = (r[colSiteVisit] || '').toString().trim().toLowerCase();
+      let qVal = (r[colQuotation] || '').toString().trim().toLowerCase();
+
+      let isSiteVisitYes = svVal.includes('yes') || svVal.includes('done');
+      let isQuotationYes = qVal.includes('yes') || qVal.includes('done');
+
+      if (isSiteVisitYes) {
+        if (isQuotationYes) {
+          qDone++;
+        } else {
+          qPending++;
+        }
+      }
+    });
+
+    let totalQuotation = qDone + qPending;
+    document.getElementById('quotationTotalVal').innerText = totalQuotation;
+
+    let qDonePct = totalQuotation ? ((qDone / totalQuotation) * 100).toFixed(1) : 0;
+    let qPendingPct = totalQuotation ? ((qPending / totalQuotation) * 100).toFixed(1) : 0;
+
+    document.getElementById('legQuotDone').innerText = `${qDone} (${qDonePct}%)`;
+    document.getElementById('legQuotPending').innerText = `${qPending} (${qPendingPct}%)`;
+
+    if (quotationStatusChartInstance) quotationStatusChartInstance.destroy();
+    quotationStatusChartInstance = new Chart(document.getElementById('quotationStatusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Quotation Done', 'Quotation Pending'],
+        datasets: [{
+          data: [qDone, qPending],
+          backgroundColor: ['#0d9488', '#f59e0b'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '75%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  function resetFilters() {
+    document.querySelectorAll('#serviceReportModule .form-check-input').forEach(cb => cb.checked = false);
+    document.getElementById('labelClient').innerText = 'Select Clients...';
+    document.getElementById('labelSales').innerText = 'Select Sales Person...';
+    document.getElementById('labelBrand').innerText = 'Select Brands...';
+    document.getElementById('labelServiceType').innerText = 'Select Service Types...';
+    document.getElementById('labelStatus').innerText = 'Select Status...';
+    applyFilters();
+  }
+
+  function svcEnsureChartJs(cb) {
+    if (window.Chart) { cb(); return; }
+    var existing = document.querySelector('script[data-svc-chartjs]');
+    if (existing) {
+      existing.addEventListener('load', function onLoad() {
+        existing.removeEventListener('load', onLoad);
+        cb();
+      });
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.setAttribute('data-svc-chartjs', '1');
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+
+  window.svcToggleDropdown = function(btn) {
+    var wrap = btn.closest('.svc-dropdown');
+    document.querySelectorAll('#serviceReportModule .svc-dropdown.open').forEach(function(el) {
+      if (el !== wrap) el.classList.remove('open');
+    });
+    if (wrap) wrap.classList.toggle('open');
+  };
+
+  if (!window._svcDropdownDocBound) {
+    window._svcDropdownDocBound = true;
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#serviceReportModule .svc-dropdown')) {
+        document.querySelectorAll('#serviceReportModule .svc-dropdown.open').forEach(function(el) {
+          el.classList.remove('open');
+        });
+      }
+    });
+  }
+
+  window.reloadSheetData = reloadSheetData;
+  window.switchView = switchView;
+  window.filterSearchList = filterSearchList;
+  window.selectAll = selectAll;
+  window.clearAll = clearAll;
+  window.setSalesViewMode = setSalesViewMode;
+  window.setHeatmapViewMode = setHeatmapViewMode;
+  window.resetFilters = resetFilters;
+  window.updateMultiLabel = updateMultiLabel;
+
+  svcEnsureChartJs(function() { reloadSheetData(); });
+
+})();
+</script>

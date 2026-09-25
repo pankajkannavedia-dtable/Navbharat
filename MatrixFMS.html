@@ -1,0 +1,861 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrix FMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-display { font-family: 'Outfit', sans-serif; }
+    .lead-grid-bg {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+    }
+    .lead-toolbar-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.55rem 1rem; border-radius: 0.75rem;
+      font-size: 0.8rem; font-weight: 700; color: #334155;
+      background: white; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .lead-toolbar-btn:hover { border-color: #f59e0b; color: #1f4000; background: #fffbeb; transform: translateY(-1px); }
+    .lead-toolbar-btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #1f4000); color: white; border: none;
+      box-shadow: 0 4px 12px rgba(31,64,0,0.25);
+    }
+    .lead-toolbar-btn-primary:hover { opacity: 0.95; color: white; transform: translateY(-1px); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stat-card { padding:10px 14px; display:flex; align-items:center; gap:10px; border-radius: 14px; }
+    .stat-card .stat-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+    .stat-card .stat-value { font-size:1.25rem; line-height:1; margin:0; font-weight:800; }
+    .stat-card .stat-label { font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing: 0.04em; }
+
+    .lead-toast { position:fixed; top:20px; right:20px; z-index:200; min-width:240px; padding:12px 18px; border-radius:14px; background:#0f172a; color:#fff; box-shadow:0 12px 32px rgba(15,23,42,.22); display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; opacity:0; transform:translateY(-10px); transition:all .25s ease; pointer-events:none; }
+    .lead-toast.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+
+    .lead-list-wrap { background: white; border: 1px solid #e2e8f0; border-radius: 1.25rem; overflow: auto; box-shadow: 0 10px 30px rgba(15,23,42,0.04); }
+    
+    .lead-card { width:100%; background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 1px 6px rgba(15,23,42,.03); transition: all 0.2s ease; }
+    .lead-card:hover { border-color: #fcd34d; box-shadow: 0 4px 16px rgba(245,158,11,0.08); }
+    .lead-id-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:#f0fdf4; color:#15803d; font-size:10px; font-weight:800; border:1px solid #bbf7d0; }
+    
+    .lead-status-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; text-transform: uppercase; white-space:nowrap; }
+    .lead-status-chip.connect { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+    .lead-status-chip.not-connect { background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; }
+    .lead-status-chip.pending { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+
+    .lead-meta-lbl { display:flex; align-items:center; gap:4px; font-size:9px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#94a3b8; margin-bottom:1px; }
+    .lead-meta-val { font-size:11.5px; font-weight:700; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    .lead-ico-btn { width:28px; height:28px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:11px; transition:all .15s ease; color:#475569; }
+    .lead-ico-btn:hover { transform:translateY(-1px); box-shadow:0 2px 8px rgba(15,23,42,.08); }
+    .lead-ico-btn.edit { color:#2563eb; border-color:#bfdbfe; background:#eff6ff; }
+    .lead-ico-btn.step { color:#0891b2; border-color:#a5f3fc; background:#ecfeff; }
+    .lead-ico-btn.del { color:#dc2626; border-color:#fecaca; background:#fef2f2; }
+
+    .lead-loader { position: fixed; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 250; }
+    .lead-loader.show { display: flex; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 p-2 sm:p-4">
+
+<div class="lead-grid-bg w-full flex-1 min-h-full flex flex-col gap-3 relative" id="leadToSalesModule">
+
+  <!-- Loader -->
+  <div id="leadLoader" class="lead-loader">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-10 h-10 border-4 border-green-500/30 border-t-green-500 rounded-full animate-spin"></div>
+      <span class="text-xs font-bold text-green-800 tracking-wide">Loading Matrix FMS...</span>
+    </div>
+  </div>
+
+  <!-- Header Top Bar -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-md shrink-0" style="background:linear-gradient(135deg,#f59e0b,#1f4000)">
+        <i class="fas fa-layer-group text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-slate-900 font-display tracking-tight">Matrix FMS</h1>
+        <p class="text-[11px] text-slate-500 font-semibold">Lead Pipeline · Follow-ups · Actions</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+      <div class="flex items-center flex-1 min-w-[220px] max-w-xl">
+        <input id="searchLeads" oninput="window.onSearchChange()" placeholder="Search Lead ID, dealer, mobile, agent, CRM..." class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-l-xl outline-none focus:ring-2 focus:ring-green-400 focus:bg-white transition-all">
+        <button type="button" onclick="window.renderAllViews()" class="px-3.5 py-1.5 text-xs font-bold text-white rounded-r-xl shrink-0" style="background:linear-gradient(135deg,#f59e0b,#1f4000)">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Stats Bar -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 fade-in">
+    <div class="stat-card bg-white border border-slate-200 shadow-sm">
+      <div class="stat-icon bg-green-50 text-green-600"><i class="fas fa-cubes"></i></div>
+      <div>
+        <p class="stat-label">Total Leads</p>
+        <h3 class="stat-value text-slate-800" id="statTotal">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card bg-white border border-slate-200 shadow-sm">
+      <div class="stat-icon bg-sky-50 text-sky-600"><i class="fas fa-hourglass-half"></i></div>
+      <div>
+        <p class="stat-label">Open Leads</p>
+        <h3 class="stat-value text-slate-800" id="statOpen">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card bg-white border border-slate-200 shadow-sm">
+      <div class="stat-icon bg-emerald-50 text-emerald-600"><i class="fas fa-phone-volume"></i></div>
+      <div>
+        <p class="stat-label">Call Connect</p>
+        <h3 class="stat-value text-emerald-600" id="statConnect">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card bg-white border border-slate-200 shadow-sm">
+      <div class="stat-icon bg-rose-50 text-rose-600"><i class="fas fa-phone-slash"></i></div>
+      <div>
+        <p class="stat-label">Not Connect</p>
+        <h3 class="stat-value text-rose-600" id="statNotConnect">0</h3>
+      </div>
+    </div>
+
+    <div class="stat-card bg-white border border-slate-200 shadow-sm">
+      <div class="stat-icon bg-purple-50 text-purple-600"><i class="fas fa-chart-pie"></i></div>
+      <div>
+        <p class="stat-label">Avg. Progress</p>
+        <h3 class="stat-value text-slate-800" id="statAvgProgress">0%</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Form (New / Edit Lead) -->
+  <div id="createFormSection" class="hidden bg-white rounded-2xl shadow-md border border-green-200 ring-4 ring-green-50 p-5 fade-in">
+    <h3 class="text-base font-black text-slate-900 font-display flex items-center gap-2.5 mb-4">
+      <div class="w-7 h-7 rounded-lg text-white flex items-center justify-center text-xs shadow-md" style="background:linear-gradient(135deg,#f59e0b,#1f4000)"><i class="fas fa-pen-to-square"></i></div>
+      <span id="createFormTitle">Create New Lead Entry</span>
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">PHONE/VISIT *</label><input id="f-phoneVisit" placeholder="e.g. Phone / Visit" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">CLIENT NAME *</label><input id="f-clientName" placeholder="Client / Dealer Name" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">INTERIORNAME</label><input id="f-interiorName" placeholder="Interior Name" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">BRAND</label><input id="f-brand" placeholder="Brand Name" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">MOBILE *</label><input id="f-mobile" placeholder="Mobile Number" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">REQUIREMENT</label><input id="f-requirement" placeholder="Requirement Details" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">SALES COORDINATOR</label><input id="f-salesCoordinator" placeholder="Sales Coordinator" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">AGENT</label><input id="f-agent" placeholder="Agent Name" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+      <div><label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">CRM *</label><input id="f-crm" placeholder="CRM Name" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-green-400 focus:bg-white outline-none"></div>
+    </div>
+
+    <div class="flex gap-2.5 mt-5">
+      <button onclick="window.saveLead()" class="lead-toolbar-btn lead-toolbar-btn-primary"><i class="fas fa-check mr-1"></i> <span id="btnSaveText">Save Lead</span></button>
+      <button onclick="window.cancelLeadForm()" class="lead-toolbar-btn"><i class="fas fa-times mr-1"></i> Cancel</button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div id="mainViewsSection" class="flex-1 flex flex-col gap-3">
+    <div class="lead-list-wrap flex-1 p-3 fade-in">
+      <div id="leadTilesGrid" class="flex flex-col gap-2.5"></div>
+      <div id="paginationWrap" class="mt-3 flex items-center justify-between border-t pt-2.5 hidden">
+        <span class="text-xs text-slate-500 font-semibold" id="pageCountLabel">Showing 0 of 0</span>
+        <button type="button" id="btnLoadMore" onclick="window.loadMoreLeads()" class="px-3.5 py-1.5 bg-green-500 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-green-600 transition-all"><i class="fas fa-plus mr-1"></i> Load More Leads</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Call Status Update Modal -->
+<div id="stepUpdateModalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] hidden items-center justify-center p-3" onclick="if(event.target===this)closeStepUpdateModal()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden fade-in" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-100 shrink-0" style="background:linear-gradient(135deg,#fffbeb,#fef3c7)">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md shrink-0" style="background:linear-gradient(135deg,#f59e0b,#1f4000)"><i class="fas fa-phone-volume"></i></div>
+        <div class="min-w-0">
+          <h3 id="stepModalTitle" class="text-sm font-black text-slate-900 font-display truncate">Call Status Update</h3>
+          <p id="stepModalSub" class="text-[11px] text-slate-500 font-semibold truncate"></p>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeStepUpdateModal()" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-slate-700 shrink-0"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="stepModalBody" class="px-4 py-4 overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- Custom Delete Confirmation Modal -->
+<div id="deleteModalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[110] hidden items-center justify-center p-4" onclick="if(event.target===this)closeDeleteModal()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 text-center fade-in" onclick="event.stopPropagation()">
+    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center text-xl mx-auto mb-3 shadow-xs">
+      <i class="fas fa-trash-alt"></i>
+    </div>
+    <h3 class="text-base font-black text-slate-900 font-display mb-1">Delete Lead?</h3>
+    <p class="text-xs text-slate-500 font-semibold mb-5">Are you sure you want to delete <strong id="deleteLeadIdText" class="text-slate-800"></strong>? This action cannot be undone.</p>
+    <div class="flex gap-2.5">
+      <button type="button" onclick="window.closeDeleteModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition-all">Cancel</button>
+      <button type="button" onclick="window.confirmDeleteLead()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-sm transition-all"><i class="fas fa-trash mr-1"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="leadToast" class="lead-toast"><i class="fas fa-circle-check text-emerald-400"></i><span id="leadToastMsg">Updated</span></div>
+
+<script>
+  let leads = [];
+  let availableBrands = [];
+  let editingLeadId = null;
+  let leadIdToDelete = null;
+  let currentPage = 1;
+  const PAGE_SIZE = 50;
+
+  window.stepDraft = {};
+
+  const defaultMasterBrands = [
+    'Stiebel Geyser', 'Enclosure', 'Oyster Steam', 'Oyster Windows', 
+    'Oyster Whirlpool', 'Viega', 'Fenesta', 'Granite', 
+    'Gebreit Cistern', 'Zero B Water Softener', 'Pressure Pump', 
+    'Mirror', 'Adhesive', 'Jaquar'
+  ];
+
+  function setBusy(on) {
+    document.getElementById('leadLoader').classList.toggle('show', !!on);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('leadToast');
+    document.getElementById('leadToastMsg').textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  // function fetchLeads() {
+  //   setBusy(true);
+  //   google.script.run
+  //     .withSuccessHandler(res => {
+  //       setBusy(false);
+  //       if (res && res.success) {
+  //         leads = res.data || [];
+  //         availableBrands = res.availableBrands || [];
+  //         currentPage = 1;
+  //         renderAllViews();
+  //       } else {
+  //         showToast('Failed to read Sheet data');
+  //       }
+  //     })
+  //     .withFailureHandler(err => {
+  //       setBusy(false);
+  //       showToast('Server Error: ' + err.message);
+  //     })
+  //     // .leadApi('list', { isMatrix: true }); // <--- Add this flag
+  //     .leadApi('list', {});
+  // }
+
+  function fetchLeads() {
+    setBusy(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        setBusy(false);
+        if (res && res.success) {
+          leads = res.data || [];
+          availableBrands = res.availableBrands || [];
+          currentPage = 1;
+          renderAllViews();
+        } else {
+          showToast('Failed to read Sheet data');
+        }
+      })
+      .withFailureHandler(err => {
+        setBusy(false);
+        showToast('Server Error: ' + err.message);
+      })
+      .leadApi('list', { 
+        isMatrix: true,
+        source: 'matrix',
+        username: localStorage.getItem('erp_logged_user') || '',
+        role: localStorage.getItem('erp_logged_role') || ''
+      });
+  }
+
+  function startNewLead() {
+    editingLeadId = null;
+    document.getElementById('createFormTitle').textContent = 'Create New Lead Entry';
+    document.getElementById('btnSaveText').textContent = 'Save Lead';
+
+    document.getElementById('f-phoneVisit').value = 'Phone';
+    document.getElementById('f-clientName').value = '';
+    document.getElementById('f-interiorName').value = '';
+    document.getElementById('f-brand').value = '';
+    document.getElementById('f-mobile').value = '';
+    document.getElementById('f-requirement').value = '';
+    document.getElementById('f-salesCoordinator').value = '';
+    document.getElementById('f-agent').value = '';
+    document.getElementById('f-crm').value = '';
+
+    document.getElementById('createFormSection').classList.remove('hidden');
+    document.getElementById('mainViewsSection').classList.add('hidden');
+  }
+
+  function cancelLeadForm() {
+    document.getElementById('createFormSection').classList.add('hidden');
+    document.getElementById('mainViewsSection').classList.remove('hidden');
+  }
+
+  function saveLead() {
+    const clientName = document.getElementById('f-clientName').value.trim();
+    const mobile = document.getElementById('f-mobile').value.trim();
+
+    if (!clientName || !mobile) {
+      showToast('CLIENT NAME and MOBILE number are required!');
+      return;
+    }
+
+    const today = new Date();
+    const formattedPlanned = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
+    const formattedTs = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()} ${String(today.getHours()).padStart(2,'0')}:${String(today.getMinutes()).padStart(2,'0')}:${String(today.getSeconds()).padStart(2,'0')}`;
+
+    const leadObj = {
+      id: editingLeadId || '',
+      timestamp: formattedTs,
+      phoneVisit: document.getElementById('f-phoneVisit').value.trim(),
+      dealer: clientName,
+      interiorName: document.getElementById('f-interiorName').value.trim(),
+      brand: document.getElementById('f-brand').value.trim(),
+      phone: mobile,
+      requirement: document.getElementById('f-requirement').value.trim(),
+      bdmName: document.getElementById('f-salesCoordinator').value.trim(),
+      agent: document.getElementById('f-agent').value.trim(),
+      crmName: document.getElementById('f-crm').value.trim(),
+      dealStatus: 'open',
+      stepDone: [false],
+      stepFollowUp: [formattedPlanned],
+      stepCompletedAt: [""],
+      stepData: [{}]
+    };
+
+    if (editingLeadId) {
+      const existing = leads.find(l => String(l.id).trim() === String(editingLeadId).trim());
+      if (existing) {
+        leadObj.stepDone = existing.stepDone;
+        leadObj.stepCompletedAt = existing.stepCompletedAt;
+        leadObj.stepFollowUp = existing.stepFollowUp && existing.stepFollowUp[0] ? existing.stepFollowUp : [formattedPlanned];
+        leadObj.stepData = existing.stepData;
+        leadObj.dealStatus = existing.dealStatus;
+      }
+    }
+
+    setBusy(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        setBusy(false);
+        if (res && res.success) {
+          showToast(editingLeadId ? 'Lead Updated' : 'Lead Created');
+          cancelLeadForm();
+          fetchLeads();
+        } else {
+          showToast('Failed: ' + (res ? res.message : 'Error'));
+        }
+      })
+      .withFailureHandler(err => {
+        setBusy(false);
+        showToast('Server Error: ' + err.message);
+      })
+     // .leadApi('save', { lead: leadObj });
+     .leadApi('save', { 
+  isMatrix: true, 
+  source: 'matrix', 
+  lead: leadObj 
+});
+  }
+
+  function editLead(id) {
+    const lead = leads.find(l => String(l.id).trim() === String(id).trim());
+    if (!lead) return;
+
+    editingLeadId = lead.id;
+    document.getElementById('createFormTitle').textContent = 'Edit Lead Entry';
+    document.getElementById('btnSaveText').textContent = 'Update Lead';
+
+    document.getElementById('f-phoneVisit').value = lead.phoneVisit || 'Phone';
+    document.getElementById('f-clientName').value = lead.dealer || '';
+    document.getElementById('f-interiorName').value = lead.interiorName || '';
+    document.getElementById('f-brand').value = lead.brand || '';
+    document.getElementById('f-mobile').value = lead.phone || '';
+    document.getElementById('f-requirement').value = lead.requirement || '';
+    document.getElementById('f-salesCoordinator').value = lead.bdmName || '';
+    document.getElementById('f-agent').value = lead.agent || '';
+    document.getElementById('f-crm').value = lead.crmName || '';
+
+    document.getElementById('createFormSection').classList.remove('hidden');
+    document.getElementById('mainViewsSection').classList.add('hidden');
+  }
+
+  function deleteLead(id) {
+    leadIdToDelete = id;
+    document.getElementById('deleteLeadIdText').textContent = id;
+    document.getElementById('deleteModalOverlay').classList.remove('hidden');
+    document.getElementById('deleteModalOverlay').classList.add('flex');
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteModalOverlay').classList.add('hidden');
+    document.getElementById('deleteModalOverlay').classList.remove('flex');
+    leadIdToDelete = null;
+  }
+
+  function confirmDeleteLead() {
+    if (!leadIdToDelete) return;
+    const id = leadIdToDelete;
+    closeDeleteModal();
+
+    setBusy(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        setBusy(false);
+        if (res && res.success) {
+          showToast('Lead Deleted');
+          fetchLeads();
+        } else {
+          showToast('Failed to delete lead');
+        }
+      })
+      .withFailureHandler(err => {
+        setBusy(false);
+        showToast('Error: ' + err.message);
+      })
+      .leadApi('delete', {
+        isMatrix: true,
+        source: 'matrix',
+        id: id
+      });
+  }
+
+  function renderAllViews() {
+    updateHeaderStats();
+    renderTiles();
+  }
+
+  function updateHeaderStats() {
+    document.getElementById('statTotal').textContent = leads.length;
+
+    const pendingCount = leads.filter(l => !l.stepDone[0]).length;
+    document.getElementById('statOpen').textContent = pendingCount;
+
+    const connectCount = leads.filter(l => l.connectionStatus === 'Connect' || l.connectionStatus === 'Connected').length;
+    document.getElementById('statConnect').textContent = connectCount;
+
+    const notConnectCount = leads.filter(l => l.connectionStatus === 'Not Connect' || l.connectionStatus === 'Not Connected').length;
+    document.getElementById('statNotConnect').textContent = notConnectCount;
+
+    const avgProg = leads.length ? Math.round(leads.reduce((a, b) => a + (b.stepDone[0] ? 100 : 50), 0) / leads.length) : 0;
+    document.getElementById('statAvgProgress').textContent = avgProg + '%';
+  }
+
+  function onSearchChange() {
+    currentPage = 1;
+    renderAllViews();
+  }
+
+  function getFilteredLeads() {
+    const q = document.getElementById('searchLeads').value.toLowerCase().trim();
+    return leads.filter(l => {
+      return !q ||
+        String(l.id||'').toLowerCase().includes(q) ||
+        String(l.dealer||'').toLowerCase().includes(q) ||
+        String(l.phone||'').toLowerCase().includes(q) ||
+        String(l.crmName||'').toLowerCase().includes(q) ||
+        String(l.agent||'').toLowerCase().includes(q) ||
+        String(l.bdmName||'').toLowerCase().includes(q) ||
+        String(l.brand||'').toLowerCase().includes(q);
+    });
+  }
+
+  function loadMoreLeads() {
+    currentPage++;
+    renderTiles();
+  }
+
+  function getStatusBadgeHtml(lead) {
+    if (lead.connectionStatus === 'Connect' || lead.connectionStatus === 'Connected') {
+      let html = `<span class="lead-status-chip connect"><i class="fas fa-phone mr-1"></i>CONNECT</span>`;
+      if (lead.convertedStatus === 'Converted') {
+        html += `<span class="text-[9.5px] font-black text-indigo-700 uppercase bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded-full">CONVERTED</span>`;
+      } else if (lead.convertedStatus === 'Not Converted') {
+        html += `<span class="text-[9.5px] font-black text-slate-600 uppercase bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded-full">NOT CONVERTED</span>`;
+      }
+      return html;
+    }
+    if (lead.connectionStatus === 'Not Connect' || lead.connectionStatus === 'Not Connected') {
+      return `<span class="lead-status-chip not-connect"><i class="fas fa-phone-slash mr-1"></i>NOT CONNECT</span>`;
+    }
+    return `<span class="lead-status-chip pending"><i class="fas fa-clock mr-1"></i>PENDING CALL</span>`;
+  }
+
+  function renderTiles() {
+    const grid = document.getElementById('leadTilesGrid');
+    const filtered = getFilteredLeads();
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="p-6 text-center text-slate-400 font-semibold bg-white rounded-xl border border-slate-200">No leads found.</div>`;
+      document.getElementById('paginationWrap').classList.add('hidden');
+      return;
+    }
+
+    const limit = currentPage * PAGE_SIZE;
+    const paginatedLeads = filtered.slice(0, limit);
+
+    grid.innerHTML = paginatedLeads.map(lead => {
+      const statusBadgeHtml = getStatusBadgeHtml(lead);
+
+      return `<div class="lead-card bg-white border border-slate-200 rounded-xl shadow-2xs p-2.5">
+        <!-- Top Header Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-100">
+          <div class="flex items-center gap-1.5">
+            <span class="lead-id-badge"><i class="fas fa-hashtag mr-1"></i>${lead.id}</span>
+            <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded"><i class="far fa-clock mr-1 text-slate-400"></i>${lead.timestamp}</span>
+            ${statusBadgeHtml}
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" class="lead-ico-btn edit" onclick="window.editLead('${lead.id}')" title="Edit Lead"><i class="fas fa-pen"></i></button>
+            <button type="button" class="lead-ico-btn step" onclick="window.openStepModal('${lead.id}')" title="Call Status Update"><i class="fas fa-phone-volume"></i></button>
+            <button type="button" class="lead-ico-btn del" onclick="window.deleteLead('${lead.id}')" title="Delete Lead"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+
+        <!-- Meta Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-6 gap-x-2 gap-y-1 mb-1.5">
+          <div><div class="lead-meta-lbl"><i class="fas fa-phone text-blue-500"></i> CONTACT</div><div class="lead-meta-val">${lead.phone || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-building text-purple-500"></i> DEALER / CLIENT</div><div class="lead-meta-val">${lead.dealer || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-map-marker-alt text-pink-500"></i> INTERIORNAME</div><div class="lead-meta-val">${lead.interiorName || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-tags text-green-500"></i> BRAND</div><div class="lead-meta-val">${lead.brand || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="far fa-calendar-alt text-green-500"></i> PLANNED DATE</div><div class="lead-meta-val font-black text-green-600">${lead.stepFollowUp[0] || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-user-tie text-teal-500"></i> EXECUTIVE</div><div class="lead-meta-val">${lead.bdmName || '—'}</div></div>
+
+          <div><div class="lead-meta-lbl"><i class="fas fa-headset text-violet-500"></i> PHONE/VISIT</div><div class="lead-meta-val">${lead.phoneVisit || 'Phone'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-database text-cyan-500"></i> CRM</div><div class="lead-meta-val">${lead.crmName || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-user-gear text-emerald-500"></i> AGENT</div><div class="lead-meta-val">${lead.agent || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-signal text-emerald-500"></i> STATUS</div><div class="lead-meta-val">${lead.connectionStatus || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-handshake text-indigo-500"></i> CONVERTED</div><div class="lead-meta-val">${lead.convertedStatus || '—'}</div></div>
+          <div><div class="lead-meta-lbl"><i class="fas fa-award text-green-500"></i> BRAND (CONVERTED)</div><div class="lead-meta-val" title="${lead.stepBrand || '—'}">${lead.stepBrand || '—'}</div></div>
+        </div>
+
+        <!-- Footer Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[10.5px]">
+          <div class="text-slate-600"><strong class="text-slate-400 uppercase text-[8.5px] mr-1">REQUIREMENT:</strong> ${lead.requirement || 'None'}</div>
+          ${lead.stepCompletedAt && lead.stepCompletedAt[0] ? `<div class="text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded"><i class="fas fa-check-double mr-1"></i> ACTUAL: ${lead.stepCompletedAt[0]}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    const pWrap = document.getElementById('paginationWrap');
+    const pLabel = document.getElementById('pageCountLabel');
+    const pBtn = document.getElementById('btnLoadMore');
+
+    if (filtered.length > PAGE_SIZE) {
+      pWrap.classList.remove('hidden');
+      pLabel.textContent = `Showing ${Math.min(limit, filtered.length)} of ${filtered.length} leads`;
+      pBtn.classList.toggle('hidden', limit >= filtered.length);
+    } else {
+      pWrap.classList.add('hidden');
+    }
+  }
+
+  function openStepModal(id) {
+    const lead = leads.find(l => String(l.id).trim() === String(id).trim());
+    if (!lead) return;
+
+    document.getElementById('stepModalSub').textContent = `${lead.id} · ${lead.dealer}`;
+
+    window.stepDraft = {
+      leadId: lead.id,
+      status: lead.connectionStatus || '',
+      converted: lead.convertedStatus || '',
+      brands: lead.stepBrand ? lead.stepBrand.split(',').map(s => s.trim()).filter(Boolean) : [],
+      remark: lead.stepRemark || ''
+    };
+
+    renderStepModal();
+
+    document.getElementById('stepUpdateModalOverlay').classList.remove('hidden');
+    document.getElementById('stepUpdateModalOverlay').classList.add('flex');
+  }
+
+  function closeStepUpdateModal() {
+    document.getElementById('stepUpdateModalOverlay').classList.add('hidden');
+    window.stepDraft = {};
+  }
+
+  function renderStepModal() {
+    const body = document.getElementById('stepModalBody');
+    const s = window.stepDraft || {};
+
+    let html = `
+      <div class="space-y-4">
+        <!-- Status Selection: Connect / Not Connect -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="window.setStepStatus('Connect')" class="flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${s.status === 'Connect' ? 'bg-[#00a66c] border-[#00a66c] text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-300'}">
+              <i class="fas fa-phone-alt"></i> Connect
+            </button>
+            <button type="button" onclick="window.setStepStatus('Not Connect')" class="flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${s.status === 'Not Connect' ? 'bg-rose-500 border-rose-500 text-white shadow-md' : 'bg-white border-rose-200 text-rose-500 hover:border-rose-300'}">
+              <i class="fas fa-phone-slash"></i> Not Connect
+            </button>
+          </div>
+        </div>`;
+
+    if (s.status === 'Connect') {
+      html += `
+        <div class="fade-in">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status of Converted or Not</label>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="window.setStepConverted('Converted')" class="flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${s.converted === 'Converted' ? 'bg-[#5851ea] border-[#5851ea] text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'}">
+              <i class="fas fa-check-circle"></i> Converted
+            </button>
+            <button type="button" onclick="window.setStepConverted('Not Converted')" class="flex-1 py-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${s.converted === 'Not Converted' ? 'bg-slate-700 border-slate-700 text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}">
+              <i class="fas fa-times-circle"></i> Not Converted
+            </button>
+          </div>
+        </div>`;
+
+      if (s.converted === 'Converted') {
+        html += `
+        <div class="fade-in space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Brand (Search & Select from Column T)</label>
+          
+          <div class="relative">
+            <i class="fas fa-search absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="m-brand-search" oninput="window.filterBrandOptions()" placeholder="Search brand name..." class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-green-400 outline-none">
+          </div>
+
+          <div class="flex gap-2">
+            <select id="m-brand-select" size="4" class="flex-1 p-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-green-400 outline-none overflow-y-auto">
+              ${getFilteredBrandOptionsHtml('')}
+            </select>
+            <button type="button" onclick="window.addSelectedBrandFromDropdown()" class="px-4 py-2 self-end rounded-xl bg-green-500 text-white font-bold text-xs hover:bg-green-600 shadow-md transition-all shrink-0"><i class="fas fa-plus mr-1"></i> Add</button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-slate-50 border border-slate-200 rounded-xl items-center">
+            ${s.brands && s.brands.length ? s.brands.map((b, i) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-100 border border-green-300 text-green-900 text-xs font-bold">${b} <i class="fas fa-times cursor-pointer text-green-600 hover:text-green-800" onclick="window.removeStepBrand(${i})"></i></span>`).join('') : '<span class="text-[11px] text-slate-400 font-medium italic">No brands selected yet</span>'}
+          </div>
+        </div>`;
+      }
+    }
+
+    if (s.status) {
+      html += `
+        <div class="fade-in">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Remark (optional)</label>
+          <textarea id="m-remark" rows="2" class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-green-400 outline-none" oninput="window.updateStepRemark(this.value)" placeholder="Enter remark...">${s.remark || ''}</textarea>
+        </div>
+
+        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800 flex items-center gap-2">
+          <i class="fas fa-check-circle text-emerald-600 text-sm"></i> Actual time will be recorded on submit.
+        </div>`;
+    }
+
+    const canSubmit = s.status === 'Not Connect' || (s.status === 'Connect' && s.converted && (s.converted !== 'Converted' || (s.brands && s.brands.length > 0)));
+
+    html += `
+        <button type="button" ${canSubmit ? '' : 'disabled'} onclick="window.submitStepUpdate()" class="w-full py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${canSubmit ? 'bg-[#2d5c00] text-white cursor-pointer shadow-lg hover:opacity-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+          <i class="fas fa-paper-plane"></i> Submit
+        </button>
+      </div>`;
+
+    body.innerHTML = html;
+  }
+
+  function setStepStatus(val) {
+    if (!window.stepDraft) window.stepDraft = {};
+    window.stepDraft.status = val;
+    if (val === 'Not Connect') {
+      window.stepDraft.converted = '';
+      window.stepDraft.brands = [];
+    }
+    renderStepModal();
+  }
+
+  function setStepConverted(val) {
+    if (!window.stepDraft) window.stepDraft = {};
+    window.stepDraft.converted = val;
+    if (val !== 'Converted') window.stepDraft.brands = [];
+    renderStepModal();
+  }
+
+  function getFilteredBrandOptionsHtml(filterText) {
+    const q = (filterText || '').toLowerCase().trim();
+    const brandList = (availableBrands && availableBrands.length > 0) ? availableBrands : defaultMasterBrands;
+    const filtered = brandList.filter(b => b.toLowerCase().includes(q));
+    
+    if (!filtered.length) return `<option disabled value="">No matching brand found</option>`;
+    return filtered.map(b => `<option value="${b}" class="py-1 px-1.5 hover:bg-green-100 rounded cursor-pointer">${b}</option>`).join('');
+  }
+
+  function filterBrandOptions() {
+    const input = document.getElementById('m-brand-search');
+    const select = document.getElementById('m-brand-select');
+    if (input && select) select.innerHTML = getFilteredBrandOptionsHtml(input.value);
+  }
+
+  function addSelectedBrandFromDropdown() {
+    const select = document.getElementById('m-brand-select');
+    if (!select || !select.value) { showToast('Please select a brand from the list.'); return; }
+    const val = select.value.trim();
+    if (!window.stepDraft.brands) window.stepDraft.brands = [];
+    if (val && !window.stepDraft.brands.some(b => b.toLowerCase() === val.toLowerCase())) {
+      window.stepDraft.brands.push(val);
+    }
+    renderStepModal();
+  }
+
+  function removeStepBrand(idx) {
+    if (window.stepDraft && window.stepDraft.brands) {
+      window.stepDraft.brands.splice(idx, 1);
+    }
+    renderStepModal();
+  }
+
+  function updateStepRemark(val) {
+    if (!window.stepDraft) window.stepDraft = {};
+    window.stepDraft.remark = val;
+  }
+
+//   function submitStepUpdate() {
+//     const s = window.stepDraft || {};
+//     const lead = leads.find(l => String(l.id).trim() === String(s.leadId).trim());
+//     if (!lead) return;
+
+//     if (!s.status) { showToast('Please select Status (Connect / Not Connect)'); return; }
+//     if (s.status === 'Connect' && !s.converted) { showToast('Please select Converted or Not Converted'); return; }
+//     if (s.status === 'Connect' && s.converted === 'Converted' && (!s.brands || s.brands.length === 0)) { 
+//       showToast('Please select at least one Brand'); 
+//       return; 
+//     }
+
+//     const now = new Date();
+//     const formattedActual = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+//     lead.stepDone[0] = true;
+//     lead.stepCompletedAt[0] = formattedActual;
+//     lead.connectionStatus = s.status;
+//     lead.convertedStatus = s.status === 'Connect' ? s.converted : '';
+//     lead.stepBrand = (s.status === 'Connect' && s.converted === 'Converted') ? (s.brands ? s.brands.join(', ') : '') : '';
+//     lead.stepRemark = s.remark || '';
+
+//     setBusy(true);
+//     google.script.run
+//       .withSuccessHandler(res => {
+//         setBusy(false);
+//         if (res && res.success) {
+//           showToast('Status Updated Successfully');
+//           closeStepUpdateModal();
+//           fetchLeads();
+//         } else {
+//           showToast('Failed to update: ' + (res && res.message ? res.message : 'Unknown error'));
+//         }
+//       })
+//       .withFailureHandler(err => {
+//         setBusy(false);
+//         showToast('Server Error: ' + err.message);
+//       })
+//      // .leadApi('save', { lead: lead });
+//      .leadApi('save', { 
+//   isMatrix: true, 
+//   source: 'matrix', 
+//   lead: lead 
+// });
+//   }
+
+function submitStepUpdate() {
+  const s = window.stepDraft || {};
+  const lead = leads.find(l => String(l.id).trim() === String(s.leadId).trim());
+  if (!lead) return;
+
+  if (!s.status) { 
+    showToast('Please select Status (Connect / Not Connect)'); 
+    return; 
+  }
+  if (s.status === 'Connect' && !s.converted) { 
+    showToast('Please select Converted or Not Converted'); 
+    return; 
+  }
+  if (s.status === 'Connect' && s.converted === 'Converted' && (!s.brands || s.brands.length === 0)) { 
+    showToast('Please select at least one Brand'); 
+    return; 
+  }
+
+  const now = new Date();
+  const formattedActual = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+  // SEND ONLY STEP 1 DATA (ONLY COLUMNS Q, R, S, T, U)
+  const step1Payload = {
+    id: lead.id,
+    stepCompletedAt: [formattedActual],
+    connectionStatus: s.status,
+    convertedStatus: s.status === 'Connect' ? s.converted : '',
+    stepBrand: (s.status === 'Connect' && s.converted === 'Converted') ? (s.brands ? s.brands.join(', ') : '') : '',
+    stepRemark: s.remark || ''
+  };
+
+  setBusy(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      setBusy(false);
+      if (res && res.success) {
+        showToast('Status Updated Successfully');
+        closeStepUpdateModal();
+        fetchLeads();
+      } else {
+        showToast('Failed to update: ' + (res && res.message ? res.message : 'Unknown error'));
+      }
+    })
+    .withFailureHandler(err => {
+      setBusy(false);
+      showToast('Server Error: ' + err.message);
+    })
+    .leadApi('save', { 
+      isMatrix: true, 
+      source: 'matrix',
+      lead: step1Payload 
+    });
+}
+
+  // ALL Global Window Bindings
+  window.openStepModal = openStepModal;
+  window.closeStepUpdateModal = closeStepUpdateModal;
+  window.renderStepModal = renderStepModal;
+  window.setStepStatus = setStepStatus;
+  window.setStepConverted = setStepConverted;
+  window.filterBrandOptions = filterBrandOptions;
+  window.addSelectedBrandFromDropdown = addSelectedBrandFromDropdown;
+  window.removeStepBrand = removeStepBrand;
+  window.updateStepRemark = updateStepRemark;
+  window.submitStepUpdate = submitStepUpdate;
+  window.startNewLead = startNewLead;
+  window.cancelLeadForm = cancelLeadForm;
+  window.saveLead = saveLead;
+  window.editLead = editLead;
+  window.deleteLead = deleteLead;
+  window.closeDeleteModal = closeDeleteModal;
+  window.confirmDeleteLead = confirmDeleteLead;
+  window.renderAllViews = renderAllViews;
+  window.onSearchChange = onSearchChange;
+  window.loadMoreLeads = loadMoreLeads;
+
+  // Initialize Page
+  fetchLeads();
+</script>
+
+</body>
+</html>

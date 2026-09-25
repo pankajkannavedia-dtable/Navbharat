@@ -1,0 +1,995 @@
+﻿<style>
+  .lts-dash-page { font-family: 'Inter', sans-serif; color:#0f172a; }
+  .lts-dash-page .font-display { font-family: 'Outfit', sans-serif; }
+  .lts-dash-grid-bg {
+    background-color: #f8fafc;
+    background-image: linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .lts-loader { position:absolute; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(248,250,252,.78); backdrop-filter:blur(4px); }
+  .lts-loader.show { display:flex; }
+  .lts-chip {
+    display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700;
+    border:1px solid #e2e8f0; background:#fff; color:#475569; cursor:pointer; white-space:nowrap;
+  }
+  .lts-chip:hover { border-color:#86efac; color:#1f4000; background:#fffbeb; }
+  .lts-chip.active { background:linear-gradient(135deg,#2d5c00,#1f4000); color:#fff; border-color:transparent; box-shadow:0 2px 8px rgba(31,64,0,.25); }
+  .lts-inp {
+    width:100%; padding:8px 10px; border:1px solid #e2e8f0; border-radius:10px; font-size:12px; background:#fff; outline:none;
+  }
+  .lts-inp:focus { border-color:#86efac; box-shadow:0 0 0 3px rgba(45,92,0,.25); background:#fff; }
+  .lts-reset {
+    padding:8px 14px; border-radius:10px; background:#fff; color:#1f4000; font-size:12px; font-weight:800;
+    border:1px solid #86efac; cursor:pointer; min-height:42px;
+  }
+  .lts-reset:hover { background:#f0fdf4; }
+  .lts-card { background:#fff; border:1px solid #bbf7d0; border-radius:16px; box-shadow:0 2px 10px rgba(31,64,0,.06); }
+  .lts-tabbar {
+    display:flex; align-items:stretch; gap:6px; padding:6px; background:#fff; border:1px solid #bbf7d0;
+    border-radius:14px;     overflow-x:auto; overflow-y:hidden; flex:0 0 auto; min-height:52px; width:100%;
+    scrollbar-width:thin;
+  }
+  .lts-tabbar::-webkit-scrollbar { height:6px; }
+  .lts-tabbar::-webkit-scrollbar-thumb { background:#86efac; border-radius:4px; }
+  .lts-tab {
+    flex:0 0 auto; min-height:40px; padding:8px 14px; border-radius:10px; font-size:13px; font-weight:800;
+    color:#14330f; background:#f0fdf4; border:1px solid #bbf7d0; cursor:pointer; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .lts-tab:hover { background:#dcfce7; }
+  .lts-tab.active {
+    background:linear-gradient(135deg,#2d5c00,#1f4000); color:#fff; border-color:transparent;
+    box-shadow:0 4px 12px rgba(31,64,0,.28);
+  }
+  .lts-tab i { font-size:13px; }
+  .stat-card{padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:64px;background:#fff;border:1px solid #bbf7d0;border-radius:12px;box-shadow:0 1px 3px rgba(31,64,0,.06);}
+  .stat-card .stat-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+  .stat-card .stat-icon{width:32px;height:32px;margin-bottom:0;font-size:13px;flex-shrink:0;}
+  .stat-card .stat-value{font-size:1.2rem;line-height:1;margin:0;flex-shrink:0;text-align:right;font-family:'Outfit',sans-serif;}
+  .stat-card .stat-label{margin-top:0;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#64748b;}
+  .ms { position:relative; min-width:0; }
+  .ms-toggle {
+    width:100%; min-height:42px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:10px; background:#fff;
+    font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; text-align:left;
+  }
+  .ms-toggle.has-val { border-color:#86efac; background:#fffbeb; color:#14330f; }
+  .ms-toggle:hover { border-color:#86efac; }
+  .ms-panel {
+    display:none; position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:50; background:#fff;
+    border:1px solid #bbf7d0; border-radius:12px; box-shadow:0 12px 30px rgba(15,23,42,.12); padding:8px; max-height:260px;
+  }
+  .ms.open .ms-panel { display:block; }
+  .ms-search { width:100%; margin-bottom:6px; }
+  .ms-list { max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:2px; }
+  .ms-item { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; font-size:12px; font-weight:600; color:#334155; cursor:pointer; }
+  .ms-item:hover { background:#f0fdf4; }
+  .ms-item input { accent-color:#1f4000; }
+  .ms-count { min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#1f4000; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .lts-sec-h { font-size:15px; font-weight:800; font-family:'Outfit',sans-serif; display:flex; align-items:center; gap:8px; }
+  .lts-sec-s { font-size:11px; color:#64748b; font-weight:600; margin-top:2px; }
+  .lts-table { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; }
+  .lts-table th {
+    text-align:left; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    color:#fff; padding:10px; background:#1f4000; white-space:nowrap;
+  }
+  .lts-table th:first-child { border-radius:10px 0 0 0; }
+  .lts-table th:last-child { border-radius:0 10px 0 0; }
+  .lts-table td { padding:9px 10px; border-top:1px solid #dcfce7; font-weight:600; color:#0f172a; }
+  .lts-table tr:hover td { background:#fffbeb; }
+  .lts-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; }
+  .lts-more { margin-top:10px; padding:7px 12px; border-radius:999px; border:1px solid #e2e8f0; background:#fff; font-size:12px; font-weight:800; cursor:pointer; }
+  .lts-more:hover { border-color:#86efac; color:#14330f; }
+  .sp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; }
+  .sp-card { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:12px 10px 14px; text-align:center; }
+  .sp-name { font-size:14px; font-weight:800; }
+  .win-pill { display:inline-flex; margin:6px 0 10px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; }
+  .win-pill.low { background:#f1f5f9; color:#64748b; }
+  .win-pill.mid { background:#fef3c7; color:#b45309; }
+  .win-pill.good { background:#dcfce7; color:#047857; }
+  .sp-py { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .sp-band {
+    color:#fff; font-size:11px; font-weight:800; line-height:1.2; text-align:center; cursor:pointer;
+    transition:filter .15s, transform .15s;
+  }
+  .sp-band:hover { filter:brightness(1.08); }
+  .sp-band.active-band { outline:2px solid #2d5c00; outline-offset:1px; }
+  .sp-lost { background:#3f3f46; border-radius:8px 8px 0 0; padding:5px 10px; }
+  .sp-won { background:#16a34a; padding:5px 10px; }
+  .sp-active { background:#3b82f6; padding:8px 8px 7px; clip-path:polygon(16% 0, 84% 0, 100% 100%, 0 100%); }
+  .sp-gen { background:#7c3aed; padding:8px 6px 9px; border-radius:0 0 10px 10px; clip-path:polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+  .py-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 8px 14px; min-height:220px; justify-content:flex-end; }
+  .py-band {
+    color:#fff; font-size:12px; font-weight:800; text-align:center; padding:8px 10px; cursor:pointer;
+    transition:filter .15s, width .2s;
+  }
+  .py-band:hover { filter:brightness(1.08); }
+  .py-band.active-band { box-shadow:0 0 0 2px #2d5c00; }
+  .py-won { background:#16a34a; }
+  .py-ready { background:#f59e0b; }
+  .py-active { background:#3b82f6; }
+  .py-idle { background:#94a3b8; }
+  .py-total { background:#7c3aed; }
+  .py-pay { background:#f59e0b; }
+  .seller-py { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; min-height:180px; padding:8px; }
+  .seller-band {
+    color:#fff; font-size:12px; font-weight:800; text-align:center; padding:9px 12px; cursor:pointer;
+    clip-path:polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  }
+  .seller-band:first-child { clip-path:polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+  .age-row { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:12px; font-weight:700; }
+  .age-lab { width:78px; color:#475569; flex-shrink:0; }
+  .age-bar { flex:1; height:10px; background:#f1f5f9; border-radius:999px; overflow:hidden; }
+  .age-fill { height:100%; border-radius:999px; }
+  .lts-tip {
+    position:fixed; z-index:80; max-width:260px; padding:8px 10px; border-radius:10px; background:#0f172a; color:#fff;
+    font-size:11px; font-weight:600; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .12s;
+    box-shadow:0 10px 24px rgba(15,23,42,.25);
+  }
+  .lts-tip.show { opacity:1; transform:none; }
+  .src-dot { width:8px; height:8px; border-radius:999px; display:inline-block; }
+  @media(max-width:700px){
+    .lts-kpi .val { font-size:1.25rem; }
+    .sp-grid { grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+</style>
+
+<div class="lts-dash-page lts-dash-grid-bg w-full flex-1 min-h-full p-2 sm:p-3 flex flex-col gap-3 relative" id="leadToSalesDashboardModule">
+  <div id="ltsDashLoader" class="lts-loader"><div class="w-10 h-10 border-4 border-green-500/30 border-t-green-500 rounded-full animate-spin"></div></div>
+  <div id="ltsDashTip" class="lts-tip"></div>
+
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-lg" style="background:linear-gradient(135deg,#2d5c00,#1f4000)">
+        <i class="fas fa-chart-pie text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-gray-900 font-display">Lead Dashboard</h1>
+        <p class="text-[11px] text-gray-500 font-medium">Insights from Lead to Sales · conversion · pipeline · performance</p>
+      </div>
+    </div>
+    <div class="text-[11px] font-bold text-slate-400" id="ltsDashMeta"></div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2 shrink-0" id="ltsTimeChips"></div>
+  <div id="ltsCustomRange" class="hidden flex flex-wrap items-center gap-2 shrink-0">
+    <input type="date" id="ltsFrom" class="lts-inp" style="max-width:160px" onchange="window.ltsDashRender()">
+    <span class="text-xs text-slate-400 font-bold">to</span>
+    <input type="date" id="ltsTo" class="lts-inp" style="max-width:160px" onchange="window.ltsDashRender()">
+  </div>
+
+  <div class="lts-card p-3 shrink-0">
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-2">
+      <input id="fUid" class="lts-inp" placeholder="Search UID..." oninput="window.ltsDashRender()">
+      <input id="fClient" class="lts-inp" placeholder="Search client..." oninput="window.ltsDashRender()">
+      <div class="ms" id="ms-exec">
+        <button type="button" class="ms-toggle" id="ms-exec-btn" onclick="window.ltsMsToggle('exec')"><span id="ms-exec-lab">Sales person</span><i class="fas fa-chevron-down text-[10px]"></i></button>
+        <div class="ms-panel">
+          <input class="lts-inp ms-search" placeholder="Search sales person..." oninput="window.ltsMsSearch('exec', this.value)">
+          <div class="ms-list" id="ms-exec-list"></div>
+        </div>
+      </div>
+      <div class="ms" id="ms-crm">
+        <button type="button" class="ms-toggle" id="ms-crm-btn" onclick="window.ltsMsToggle('crm')"><span id="ms-crm-lab">Co-ordinator</span><i class="fas fa-chevron-down text-[10px]"></i></button>
+        <div class="ms-panel">
+          <input class="lts-inp ms-search" placeholder="Search co-ordinator..." oninput="window.ltsMsSearch('crm', this.value)">
+          <div class="ms-list" id="ms-crm-list"></div>
+        </div>
+      </div>
+      <div class="ms" id="ms-cat">
+        <button type="button" class="ms-toggle" id="ms-cat-btn" onclick="window.ltsMsToggle('cat')"><span id="ms-cat-lab">Category</span><i class="fas fa-chevron-down text-[10px]"></i></button>
+        <div class="ms-panel">
+          <input class="lts-inp ms-search" placeholder="Search category..." oninput="window.ltsMsSearch('cat', this.value)">
+          <div class="ms-list" id="ms-cat-list"></div>
+        </div>
+      </div>
+      <div class="ms" id="ms-inc">
+        <button type="button" class="ms-toggle" id="ms-inc-btn" onclick="window.ltsMsToggle('inc')"><span id="ms-inc-lab">Incoming</span><i class="fas fa-chevron-down text-[10px]"></i></button>
+        <div class="ms-panel">
+          <input class="lts-inp ms-search" placeholder="Search incoming..." oninput="window.ltsMsSearch('inc', this.value)">
+          <div class="ms-list" id="ms-inc-list"></div>
+        </div>
+      </div>
+      <button type="button" class="lts-reset" onclick="window.ltsDashReset()"><i class="fas fa-rotate-left mr-1"></i>Reset</button>
+    </div>
+  </div>
+
+  <div class="lts-tabbar" id="ltsTabBar">
+    <button type="button" class="lts-tab active" data-tab="overview" onclick="window.ltsDashTab('overview')"><i class="fas fa-border-all"></i> Overview</button>
+    <button type="button" class="lts-tab" data-tab="intel" onclick="window.ltsDashTab('intel')"><i class="fas fa-brain"></i> Lead Intelligence</button>
+    <button type="button" class="lts-tab" data-tab="product" onclick="window.ltsDashTab('product')"><i class="fas fa-boxes-stacked"></i> Product</button>
+    <button type="button" class="lts-tab" data-tab="team" onclick="window.ltsDashTab('team')"><i class="fas fa-users"></i> Team & Actions</button>
+  </div>
+
+  <div id="panel-overview" class="flex flex-col gap-3"></div>
+  <div id="panel-intel" class="flex flex-col gap-3" style="display:none"></div>
+  <div id="panel-product" class="flex flex-col gap-3" style="display:none"></div>
+  <div id="panel-team" class="flex flex-col gap-3" style="display:none"></div>
+</div>
+
+<script>
+(function(){
+  const STEP_NAMES = [
+    'Lead Assigned','Know Your Customer','Site Visit Scheduled','Site Visit Completed',
+    'Quotation Prepared & Shared','Follow-up','Negotiation','Order Confirmation'
+  ];
+  const PRICING_CATEGORIES = ['bathroom accesories','Kitchen Sink','bathroom vanity','Sanitory ware'];
+  const CAT_LABEL = {
+    'bathroom accesories':'Bathroom Accessories',
+    'Kitchen Sink':'Kitchen Sink',
+    'bathroom vanity':'Bathroom Vanity',
+    'Sanitory ware':'Sanitary Ware'
+  };
+  const SELLER_COLORS = ['#7c3aed','#3b82f6','#f59e0b','#16a34a'];
+  const PIE_COLORS = ['#3b82f6','#7c3aed','#16a34a','#f59e0b','#1f4000','#06b6d4','#ec4899','#64748b','#2d5c00'];
+
+  let allLeads = [];
+  let dashTab = 'overview';
+  let timeMode = 'all';
+  let layerFilter = null;
+  let urgentExpanded = false;
+  let teamPeriod = 'month';
+  let filtersReady = false;
+  let multiFilters = { exec:[], crm:[], cat:[], inc:[] };
+  let msOptions = { exec:[], crm:[], cat:[], inc:[] };
+  let msQuery = { exec:'', crm:'', cat:'', inc:'' };
+  const MS_LABEL = { exec:'Sales person', crm:'Co-ordinator', cat:'Category', inc:'Incoming' };
+  const chartRefs = {};
+
+  function $(id){ return document.getElementById(id); }
+  function hasBackend(){ return typeof google !== 'undefined' && google.script && google.script.run; }
+  function auth(){
+    return {
+      role: (localStorage.getItem('erp_logged_role') || '').trim().toLowerCase(),
+      user: (localStorage.getItem('erp_logged_user') || '').trim()
+    };
+  }
+  function setBusy(on){ const el=$('ltsDashLoader'); if(el) el.classList.toggle('show', !!on); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function escAttr(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+  function blank(v){ const s=String(v||'').trim(); return !s || s==='—' ? '' : s; }
+  function fmtN(n){ return Number(n||0).toLocaleString('en-IN'); }
+  function fmtInr(n){ return '₹' + Math.round(Number(n||0)).toLocaleString('en-IN'); }
+  function fmtPct(n){ return (Math.round(Number(n||0)*10)/10).toFixed(1) + '%'; }
+  function parseMoney(v){
+    const n = parseFloat(String(v||'').replace(/[^0-9.]/g,''));
+    return isFinite(n) ? n : 0;
+  }
+  function parseDate(raw){
+    if(!raw) return null;
+    if(raw instanceof Date && !isNaN(raw)) return raw;
+    const s = String(raw).trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+    m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  function dayKey(d){
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function startOfWeek(d){
+    const x = startOfDay(d);
+    const day = x.getDay();
+    x.setDate(x.getDate() - (day===0 ? 6 : day-1));
+    return x;
+  }
+  function leadCreated(lead){
+    return parseDate(lead.createdAt) || parseDate(lead.timestamp) || parseDate(lead.dealDate);
+  }
+  function stepDone(lead, i){ return !!(lead.stepDone && lead.stepDone[i]); }
+  function currentStepIndex(lead){
+    const done = lead.stepDone || [];
+    const i = done.findIndex(function(d){ return !d; });
+    return i;
+  }
+  function currentStepName(lead){
+    if(lead.dealStatus==='won') return 'Won';
+    if(lead.dealStatus==='lost') return 'Lost';
+    const i = currentStepIndex(lead);
+    if(i===-1) return 'Completed';
+    return 'Step ' + (i+1) + ': ' + (STEP_NAMES[i]||'');
+  }
+  function leadFollowUp(lead){
+    const i = currentStepIndex(lead);
+    if(i<0) return '';
+    return (lead.stepFollowUp && lead.stepFollowUp[i]) || (lead.stepData && lead.stepData[i] && lead.stepData[i].followUpDate) || '';
+  }
+  function lastProgressDate(lead){
+    const doneAt = lead.stepCompletedAt || [];
+    for(let i=doneAt.length-1;i>=0;i--){
+      const d = parseDate(doneAt[i]);
+      if(d) return d;
+    }
+    return leadCreated(lead);
+  }
+  function daysBetween(a,b){
+    if(!a||!b) return 0;
+    return Math.floor((startOfDay(b)-startOfDay(a))/86400000);
+  }
+  function closedValue(lead){
+    const appr = lead.stepData && lead.stepData[6] && lead.stepData[6].approvedValue;
+    const n = parseMoney(appr);
+    if(n) return n;
+    const quotes = (lead.stepData && lead.stepData[4] && lead.stepData[4].quotes) || [];
+    for(let i=0;i<quotes.length;i++){
+      const p = parseMoney(quotes[i] && quotes[i].price);
+      if(p) return p;
+    }
+    return 0;
+  }
+  function isNotInterested(lead){
+    return lead.dealStatus==='lost' && /not interested|customer not interested/i.test(String(lead.dealReason||lead.dealRemark||''));
+  }
+  function isUnassigned(lead){ return !blank(lead.bdmName); }
+  function quoted(lead){ return stepDone(lead,4) || !!(lead.stepData && lead.stepData[4] && (lead.stepData[4].quotes||[]).length); }
+  function approved(lead){ return stepDone(lead,6) || !!(lead.stepData && lead.stepData[6] && lead.stepData[6].approvedValue); }
+  function leadCats(lead){
+    const sel = lead.stepData && lead.stepData[3] && lead.stepData[3].pricingSelections;
+    if(!sel || typeof sel !== 'object') return [];
+    return PRICING_CATEGORIES.filter(function(cat){
+      const cols = sel[cat] || {};
+      return Object.keys(cols).some(function(k){ return !!cols[k]; });
+    });
+  }
+
+  function rangeForMode(){
+    const now = startOfDay(new Date());
+    if(timeMode==='all') return { from:null, to:null };
+    if(timeMode==='today') return { from:now, to:now };
+    if(timeMode==='yesterday'){
+      const y = new Date(now); y.setDate(y.getDate()-1);
+      return { from:y, to:y };
+    }
+    if(timeMode==='week') return { from:startOfWeek(now), to:now };
+    if(timeMode==='month') return { from:new Date(now.getFullYear(), now.getMonth(), 1), to:now };
+    if(timeMode==='q3'){
+      const from = new Date(now.getFullYear(), now.getMonth()-2, 1);
+      return { from:from, to:now };
+    }
+    if(timeMode==='custom'){
+      return { from:parseDate($('ltsFrom') && $('ltsFrom').value), to:parseDate($('ltsTo') && $('ltsTo').value) };
+    }
+    return { from:null, to:null };
+  }
+  function inRange(lead, from, to){
+    if(!from && !to) return true;
+    const d = leadCreated(lead);
+    if(!d) return false;
+    const k = startOfDay(d);
+    if(from && k < startOfDay(from)) return false;
+    if(to && k > startOfDay(to)) return false;
+    return true;
+  }
+
+  function filteredLeads(){
+    const rng = rangeForMode();
+    const uid = ($('fUid') && $('fUid').value || '').trim().toLowerCase();
+    const client = ($('fClient') && $('fClient').value || '').trim().toLowerCase();
+    const exec = multiFilters.exec;
+    const crm = multiFilters.crm;
+    const cat = multiFilters.cat;
+    const inc = multiFilters.inc;
+    return allLeads.filter(function(l){
+      if(!inRange(l, rng.from, rng.to)) return false;
+      if(uid && String(l.id||'').toLowerCase().indexOf(uid)===-1) return false;
+      if(client && String(l.dealer||'').toLowerCase().indexOf(client)===-1) return false;
+      if(exec.length && exec.indexOf(blank(l.bdmName))===-1) return false;
+      if(crm.length && crm.indexOf(blank(l.crmName))===-1) return false;
+      if(cat.length && cat.indexOf(blank(l.category))===-1) return false;
+      if(inc.length && inc.indexOf(blank(l.incoming))===-1) return false;
+      if(layerFilter){
+        if(layerFilter.kind==='exec' && blank(l.bdmName)!==layerFilter.name) return false;
+        if(layerFilter.kind==='exec' && layerFilter.band==='lost' && l.dealStatus!=='lost') return false;
+        if(layerFilter.kind==='exec' && layerFilter.band==='won' && l.dealStatus!=='won') return false;
+        if(layerFilter.kind==='exec' && layerFilter.band==='active' && l.dealStatus!=='open') return false;
+        if(layerFilter.kind==='progress'){
+          if(layerFilter.band==='won' && l.dealStatus!=='won') return false;
+          if(layerFilter.band==='ready' && !(l.dealStatus==='open' && approved(l))) return false;
+          if(layerFilter.band==='active' && !(l.dealStatus==='open' && !approved(l))) return false;
+          if(layerFilter.band==='idle' && !(l.dealStatus==='open' && !quoted(l))) return false;
+        }
+        if(layerFilter.kind==='milestone'){
+          if(layerFilter.band==='won' && l.dealStatus!=='won') return false;
+          if(layerFilter.band==='pay' && !approved(l)) return false;
+          if(layerFilter.band==='active' && l.dealStatus!=='open') return false;
+        }
+        if(layerFilter.kind==='product' && leadCats(l).indexOf(layerFilter.name)===-1) return false;
+      }
+      return true;
+    });
+  }
+
+  function uniqueOpts(list, key){
+    const s = {};
+    list.forEach(function(l){ const v=blank(l[key]); if(v) s[v]=true; });
+    return Object.keys(s).sort(function(a,b){ return a.localeCompare(b); });
+  }
+  function renderMsList(key){
+    const list = $('ms-'+key+'-list');
+    if(!list) return;
+    const q = String(msQuery[key]||'').toLowerCase();
+    const selected = multiFilters[key] || [];
+    const opts = (msOptions[key]||[]).filter(function(v){ return !q || v.toLowerCase().indexOf(q)!==-1; });
+    list.innerHTML = (opts.length ? opts.map(function(v){
+      const on = selected.indexOf(v)!==-1;
+      return '<label class="ms-item"><input type="checkbox"'+(on?' checked':'')+' onchange="window.ltsMsCheck(\''+key+'\',\''+escAttr(v)+'\', this.checked)"> <span>'+esc(v)+'</span></label>';
+    }).join('') : '<div class="text-[11px] text-slate-400 font-semibold px-2 py-3">No matches</div>');
+    const lab = $('ms-'+key+'-lab');
+    const btn = $('ms-'+key+'-btn');
+    if(lab){
+      lab.innerHTML = selected.length
+        ? esc(MS_LABEL[key]) + ' <span class="ms-count">'+selected.length+'</span>'
+        : esc(MS_LABEL[key]);
+    }
+    if(btn) btn.classList.toggle('has-val', selected.length>0);
+  }
+  function closeAllMs(except){
+    ['exec','crm','cat','inc'].forEach(function(k){
+      const el = $('ms-'+k);
+      if(el) el.classList.toggle('open', k===except);
+    });
+  }
+
+  function showTip(ev, html){
+    const t = $('ltsDashTip'); if(!t) return;
+    t.innerHTML = html;
+    t.classList.add('show');
+    const x = Math.min(ev.clientX+12, window.innerWidth-220);
+    const y = Math.min(ev.clientY+12, window.innerHeight-80);
+    t.style.left = x+'px'; t.style.top = y+'px';
+  }
+  function hideTip(){ const t=$('ltsDashTip'); if(t) t.classList.remove('show'); }
+
+  function kpiHtml(label, value, sub, icon, tone){
+    const tones = {
+      amber: ['bg-green-50','text-green-600'],
+      orange: ['bg-green-50','text-green-600'],
+      sky: ['bg-sky-50','text-sky-600'],
+      rose: ['bg-rose-50','text-rose-500'],
+      emerald: ['bg-emerald-50','text-emerald-600'],
+      gray: ['bg-gray-50','text-gray-500']
+    };
+    const t = tones[tone] || tones.amber;
+    return '<div class="stat-card group relative overflow-hidden">'
+      + '<div class="stat-left"><div class="stat-icon rounded-full '+t[0]+' flex items-center justify-center '+t[1]+'"><i class="fas '+icon+'"></i></div>'
+      + '<div class="min-w-0"><p class="stat-label">'+esc(label)+'</p>'+(sub?'<p class="text-[10px] font-semibold text-green-700 truncate">'+esc(sub)+'</p>':'')+'</div></div>'
+      + '<h3 class="stat-value font-bold text-gray-800">'+value+'</h3></div>';
+  }
+
+  function statsOf(rows){
+    const today = dayKey(new Date());
+    let quotedN=0, nextFu=0, ni=0, una=0, open=0, won=0, lost=0, volN=0, volAmt=0;
+    rows.forEach(function(l){
+      if(quoted(l)) quotedN++;
+      if(l.dealStatus==='open'){
+        open++;
+        const fu = parseDate(leadFollowUp(l));
+        if(fu){
+          const k = dayKey(fu);
+          if(k>=today) nextFu++;
+        }
+      }
+      if(isNotInterested(l)) ni++;
+      if(isUnassigned(l)) una++;
+      if(l.dealStatus==='won') won++;
+      if(l.dealStatus==='lost') lost++;
+      if(l.dealStatus==='won' && approved(l)){ volN++; volAmt += closedValue(l); }
+    });
+    const total = rows.length;
+    const conv = total ? (won/total*100) : 0;
+    const eff = (won+lost) ? (won/(won+lost)*100) : 0;
+    return { total:total, quotedN:quotedN, nextFu:nextFu, ni:ni, una:una, open:open, won:won, lost:lost, volN:volN, volAmt:volAmt, conv:conv, eff:eff };
+  }
+
+  function urgentRows(rows){
+    const today = dayKey(new Date());
+    const now = new Date();
+    return rows.filter(function(l){
+      if(l.dealStatus!=='open') return false;
+      const fu = parseDate(leadFollowUp(l));
+      const overdue = fu && dayKey(fu) < today;
+      const stuck = daysBetween(lastProgressDate(l), now) >= 7;
+      return overdue || stuck;
+    }).map(function(l){
+      const fu = parseDate(leadFollowUp(l));
+      const days = daysBetween(lastProgressDate(l), now);
+      let time = days+'d in step';
+      if(fu){
+        const od = daysBetween(fu, now);
+        time = (od>0 ? od+'d overdue' : 'FU '+dayKey(fu)) + ' · '+time;
+      }
+      return { lead:l, time:time, days:days };
+    }).sort(function(a,b){ return b.days-a.days; });
+  }
+
+  function execStats(rows){
+    const map = {};
+    rows.forEach(function(l){
+      const name = blank(l.bdmName) || 'Unassigned';
+      if(!map[name]) map[name] = { name:name, generated:0, active:0, won:0, lost:0 };
+      map[name].generated++;
+      if(l.dealStatus==='open') map[name].active++;
+      if(l.dealStatus==='won') map[name].won++;
+      if(l.dealStatus==='lost') map[name].lost++;
+    });
+    return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a,b){ return b.generated-a.generated; });
+  }
+
+  function winPill(wr){
+    const cls = wr>=10 ? 'good' : wr>=4 ? 'mid' : 'low';
+    return '<div class="win-pill '+cls+'">Win Rate '+fmtPct(wr)+'</div>';
+  }
+
+  function bandActive(kind, name, band){
+    return layerFilter && layerFilter.kind===kind && layerFilter.name===name && layerFilter.band===band ? ' active-band' : '';
+  }
+
+  function spCard(st){
+    const wr = st.generated ? st.won/st.generated*100 : 0;
+    const max = Math.max(st.generated,1);
+    const actW = Math.max(62, Math.round(100 * Math.max(0.55, st.active/max)));
+    const genW = 100;
+    const lostShow = st.lost>0;
+    const wonShow = st.won>0;
+    const nm = escAttr(st.name);
+    return '<div class="sp-card">'
+      + '<div class="sp-name">'+esc(st.name)+'</div>'
+      + winPill(wr)
+      + '<div class="sp-py">'
+      + (lostShow ? '<div class="sp-band sp-lost'+bandActive('exec',st.name,'lost')+'" style="min-width:70px" onclick="window.ltsDashLayer(\'exec\',\''+nm+'\',\'lost\')" onmouseenter="window.ltsDashTip(event,\'Lost '+st.lost+' of '+st.generated+'\')" onmouseleave="window.ltsDashHideTip()">Lost: '+fmtN(st.lost)+'</div>' : '')
+      + (wonShow ? '<div class="sp-band sp-won'+bandActive('exec',st.name,'won')+'" style="min-width:78px" onclick="window.ltsDashLayer(\'exec\',\''+nm+'\',\'won\')" onmouseenter="window.ltsDashTip(event,\'Won '+st.won+' · '+fmtPct(wr)+'\')" onmouseleave="window.ltsDashHideTip()">Won: '+fmtN(st.won)+'</div>' : '')
+      + '<div class="sp-band sp-active'+bandActive('exec',st.name,'active')+'" style="width:'+actW+'%" onclick="window.ltsDashLayer(\'exec\',\''+nm+'\',\'active\')" onmouseenter="window.ltsDashTip(event,\'Active '+st.active+'\')" onmouseleave="window.ltsDashHideTip()">Active: '+fmtN(st.active)+'</div>'
+      + '<div class="sp-band sp-gen'+bandActive('exec',st.name,'generated')+'" style="width:'+genW+'%" onclick="window.ltsDashLayer(\'exec\',\''+nm+'\',\'generated\')" onmouseenter="window.ltsDashTip(event,\'Generated '+st.generated+'\')" onmouseleave="window.ltsDashHideTip()">Generated: '+fmtN(st.generated)+'</div>'
+      + '</div></div>';
+  }
+
+  function pyramid(bands, kind){
+    const max = Math.max.apply(null, bands.map(function(b){ return b.count; }).concat([1]));
+    const vis = bands.filter(function(b){ return b.count>0 || b.keep; });
+    if(!vis.length) return '<div class="text-sm text-slate-400 font-semibold p-6 text-center">No data</div>';
+    return '<div class="py-wrap">'+vis.map(function(b,i){
+      const w = Math.max(28, Math.round(100 * Math.max(0.22, b.count/max)));
+      const pct = bands[bands.length-1] && bands[bands.length-1].count ? (b.count/bands[bands.length-1].count*100) : 0;
+      const radius = i===0 ? 'border-radius:10px 10px 0 0;' : (i===vis.length-1 ? 'border-radius:0 0 12px 12px;' : '');
+      const clip = i===vis.length-1
+        ? 'clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);'
+        : 'clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);';
+      const label = (b.num ? b.num+'. ' : '') + b.label + ': ' + fmtN(b.count) + (b.showPct ? ' ('+fmtPct(pct)+')' : '');
+      const cls = bandActive(kind, '', b.id);
+      return '<div class="py-band '+b.cls+cls+'" style="width:'+w+'%;'+radius+clip+'" onclick="window.ltsDashLayer(\''+kind+'\',\'\',\''+b.id+'\')" onmouseenter="window.ltsDashTip(event,\''+escAttr(b.label+': '+b.count+' · '+fmtPct(pct)+' of total')+'\')" onmouseleave="window.ltsDashHideTip()">'+esc(label)+'</div>';
+    }).join('')+'</div>';
+  }
+
+  function monthBuckets(rows){
+    const map = {};
+    rows.forEach(function(l){
+      const d = leadCreated(l); if(!d) return;
+      const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+      map[k] = (map[k]||0)+1;
+    });
+    const keys = Object.keys(map).sort();
+    const last = keys.slice(-12);
+    return { labels:last.map(function(k){
+      const p=k.split('-');
+      return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0];
+    }), values:last.map(function(k){ return map[k]; }) };
+  }
+
+  function aging(rows){
+    const buckets = [
+      { lab:'0–3 days', max:3, color:'#22c55e', n:0 },
+      { lab:'4–7 days', max:7, color:'#84cc16', n:0 },
+      { lab:'8–14 days', max:14, color:'#f59e0b', n:0 },
+      { lab:'15–30 days', max:30, color:'#4ade80', n:0 },
+      { lab:'30+ days', max:9999, color:'#ef4444', n:0 }
+    ];
+    const now = new Date();
+    rows.filter(function(l){ return l.dealStatus==='open'; }).forEach(function(l){
+      const d = daysBetween(lastProgressDate(l), now);
+      for(let i=0;i<buckets.length;i++){
+        const prev = i===0 ? -1 : buckets[i-1].max;
+        if(d>prev && d<=buckets[i].max){ buckets[i].n++; break; }
+      }
+    });
+    return buckets;
+  }
+
+  function sourceStats(rows){
+    const map = {};
+    rows.forEach(function(l){
+      const k = blank(l.incoming) || 'Unknown';
+      if(!map[k]) map[k] = { name:k, total:0, won:0 };
+      map[k].total++;
+      if(l.dealStatus==='won') map[k].won++;
+    });
+    return Object.keys(map).map(function(k){
+      const r = map[k];
+      r.rate = r.total ? r.won/r.total*100 : 0;
+      return r;
+    }).sort(function(a,b){ return b.total-a.total; });
+  }
+
+  function productStats(rows){
+    return PRICING_CATEGORIES.map(function(cat){
+      let demand=0, quotedAmt=0, wonN=0, wonAmt=0, approvedN=0, lostN=0, quotedN=0;
+      rows.forEach(function(l){
+        if(leadCats(l).indexOf(cat)===-1) return;
+        demand++;
+        const val = closedValue(l);
+        if(quoted(l)){ quotedN++; quotedAmt += val; }
+        if(approved(l)) approvedN++;
+        if(l.dealStatus==='won'){ wonN++; wonAmt += val; }
+        if(l.dealStatus==='lost') lostN++;
+      });
+      return { cat:cat, label:CAT_LABEL[cat]||cat, demand:demand, quotedN:quotedN, quotedAmt:quotedAmt, approvedN:approvedN, wonN:wonN, wonAmt:wonAmt, lostN:lostN };
+    });
+  }
+
+  function crmStats(rows){
+    const map = {};
+    rows.forEach(function(l){
+      const name = blank(l.crmName) || 'Unassigned';
+      if(!map[name]) map[name] = { name:name, generated:0, won:0, lost:0, open:0, approved:0 };
+      map[name].generated++;
+      if(l.dealStatus==='won') map[name].won++;
+      if(l.dealStatus==='lost') map[name].lost++;
+      if(l.dealStatus==='open') map[name].open++;
+      if(approved(l)) map[name].approved++;
+    });
+    return Object.keys(map).map(function(k){
+      const r = map[k];
+      r.rate = r.generated ? r.won/r.generated*100 : 0;
+      r.eff = (r.won+r.lost) ? r.won/(r.won+r.lost)*100 : 0;
+      r.quality = r.won*3 + r.approved*2 + r.open*1;
+      return r;
+    }).sort(function(a,b){ return b.generated-a.generated; });
+  }
+
+  function periodBounds(){
+    const now = startOfDay(new Date());
+    if(teamPeriod==='week') return { from:startOfWeek(now), to:now, label:'This week' };
+    return { from:new Date(now.getFullYear(), now.getMonth(), 1), to:now, label:'This month' };
+  }
+
+  function loadChartJs(cb){
+    if(window.Chart){ cb(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    s.onload = cb;
+    s.onerror = cb;
+    document.head.appendChild(s);
+  }
+  function paintChart(id, cfg){
+    const el = $(id); if(!el || !window.Chart) return;
+    if(chartRefs[id]){ chartRefs[id].destroy(); chartRefs[id]=null; }
+    chartRefs[id] = new Chart(el, cfg);
+  }
+
+  function renderTimeChips(){
+    const chips = [
+      { id:'all', lab:'All Time' }, { id:'today', lab:'Today' }, { id:'yesterday', lab:'Yesterday' },
+      { id:'week', lab:'This Week' }, { id:'month', lab:'This Month' }, { id:'q3', lab:'Last 3 Months' },
+      { id:'custom', lab:'Custom Range' }
+    ];
+    $('ltsTimeChips').innerHTML = chips.map(function(c){
+      return '<button type="button" class="lts-chip'+(timeMode===c.id?' active':'')+'" onclick="window.ltsDashTime(\''+c.id+'\')">'+c.lab+'</button>';
+    }).join('');
+    const custom = $('ltsCustomRange');
+    if(custom) custom.classList.toggle('hidden', timeMode!=='custom');
+  }
+
+  function renderOverview(rows){
+    const st = statsOf(rows);
+    const urgent = urgentRows(rows);
+    const showU = urgentExpanded ? urgent : urgent.slice(0,5);
+    const execs = execStats(rows);
+    const age = aging(rows);
+    const ageMax = Math.max.apply(null, age.map(function(a){ return a.n; }).concat([1]));
+    const vel = monthBuckets(rows);
+
+    const kpis = [
+      kpiHtml('Total Leads', fmtN(st.total), '', 'fa-layer-group', 'amber'),
+      kpiHtml('Quoted', fmtN(st.quotedN), 'Step 5 done', 'fa-file-invoice', 'orange'),
+      kpiHtml('Next Follow Up', fmtN(st.nextFu), 'Today or later', 'fa-calendar-check', 'sky'),
+      kpiHtml('Not Interested', fmtN(st.ni), 'Lost reason', 'fa-user-slash', 'gray'),
+      kpiHtml('Unassigned', fmtN(st.una), 'No executive', 'fa-user-clock', 'orange'),
+      kpiHtml('Active Pipeline', fmtN(st.open), '', 'fa-circle-notch', 'sky'),
+      kpiHtml('Deals Won', fmtN(st.won), '', 'fa-trophy', 'emerald'),
+      kpiHtml('Deals Lost', fmtN(st.lost), '', 'fa-circle-xmark', 'rose'),
+      kpiHtml('Conversion Score', fmtPct(st.conv), 'Won / total', 'fa-percent', 'amber'),
+      kpiHtml('Efficiency Score', fmtPct(st.eff), 'Won / (won+lost)', 'fa-gauge-high', 'orange'),
+      kpiHtml('Volume Closed', fmtInr(st.volAmt), st.volN+' deals · Step 7 + Won', 'fa-indian-rupee-sign', 'emerald')
+    ];
+
+    $('panel-overview').innerHTML =
+      '<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-2">'+kpis.join('')+'</div>'
+      + '<div class="lts-card p-4" style="border-left:4px solid #e11d48">'
+      + '<div class="lts-sec-h" style="color:#e11d48"><i class="fas fa-triangle-exclamation"></i> Urgent Action Required</div>'
+      + '<div class="lts-sec-s">Open leads with overdue follow-up or 7+ days stuck in the current step.</div>'
+      + (urgent.length ? '<div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>UID</th><th>Client</th><th>Requirement</th><th>Sales Person</th><th>Current Step</th><th>Time in Status</th></tr></thead><tbody>'
+        + showU.map(function(u){
+          return '<tr><td class="font-extrabold">'+esc(u.lead.id)+'</td><td>'+esc(u.lead.dealer||'—')+'</td><td>'+esc(u.lead.requirement||'—')+'</td><td>'+esc(blank(u.lead.bdmName)||'Unassigned')+'</td><td>'+esc(currentStepName(u.lead))+'</td><td>'+esc(u.time)+'</td></tr>';
+        }).join('') + '</tbody></table></div>'
+        + (urgent.length>5 ? '<button type="button" class="lts-more" onclick="window.ltsDashUrgentMore()">'+(urgentExpanded?'Show top 5':'View full action desk')+'</button>' : '')
+        : '<p class="text-sm text-slate-400 font-semibold mt-3">No urgent leads in this filter.</p>')
+      + '</div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-user"></i> Salesperson-wise Lead Generation</div>'
+      + '<div class="lts-sec-s">All executives · respects filters & time range. Generated → Active → Won / Lost.</div>'
+      + '<div class="sp-grid mt-3">'+(execs.length ? execs.map(spCard).join('') : '<div class="text-sm text-slate-400 font-semibold p-4">No executives in this range.</div>')+'</div></div>'
+      + '<div class="grid grid-cols-1 xl:grid-cols-2 gap-3">'
+      + '<div class="lts-card p-4"><div class="flex items-center justify-between gap-2"><div><div class="lts-sec-h"><i class="fas fa-chart-line"></i> Lead Generation Velocity</div><div class="lts-sec-s">Leads created by month.</div></div></div><div class="mt-3" style="height:240px"><canvas id="chartVelocity"></canvas></div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-chart-column"></i> Pipeline Balance: Generated vs Won</div><div class="lts-sec-s">Total leads vs won deals.</div><div class="mt-3" style="height:240px"><canvas id="chartBalance"></canvas></div></div>'
+      + '</div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-hourglass-half"></i> Pipeline Aging (Active Leads)</div><div class="lts-sec-s">Days since last step update on currently open leads.</div>'
+      + age.map(function(a){
+        const w = Math.round(a.n/ageMax*100);
+        return '<div class="age-row"><div class="age-lab">'+a.lab+'</div><div class="age-bar"><div class="age-fill" style="width:'+w+'%;background:'+a.color+'"></div></div><div class="w-10 text-right">'+fmtN(a.n)+'</div></div>';
+      }).join('')
+      + '</div>';
+
+    loadChartJs(function(){
+      paintChart('chartVelocity', {
+        type:'line',
+        data:{ labels:vel.labels, datasets:[{ label:'Leads', data:vel.values, borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.18)', fill:true, tension:.35, pointBackgroundColor:'#fff', pointBorderColor:'#3b82f6', pointBorderWidth:2 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+      });
+      paintChart('chartBalance', {
+        type:'bar',
+        data:{ labels:['Total Leads','Won Leads'], datasets:[{ data:[st.total, st.won], backgroundColor:['#7c3aed','#16a34a'], borderRadius:8, barPercentage:.45 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+      });
+    });
+  }
+
+  function renderIntel(rows){
+    const st = statsOf(rows);
+    const src = sourceStats(rows);
+    const idle = rows.filter(function(l){ return l.dealStatus==='open' && !quoted(l); }).length;
+    const activeOpen = rows.filter(function(l){ return l.dealStatus==='open' && !approved(l); }).length;
+    const ready = rows.filter(function(l){ return l.dealStatus==='open' && approved(l); }).length;
+    const pay = rows.filter(function(l){ return approved(l); }).length;
+    const drop = [
+      { id:'won', label:'Won', count:st.won, cls:'py-won', num:'5' },
+      { id:'ready', label:'Ready to Close', count:ready, cls:'py-ready', num:'4' },
+      { id:'active', label:'Active Leads', count:activeOpen, cls:'py-active', num:'3' },
+      { id:'idle', label:'Not Quoted Yet', count:idle, cls:'py-idle', num:'2' },
+      { id:'total', label:'Total Leads', count:st.total, cls:'py-total', num:'1', keep:true }
+    ];
+    const miles = [
+      { id:'won', label:'Won', count:st.won, cls:'py-won', showPct:true },
+      { id:'pay', label:'Payment / Approved', count:pay, cls:'py-pay', showPct:true },
+      { id:'active', label:'Active', count:st.open, cls:'py-active', showPct:true },
+      { id:'total', label:'Total Leads', count:st.total, cls:'py-total', keep:true, showPct:true }
+    ];
+    $('panel-intel').innerHTML =
+      '<div class="grid grid-cols-1 xl:grid-cols-2 gap-3">'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-laptop"></i> Acquisition Channel</div><div class="lts-sec-s">Incoming source mix.</div><div class="mt-3" style="height:260px"><canvas id="chartSourcePie"></canvas></div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-globe"></i> Conversion Rates by Source</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Source</th><th>Total</th><th>Won</th><th>Win Rate</th></tr></thead><tbody>'
+      + (src.length ? src.map(function(s,i){
+        const w = Math.round(s.rate);
+        return '<tr><td><span class="src-dot" style="background:'+PIE_COLORS[i%PIE_COLORS.length]+'"></span> '+esc(s.name)+'</td><td>'+fmtN(s.total)+'</td><td>'+fmtN(s.won)+'</td><td><div class="flex items-center gap-2">'+fmtPct(s.rate)+'<div class="age-bar" style="width:80px"><div class="age-fill" style="width:'+w+'%;background:'+(s.rate>=8?'#16a34a':'#cbd5e1')+'"></div></div></div></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="text-slate-400">No sources</td></tr>')
+      + '</tbody></table></div></div></div>'
+      + '<div class="grid grid-cols-1 xl:grid-cols-2 gap-3">'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-filter"></i> Lead Progression (Drop-off Analysis)</div><div class="lts-sec-s">Won · Ready to close (Step 7 open) · Active · Not quoted · Total.</div>'+pyramid(drop,'progress')+'</div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-bullseye"></i> Milestone Conversion Rates</div><div class="lts-sec-s">Won · Payment/Approved (Step 7) · Active · Total.</div>'+pyramid(miles,'milestone')+'</div>'
+      + '</div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-chart-simple"></i> Volume by Source</div><div class="mt-3" style="height:260px"><canvas id="chartSourceBar"></canvas></div></div>';
+
+    loadChartJs(function(){
+      paintChart('chartSourcePie', {
+        type:'pie',
+        data:{ labels:src.map(function(s){ return s.name; }), datasets:[{ data:src.map(function(s){ return s.total; }), backgroundColor:src.map(function(_,i){ return PIE_COLORS[i%PIE_COLORS.length]; }) }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right' } } }
+      });
+      paintChart('chartSourceBar', {
+        type:'bar',
+        data:{ labels:src.map(function(s){ return s.name; }), datasets:[{ label:'Leads', data:src.map(function(s){ return s.total; }), backgroundColor:'#3b82f6', borderRadius:6 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } } }
+      });
+    });
+  }
+
+  function renderProduct(rows){
+    const ps = productStats(rows);
+    const withWon = ps.filter(function(p){ return p.wonAmt>0; }).sort(function(a,b){ return b.wonAmt-a.wonAmt; });
+    const funnelItems = withWon.length ? withWon : ps.filter(function(p){ return p.demand>0; }).sort(function(a,b){ return b.demand-a.demand; });
+    const maxAmt = Math.max.apply(null, funnelItems.map(function(p){ return p.wonAmt || p.demand; }).concat([1]));
+    const demandCards = ps.map(function(p){
+      return kpiHtml(p.label, fmtN(p.demand), 'Quoted '+fmtInr(p.quotedAmt), 'fa-box-open', 'amber');
+    }).join('');
+    const wonCards = ps.filter(function(p){ return p.wonN>0; }).map(function(p){
+      return kpiHtml(p.label, fmtInr(p.wonAmt), fmtN(p.wonN)+' won', 'fa-indian-rupee-sign', 'emerald');
+    }).join('');
+
+    const execs = uniqueOpts(rows,'bdmName');
+    const penet = '<div class="overflow-x-auto"><table class="lts-table"><thead><tr><th>Sales Person</th>'+PRICING_CATEGORIES.map(function(c){ return '<th>'+esc(CAT_LABEL[c])+'</th>'; }).join('')+'</tr></thead><tbody>'
+      + (execs.length? execs.map(function(name){
+        return '<tr><td class="font-extrabold">'+esc(name)+'</td>'+PRICING_CATEGORIES.map(function(cat){
+          const n = rows.filter(function(l){ return blank(l.bdmName)===name && leadCats(l).indexOf(cat)!==-1; }).length;
+          return '<td>'+fmtN(n)+'</td>';
+        }).join('')+'</tr>';
+      }).join('') : '<tr><td colspan="5" class="text-slate-400">No data</td></tr>')
+      + '</tbody></table></div>';
+
+    $('panel-product').innerHTML =
+      '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-boxes-stacked"></i> Product Demand (Pipeline)</div><div class="lts-sec-s">Leads with that pricing category selected on site visit. Value uses quotation / approved rupee — not SQ.</div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 mt-3">'+demandCards+'</div></div>'
+      + '<div class="lts-card p-4" style="border-left:4px solid #16a34a"><div class="lts-sec-h" style="color:#047857"><i class="fas fa-indian-rupee-sign"></i> Realized Revenue (Won)</div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 mt-3">'+(wonCards||'<div class="text-sm text-slate-400 font-semibold p-2">No won value in this range.</div>')+'</div></div>'
+      + '<div class="grid grid-cols-1 xl:grid-cols-2 gap-3">'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-trophy"></i> Top Sellers (Auto-Shifting Funnel)</div><div class="lts-sec-s">Sorted by won rupee. Click a band to filter.</div>'
+      + '<div class="seller-py">'+(funnelItems.length ? funnelItems.map(function(p,i){
+        const val = p.wonAmt || p.demand;
+        const w = Math.max(42, Math.round(100 * Math.max(0.35, val/maxAmt)));
+        const nm = escAttr(p.cat);
+        return '<div class="seller-band" style="width:'+w+'%;background:'+SELLER_COLORS[i%SELLER_COLORS.length]+'" onclick="window.ltsDashLayer(\'product\',\''+nm+'\',\'cat\')" onmouseenter="window.ltsDashTip(event,\''+escAttr(p.label+': '+fmtInr(p.wonAmt)+' won')+'\')" onmouseleave="window.ltsDashHideTip()">'+esc(p.label)+': '+fmtInr(p.wonAmt)+'</div>';
+      }).join('') : '<div class="text-sm text-slate-400 font-semibold p-6">No product mix yet.</div>')+'</div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-table"></i> Product Diagnostic Grid</div><div class="lts-sec-s">SQ drop-off is not stored — this is count / rupee by stage.</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Category</th><th>Demand</th><th>Quoted</th><th>Approved</th><th>Won</th><th>Lost</th></tr></thead><tbody>'
+      + ps.map(function(p){
+        return '<tr><td class="font-extrabold">'+esc(p.label)+'</td><td>'+fmtN(p.demand)+'</td><td>'+fmtN(p.quotedN)+'<div class="text-[10px] text-slate-400">'+fmtInr(p.quotedAmt)+'</div></td><td>'+fmtN(p.approvedN)+'</td><td>'+fmtN(p.wonN)+'<div class="text-[10px] text-emerald-600">'+fmtInr(p.wonAmt)+'</div></td><td>'+fmtN(p.lostN)+'</td></tr>';
+      }).join('')
+      + '</tbody></table></div></div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-people-group"></i> Product Penetration by Salesperson</div>'+penet+'</div>';
+  }
+
+  function renderTeam(rows){
+    const execs = execStats(rows).map(function(e){
+      e.rate = e.generated ? e.won/e.generated*100 : 0;
+      e.eff = (e.won+e.lost) ? e.won/(e.won+e.lost)*100 : 0;
+      e.approved = rows.filter(function(l){ return blank(l.bdmName)===e.name && approved(l); }).length;
+      e.quality = e.won*3 + e.approved*2 + e.active*1;
+      return e;
+    }).sort(function(a,b){ return b.generated-a.generated; });
+    const crms = crmStats(rows);
+    const pb = periodBounds();
+    const cohort = rows.filter(function(l){ return inRange(l, pb.from, pb.to); });
+    const cohortExec = execStats(cohort).map(function(e){
+      e.rate = e.generated ? e.won/e.generated*100 : 0;
+      return e;
+    }).sort(function(a,b){ return b.rate-a.rate || b.generated-a.generated; });
+
+    $('panel-team').innerHTML =
+      '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-ranking-star"></i> Agent Leaderboard (Total Handled)</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>#</th><th>Sales Person</th><th>Handled</th><th>Active</th><th>Won</th><th>Lost</th><th>Win Rate</th></tr></thead><tbody>'
+      + (execs.length ? execs.map(function(e,i){
+        return '<tr><td>'+(i+1)+'</td><td class="font-extrabold">'+esc(e.name)+'</td><td>'+fmtN(e.generated)+'</td><td>'+fmtN(e.active)+'</td><td>'+fmtN(e.won)+'</td><td>'+fmtN(e.lost)+'</td><td>'+fmtPct(e.rate)+'</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="text-slate-400">No agents</td></tr>')
+      + '</tbody></table></div></div>'
+      + '<div class="lts-card p-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><div class="lts-sec-h"><i class="fas fa-percent"></i> Salesperson Conversion Ratio</div><div class="lts-sec-s">Win rate of leads generated in '+esc(pb.label)+' (cohort).</div></div>'
+      + '<div class="flex gap-1 p-1 rounded-xl bg-slate-100">'
+      + '<button type="button" class="lts-chip'+(teamPeriod==='week'?' active':'')+'" onclick="window.ltsDashPeriod(\'week\')">Weekly</button>'
+      + '<button type="button" class="lts-chip'+(teamPeriod==='month'?' active':'')+'" onclick="window.ltsDashPeriod(\'month\')">Monthly</button>'
+      + '</div></div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Sales Person</th><th>Generated</th><th>Won</th><th>Win Rate</th></tr></thead><tbody>'
+      + (cohortExec.length ? cohortExec.map(function(e){
+        return '<tr><td class="font-extrabold">'+esc(e.name)+'</td><td>'+fmtN(e.generated)+'</td><td>'+fmtN(e.won)+'</td><td>'+fmtPct(e.rate)+'</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="text-slate-400">No cohort leads</td></tr>')
+      + '</tbody></table></div></div>'
+      + '<div class="grid grid-cols-1 xl:grid-cols-2 gap-3">'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-gauge-high"></i> Agent Conversion Efficiency</div><div class="lts-sec-s">Won / (Won + Lost).</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Sales Person</th><th>Efficiency</th></tr></thead><tbody>'
+      + execs.map(function(e){
+        return '<tr><td>'+esc(e.name)+'</td><td><div class="flex items-center gap-2">'+fmtPct(e.eff)+'<div class="age-bar"><div class="age-fill" style="width:'+Math.round(e.eff)+'%;background:#16a34a"></div></div></div></td></tr>';
+      }).join('') + '</tbody></table></div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-star"></i> Agent Quality Score</div><div class="lts-sec-s">Won ×3 + Approved (Step 7) ×2 + Active ×1. Premium flag is not in Lead to Sales.</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Sales Person</th><th>Score</th></tr></thead><tbody>'
+      + execs.slice().sort(function(a,b){ return b.quality-a.quality; }).map(function(e){
+        return '<tr><td>'+esc(e.name)+'</td><td class="font-extrabold">'+fmtN(e.quality)+'</td></tr>';
+      }).join('') + '</tbody></table></div></div></div>'
+      + '<div class="lts-card p-4"><div class="lts-sec-h"><i class="fas fa-headset"></i> Sales Co-ordinator Performance</div><div class="lts-sec-s">Generated-to-closed ratio by CRM. Score uses the same simplified weights.</div><div class="overflow-x-auto mt-3"><table class="lts-table"><thead><tr><th>Co-ordinator</th><th>Generated</th><th>Won</th><th>Closed ratio</th><th>Efficiency</th><th>Score</th></tr></thead><tbody>'
+      + (crms.length ? crms.map(function(c){
+        return '<tr><td class="font-extrabold">'+esc(c.name)+'</td><td>'+fmtN(c.generated)+'</td><td>'+fmtN(c.won)+'</td><td>'+fmtPct(c.rate)+'</td><td>'+fmtPct(c.eff)+'</td><td>'+fmtN(c.quality)+'</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="text-slate-400">No CRM data</td></tr>')
+      + '</tbody></table></div></div>';
+  }
+
+  function renderAll(){
+    const rows = filteredLeads();
+    $('ltsDashMeta').innerText = fmtN(rows.length) + ' leads · ' + (layerFilter ? 'layer filter on · ' : '') + 'updated ' + new Date().toLocaleTimeString();
+    if(dashTab==='overview') renderOverview(rows);
+    else if(dashTab==='intel') renderIntel(rows);
+    else if(dashTab==='product') renderProduct(rows);
+    else renderTeam(rows);
+  }
+
+  function showTab(tab){
+    dashTab = tab;
+    document.querySelectorAll('.lts-tab').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===tab); });
+    ['overview','intel','product','team'].forEach(function(id){
+      const p = $('panel-'+id);
+      if(!p) return;
+      p.style.display = id===tab ? 'flex' : 'none';
+    });
+    renderAll();
+  }
+
+  function populateFilters(){
+    msOptions.exec = uniqueOpts(allLeads,'bdmName');
+    msOptions.crm = uniqueOpts(allLeads,'crmName');
+    msOptions.cat = uniqueOpts(allLeads,'category');
+    msOptions.inc = uniqueOpts(allLeads,'incoming');
+    ['exec','crm','cat','inc'].forEach(renderMsList);
+    filtersReady = true;
+  }
+
+  function loadLeads(){
+    setBusy(true);
+    if(!hasBackend()){
+      allLeads = [];
+      setBusy(false);
+      renderTimeChips();
+      renderAll();
+      return;
+    }
+    const a = auth();
+    google.script.run
+      .withSuccessHandler(function(res){
+        allLeads = (res && res.data) || [];
+        filtersReady = false;
+        populateFilters();
+        setBusy(false);
+        renderTimeChips();
+        renderAll();
+      })
+      .withFailureHandler(function(err){
+        setBusy(false);
+        $('panel-overview').innerHTML = '<div class="lts-card p-6 text-rose-600 font-bold">Could not load leads: '+esc(err && err.message || err)+'</div>';
+      })
+      .leadApi('list', { username:a.user, role:a.role });
+  }
+
+  window.ltsDashRender = function(){ renderAll(); };
+  window.ltsDashReset = function(){
+    ['fUid','fClient'].forEach(function(id){ if($(id)) $(id).value=''; });
+    multiFilters = { exec:[], crm:[], cat:[], inc:[] };
+    msQuery = { exec:'', crm:'', cat:'', inc:'' };
+    document.querySelectorAll('.ms-search').forEach(function(inp){ inp.value=''; });
+    ['exec','crm','cat','inc'].forEach(renderMsList);
+    closeAllMs();
+    layerFilter = null;
+    timeMode = 'all';
+    urgentExpanded = false;
+    renderTimeChips();
+    renderAll();
+  };
+  window.ltsMsToggle = function(key){
+    const el = $('ms-'+key);
+    const open = el && el.classList.contains('open');
+    closeAllMs(open ? null : key);
+  };
+  window.ltsMsSearch = function(key, q){
+    msQuery[key] = q || '';
+    renderMsList(key);
+  };
+  window.ltsMsCheck = function(key, value, on){
+    const arr = multiFilters[key] || [];
+    const i = arr.indexOf(value);
+    if(on && i===-1) arr.push(value);
+    if(!on && i!==-1) arr.splice(i,1);
+    multiFilters[key] = arr;
+    renderMsList(key);
+    renderAll();
+  };
+  window.ltsDashTime = function(mode){
+    timeMode = mode;
+    renderTimeChips();
+    renderAll();
+  };
+  window.ltsDashTab = showTab;
+  window.ltsDashUrgentMore = function(){ urgentExpanded = !urgentExpanded; renderAll(); };
+  window.ltsDashPeriod = function(p){ teamPeriod = p; renderAll(); };
+  window.ltsDashLayer = function(kind, name, band){
+    if(layerFilter && layerFilter.kind===kind && layerFilter.name===name && layerFilter.band===band) layerFilter = null;
+    else layerFilter = { kind:kind, name:name, band:band };
+    renderAll();
+  };
+  window.ltsDashTip = showTip;
+  window.ltsDashHideTip = hideTip;
+
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('.ms')) return;
+    closeAllMs();
+  });
+
+  renderTimeChips();
+  loadLeads();
+})();
+</script>

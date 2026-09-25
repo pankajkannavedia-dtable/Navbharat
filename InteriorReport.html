@@ -1,0 +1,2348 @@
+﻿<style>
+#interiorReportModule {
+  width: 100%;
+  font-family: Inter, sans-serif;
+  color: #0f172a;
+  --bg-color: #f3f4f6;
+  --card-border: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --primary-accent: #2d5c00;
+  --btn-brown: #14330f;
+}
+#interiorReportModule, #interiorReportModule * { box-sizing: border-box; }
+#interiorReportModule .app-wrapper { min-height: 0; width: 100%; display: flex; flex-direction: column; }
+#interiorReportModule .app-sidebar {
+  position: relative; top: auto; z-index: 8;
+  border-radius: 0.85rem;
+}
+#interiorReportModule .sidebar-brand { display: none; }
+
+#interiorReportModule .row { display: flex; flex-wrap: wrap; margin-left: -6px; margin-right: -6px; }
+#interiorReportModule .row > * { padding-left: 6px; padding-right: 6px; min-width: 0; }
+#interiorReportModule .g-2 > * { padding: 4px; }
+#interiorReportModule .g-3 > * { padding: 6px; }
+#interiorReportModule .col-6 { flex: 0 0 50%; max-width: 50%; }
+#interiorReportModule .col-12 { flex: 0 0 100%; max-width: 100%; }
+#interiorReportModule .d-none { display: none !important; }
+#interiorReportModule .d-flex { display: flex; }
+#interiorReportModule .w-100 { width: 100%; }
+#interiorReportModule .mb-2 { margin-bottom: 0.5rem; }
+#interiorReportModule .mb-3 { margin-bottom: 1rem; }
+#interiorReportModule .pb-2 { padding-bottom: 0.5rem; }
+#interiorReportModule .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+#interiorReportModule .p-3 { padding: 0.75rem; }
+#interiorReportModule .justify-content-between { justify-content: space-between; }
+#interiorReportModule .text-center { text-align: center; }
+#interiorReportModule .text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#interiorReportModule .text-danger { color: #dc2626; }
+#interiorReportModule .text-muted { color: #64748b; }
+#interiorReportModule .fw-bold { font-weight: 700; }
+#interiorReportModule .fw-normal { font-weight: 400; }
+#interiorReportModule .fs-5 { font-size: 1.15rem; }
+#interiorReportModule .border-bottom { border-bottom: 1px solid #e2e8f0; }
+#interiorReportModule .form-control {
+  width: 100%; border: 1px solid #d1d5db; border-radius: 6px;
+  padding: 4px 8px; font-size: 12px; outline: none; background: #fff; color: #334155;
+}
+#interiorReportModule .form-control-sm { height: 32px; font-size: 12px; }
+#interiorReportModule .form-check { display: flex; align-items: flex-start; gap: 6px; padding: 3px 2px; }
+#interiorReportModule .form-check-input { width: 14px; height: 14px; margin-top: 2px; accent-color: #1f4000; }
+#interiorReportModule .btn { cursor: pointer; border: 1px solid transparent; background: transparent; }
+#interiorReportModule .btn-group { display: inline-flex; gap: 4px; }
+#interiorReportModule .btn-xs { font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 700; }
+#interiorReportModule .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+#interiorReportModule .btn-outline-dark { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+#interiorReportModule .table { width: 100%; border-collapse: collapse; }
+#interiorReportModule .dropdown-menu { display: none; }
+#interiorReportModule .int-dropdown.open .dropdown-menu { display: block; }
+#interiorReportModule .int-dropdown.open .btn-ms {
+  border-color: #2d5c00 !important; background-color: #f0fdf4 !important; color: #1f4000 !important;
+}
+@media (min-width: 768px) {
+  #interiorReportModule .col-md-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+  #interiorReportModule .col-md-6 { flex: 0 0 50%; max-width: 50%; }
+}
+@media (min-width: 992px) {
+  #interiorReportModule .col-lg-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+  #interiorReportModule .col-lg-6 { flex: 0 0 50%; max-width: 50%; }
+}
+@media (min-width: 1200px) {
+  #interiorReportModule .col-xl-2 { flex: 0 0 16.666%; max-width: 16.666%; }
+  #interiorReportModule .col-xl-3 { flex: 0 0 25%; max-width: 25%; }
+}
+#interiorReportModule {
+      --bg-color: #f3f4f6;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary-accent: #2d5c00;
+      --btn-brown: #14330f;
+    }
+
+    #interiorReportModule {
+      background-color: var(--bg-color);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    #interiorReportModule .app-wrapper {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* TOP NAVBAR WITH ORANGE THEME (From Screenshot) */
+    #interiorReportModule .app-sidebar {
+      width: 100%;
+      min-width: 100%;
+      background: linear-gradient(135deg, #ff8c00 0%, #2d5c00 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.25);
+      padding: 10px 18px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #interiorReportModule .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 0;
+      border-bottom: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.25);
+      padding-right: 14px;
+      margin-bottom: 0;
+    }
+
+    #interiorReportModule .sidebar-brand-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    #interiorReportModule .sidebar-brand-subtitle {
+      font-size: 0.65rem;
+      color: #dcfce7;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    #interiorReportModule .nav-tabs-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    #interiorReportModule .nav-tab-btn {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 700;
+      font-size: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.15);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: auto;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    #interiorReportModule .nav-tab-btn:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    #interiorReportModule .nav-tab-btn.active {
+      color: #ffffff;
+      background-color: #f59e0b; /* Yellow Active Box (From Screenshot) */
+      border-color: #f59e0b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    /* VIEW MODE TOGGLE BUTTONS */
+    #interiorReportModule .sidebar-view-toggle {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #interiorReportModule .sidebar-toggle-title {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    #interiorReportModule .btn-sidebar-toggle {
+      color: #ffffff;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      transition: all 0.2s ease;
+    }
+
+    #interiorReportModule .btn-sidebar-toggle:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    #interiorReportModule .btn-sidebar-toggle.active {
+      background-color: #ffffff;
+      color: #1f4000;
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    #interiorReportModule .app-main-content {
+      margin-left: 0;
+      flex: 1;
+      padding: 14px 18px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #interiorReportModule .title-card-bw {
+      background: linear-gradient(135deg, #2d5c00 0%, #1f4000 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+      border: none;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #interiorReportModule .main-company-title-bw {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #dcfce7;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    #interiorReportModule .brand-title-bw {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    #interiorReportModule .sub-brand-title-bw {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #dcfce7;
+      text-transform: uppercase;
+    }
+
+    /* MINT GREEN INSIGHTS CARD (From Screenshot) */
+    #interiorReportModule .insights-card-bw {
+      background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+      color: #1f4000;
+      border-radius: 14px;
+      padding: 12px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      border: 1px solid #bbf7d0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.05);
+    }
+
+    #interiorReportModule .insights-title-bw {
+      font-weight: 800;
+      color: #15803d;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 20px;
+      border-right: 1px solid #a7f3d0;
+    }
+
+    #interiorReportModule .insight-item-bw {
+      flex: 1 1 180px;
+      padding: 0 20px;
+      border-right: 1px solid #bbf7d0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #interiorReportModule .insight-item-bw:last-child {
+      border-right: none;
+    }
+
+    #interiorReportModule .insight-label-bw {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 2px;
+    }
+
+    #interiorReportModule .insight-value-bw {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    #interiorReportModule .filters-card-clean {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      position: relative;
+      z-index: 1050 !important;
+    }
+
+    #interiorReportModule .filter-bar-single-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    #interiorReportModule .filter-box {
+      flex: 1 1 100px;
+      min-width: 95px;
+      position: relative;
+    }
+
+    #interiorReportModule .filter-box label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    #interiorReportModule .custom-multiselect .btn-ms {
+      font-size: 0.76rem;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      padding: 4px 8px;
+      background-color: #ffffff;
+      color: #334155;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 32px;
+      transition: all 0.2s ease;
+    }
+
+    /* Date Input Click/Focus State */
+    #interiorReportModule .filter-box .form-control:focus {
+      border-color: #2d5c00 !important;
+      background-color: #f0fdf4 !important;
+      box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25) !important;
+      outline: none;
+    }
+
+    /* Dropdown Button Click/Active/Focus State */
+    #interiorReportModule .custom-multiselect .btn-ms:focus, #interiorReportModule .custom-multiselect .btn-ms:active, #interiorReportModule .custom-multiselect .btn-ms.show {
+      border-color: #2d5c00 !important;
+      background-color: #f0fdf4 !important;
+      color: #1f4000 !important;
+      box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25) !important;
+      outline: none;
+    }
+
+    /* Clear Filter Button Click/Focus State */
+    #interiorReportModule .btn-clear:focus, #interiorReportModule .btn-clear:active {
+      border-color: #2d5c00 !important;
+      background-color: #dcfce7 !important;
+      box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25) !important;
+      outline: none;
+    }
+
+    #interiorReportModule .custom-multiselect .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 9999 !important;
+      min-width: 210px;
+      max-height: 300px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    #interiorReportModule .action-link {
+      color: #14330f;
+      font-weight: 700;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    #interiorReportModule .options-container {
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    #interiorReportModule .options-container .form-check-label {
+      font-weight: 600;
+      color: #0f172a;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    #interiorReportModule .btn-clear {
+      background-color: #f0fdf4;
+      border: 1px solid #dcfce7;
+      color: var(--btn-brown);
+      font-weight: 700;
+      font-size: 0.75rem;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 6px;
+    }
+
+    /* KPI CARDS */
+    #interiorReportModule .kpi-card-modern {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #interiorReportModule .kpi-card-modern:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
+    }
+
+    #interiorReportModule .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 6px;
+    }
+
+    #interiorReportModule .kpi-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    #interiorReportModule .kpi-pill-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      letter-spacing: 0.2px;
+    }
+
+    #interiorReportModule .kpi-body {
+      position: relative;
+      z-index: 2;
+    }
+
+    #interiorReportModule .kpi-title {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    #interiorReportModule .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-bottom: 2px;
+      letter-spacing: -0.3px;
+    }
+
+    #interiorReportModule .kpi-pct-main {
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    #interiorReportModule .kpi-subtext-muted {
+      font-size: 0.6rem;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: 0px;
+    }
+
+    #interiorReportModule .kpi-bg-graph {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 50%;
+      height: 55%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* CARD COLOR THEMES */
+    #interiorReportModule .theme-blue .kpi-icon-box { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #ffffff; }
+    #interiorReportModule .theme-blue .kpi-pill-badge { background: #eff6ff; color: #2563eb; }
+    #interiorReportModule .theme-blue .kpi-pct-main { color: #2563eb; }
+    #interiorReportModule .theme-blue .kpi-bg-graph path.wave-fill { fill: rgba(59, 130, 246, 0.12); }
+    #interiorReportModule .theme-blue .kpi-bg-graph path.wave-line { stroke: #3b82f6; }
+
+    #interiorReportModule .theme-green .kpi-icon-box { background: linear-gradient(135deg, #10b981, #047857); color: #ffffff; }
+    #interiorReportModule .theme-green .kpi-pill-badge { background: #ecfdf5; color: #059669; }
+    #interiorReportModule .theme-green .kpi-pct-main { color: #059669; }
+    #interiorReportModule .theme-green .kpi-bg-graph path.wave-fill { fill: rgba(16, 185, 129, 0.12); }
+    #interiorReportModule .theme-green .kpi-bg-graph path.wave-line { stroke: #10b981; }
+
+    #interiorReportModule .theme-red .kpi-icon-box { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #ffffff; }
+    #interiorReportModule .theme-red .kpi-pill-badge { background: #fef2f2; color: #dc2626; }
+    #interiorReportModule .theme-red .kpi-pct-main { color: #dc2626; }
+    #interiorReportModule .theme-red .kpi-bg-graph path.wave-fill { fill: rgba(239, 68, 68, 0.12); }
+    #interiorReportModule .theme-red .kpi-bg-graph path.wave-line { stroke: #ef4444; }
+
+    #interiorReportModule .theme-cyan .kpi-icon-box { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; }
+    #interiorReportModule .theme-cyan .kpi-pill-badge { background: #f0f9ff; color: #0284c7; }
+    #interiorReportModule .theme-cyan .kpi-pct-main { color: #0284c7; }
+    #interiorReportModule .theme-cyan .kpi-bg-graph path.wave-fill { fill: rgba(2, 132, 199, 0.12); }
+    #interiorReportModule .theme-cyan .kpi-bg-graph path.wave-line { stroke: #0284c7; }
+
+    #interiorReportModule .theme-teal .kpi-icon-box { background: linear-gradient(135deg, #0d9488, #0f766e); color: #ffffff; }
+    #interiorReportModule .theme-teal .kpi-pill-badge { background: #f0fdfa; color: #0d9488; }
+    #interiorReportModule .theme-teal .kpi-pct-main { color: #0d9488; }
+    #interiorReportModule .theme-teal .kpi-bg-graph path.wave-fill { fill: rgba(13, 148, 136, 0.12); }
+    #interiorReportModule .theme-teal .kpi-bg-graph path.wave-line { stroke: #0d9488; }
+
+    #interiorReportModule .theme-amber .kpi-icon-box { background: linear-gradient(135deg, #f59e0b, #2d5c00); color: #ffffff; }
+    #interiorReportModule .theme-amber .kpi-pill-badge { background: #fffbeb; color: #2d5c00; }
+    #interiorReportModule .theme-amber .kpi-pct-main { color: #2d5c00; }
+    #interiorReportModule .theme-amber .kpi-bg-graph path.wave-fill { fill: rgba(245, 158, 11, 0.12); }
+    #interiorReportModule .theme-amber .kpi-bg-graph path.wave-line { stroke: #f59e0b; }
+
+    #interiorReportModule .main-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    #interiorReportModule .chart-card-box {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 100%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #interiorReportModule .chart-card-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    #interiorReportModule .chart-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      flex: 1;
+    }
+
+    #interiorReportModule .table-compact-container {
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+    }
+    #interiorReportModule .table-compact-container table {
+      font-size: 0.72rem !important;
+      margin-bottom: 0 !important;
+    }
+    #interiorReportModule .table-compact-container th {
+      padding: 6px 10px !important;
+      background-color: #1f4000 !important;
+      color: #ffffff !important;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    #interiorReportModule .table th { 
+      background-color: #1f4000; 
+      color: #ffffff; 
+      padding: 8px 12px; 
+      font-size: 0.78rem; 
+      position: sticky; 
+      top: 0; 
+      z-index: 10;
+    }
+    #interiorReportModule .table-compact-container td {
+      padding: 6px 10px !important;
+    }
+
+    #interiorReportModule .col-interior-name {
+      width: 210px !important;
+      max-width: 220px !important;
+      min-width: 180px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #interiorReportModule .col-num-cell {
+      width: 110px !important;
+      min-width: 90px !important;
+    }
+
+    #interiorReportModule .btn-xs {
+      padding: 2px 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 4px;
+    }
+
+    #interiorReportModule .heatmap-table th {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      padding: 5px;
+      font-size: 0.72rem;
+    }
+    #interiorReportModule .heatmap-table td {
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid #ffffff;
+      padding: 6px;
+      font-size: 0.75rem;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+      position: relative;
+    }
+    #interiorReportModule .heatmap-table td:hover {
+      transform: scale(1.12);
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      border-radius: 4px;
+    }
+
+    #interiorReportModule .table-container {
+      width: 100%;
+      max-height: 60vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      position: relative;
+    }
+
+    #interiorReportModule .table th { 
+      background-color: #1f4000 !important; 
+      color: #ffffff !important; 
+      padding: 8px 12px; 
+      font-size: 0.78rem; 
+      position: sticky; 
+      top: 0; 
+      z-index: 10;
+    }
+
+    #interiorReportModule .table td { padding: 6px 12px; font-size: 0.78rem; }
+
+    #interiorReportModule .loader { display: flex; justify-content: center; align-items: center; min-height: 180px; }
+
+    #interiorReportModule .brand-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #334155;
+      border-bottom: 1px dashed #f1f5f9;
+    }
+    #interiorReportModule .brand-legend-badge {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    @media (max-width: 992px) {
+      #interiorReportModule .app-main-content {
+        padding: 10px;
+      }
+      #interiorReportModule .chart-canvas-wrapper {
+        height: 160px;
+      }
+      #interiorReportModule .sidebar-brand {
+        border-right: none;
+        padding-right: 0;
+      }
+    }
+#interiorReportModule {
+  padding: 1rem 1.15rem !important;
+  overflow-x: auto;
+}
+#interiorReportModule .app-wrapper { min-height: 0 !important; }
+#interiorReportModule .app-sidebar {
+  position: relative !important;
+  top: auto !important;
+  z-index: 8 !important;
+  border-radius: 0.85rem;
+}
+#interiorReportModule .sidebar-brand { display: none !important; }
+</style>
+
+<div class="rounded-2xl p-4 sm:p-5 flex flex-col gap-4 relative" id="interiorReportModule">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-lg" style="background:linear-gradient(135deg,#2d5c00,#1f4000)">
+        <i class="fas fa-couch text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-gray-900 font-display">Interior Report</h1>
+        <p class="text-[11px] text-gray-500 font-medium">Interior, brand and productivity analytics</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-wrapper">
+<!-- TOP NAVIGATION BAR -->
+    <div class="app-sidebar">
+      <div class="sidebar-brand">
+        <span class="fs-5">📊</span>
+        <div>
+          <div class="sidebar-brand-title">Navbharath</div>
+          <div class="sidebar-brand-subtitle">Analytics</div>
+        </div>
+      </div>
+
+      <div class="nav-tabs-container">
+        <!-- Main Dashboard Tab -->
+        <button class="nav-tab-btn active" id="tab-dashboard" onclick="switchNavTab('dashboard')">
+          <span>📊</span>
+          <span>Interior Wise Data</span>
+        </button>
+
+        <!-- TAB 1: Heatmap Only View -->
+        <button class="nav-tab-btn" id="tab-heatmap-only" onclick="switchNavTab('heatmap-only')">
+          <span>🔥</span>
+          <span>BRAND vs INTERIOR</span>
+        </button>
+
+        <!-- TAB 2: Productivity Only View -->
+        <button class="nav-tab-btn" id="tab-productivity-only" onclick="switchNavTab('productivity-only')">
+          <span>📈</span>
+          <span>INTERIOR PRODUCTIVITY</span>
+        </button>
+
+        <!-- TAB 3: Requirement Only View -->
+        <button class="nav-tab-btn" id="tab-requirement-only" onclick="switchNavTab('requirement-only')">
+          <span>📋</span>
+          <span>INTERIOR vs REQUIREMENT</span>
+        </button>
+      </div>
+
+      <!-- VIEW MODE BUTTONS IN TOPBAR -->
+      <div class="sidebar-view-toggle" id="sidebar-view-toggle-container">
+        <div class="sidebar-toggle-title">VIEW MODE</div>
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-xs btn-sidebar-toggle active" id="btn-graph" onclick="setViewMode('graph')">📊 Graph</button>
+          <button type="button" class="btn btn-xs btn-sidebar-toggle" id="btn-table" onclick="setViewMode('table')">📋 Table</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Panel -->
+    <div class="app-main-content">
+
+      <!-- ================= MAIN DASHBOARD VIEW ================= -->
+      <div id="dashboard-1-view">
+
+        <!-- INSIGHTS CARD (Mint Green Theme) -->
+        <div class="insights-card-bw mb-3">
+          <div class="insights-title-bw">
+            <span class="fs-5">💡</span>
+            <span>INSIGHTS</span>
+          </div>
+          
+          <div class="insight-item-bw">
+            <div class="insight-label-bw">🏆 Highest Selling Brand</div>
+            <div class="insight-value-bw" id="insight-brand">Calculating...</div>
+          </div>
+
+          <div class="insight-item-bw">
+            <div class="insight-label-bw">🥇 Best Interior</div>
+            <div class="insight-value-bw" id="insight-interior">Calculating...</div>
+          </div>
+
+          <div class="insight-item-bw">
+            <div class="insight-label-bw">❌ Highest Cancellation</div>
+            <div class="insight-value-bw" id="insight-cancel">Calculating...</div>
+          </div>
+        </div>
+
+        <!-- FILTER DROPDOWNS BAR CARD -->
+        <div class="filters-card-clean">
+          <div class="filter-bar-single-line">
+            
+            <div class="filter-box">
+              <label>From Date</label>
+              <input type="date" id="filter-from-date" class="form-control form-control-sm" onchange="applyFilters()">
+            </div>
+            <div class="filter-box">
+              <label>To Date</label>
+              <input type="date" id="filter-to-date" class="form-control form-control-sm" onchange="applyFilters()">
+            </div>
+
+            <div class="filter-box custom-multiselect int-dropdown">
+              <label>INTERIOR</label>
+              <button class="btn btn-ms dropdown-toggle" type="button" id="btn-interior" onclick="window.intToggleDropdown(this)">
+                <span class="text-truncate">All</span>
+              </button>
+              <div class="dropdown-menu shadow-lg">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterOptions(this)">
+                <div class="d-flex justify-content-between border-bottom pb-2 mb-2 px-1">
+                  <span class="action-link" onclick="selectAllOptions('interior')">Select All</span>
+                  <span class="action-link" onclick="clearAllOptions('interior')">Clear All</span>
+                </div>
+                <div class="options-container" id="container-interior"></div>
+              </div>
+            </div>
+
+            <div class="filter-box custom-multiselect int-dropdown">
+              <label>BRAND</label>
+              <button class="btn btn-ms dropdown-toggle" type="button" id="btn-brand" onclick="window.intToggleDropdown(this)">
+                <span class="text-truncate">All</span>
+              </button>
+              <div class="dropdown-menu shadow-lg">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterOptions(this)">
+                <div class="d-flex justify-content-between border-bottom pb-2 mb-2 px-1">
+                  <span class="action-link" onclick="selectAllOptions('brand')">Select All</span>
+                  <span class="action-link" onclick="clearAllOptions('brand')">Clear All</span>
+                </div>
+                <div class="options-container" id="container-brand"></div>
+              </div>
+            </div>
+
+            <div class="filter-box custom-multiselect int-dropdown">
+              <label>AGENT</label>
+              <button class="btn btn-ms dropdown-toggle" type="button" id="btn-agent" onclick="window.intToggleDropdown(this)">
+                <span class="text-truncate">All</span>
+              </button>
+              <div class="dropdown-menu shadow-lg">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterOptions(this)">
+                <div class="d-flex justify-content-between border-bottom pb-2 mb-2 px-1">
+                  <span class="action-link" onclick="selectAllOptions('agent')">Select All</span>
+                  <span class="action-link" onclick="clearAllOptions('agent')">Clear All</span>
+                </div>
+                <div class="options-container" id="container-agent"></div>
+              </div>
+            </div>
+
+            <div class="filter-box custom-multiselect int-dropdown">
+              <label>Order Status</label>
+              <button class="btn btn-ms dropdown-toggle" type="button" id="btn-orderstatus" onclick="window.intToggleDropdown(this)">
+                <span class="text-truncate">All</span>
+              </button>
+              <div class="dropdown-menu shadow-lg">
+                <input type="text" class="form-control form-control-sm mb-2" placeholder="Search..." onkeyup="filterOptions(this)">
+                <div class="d-flex justify-content-between border-bottom pb-2 mb-2 px-1">
+                  <span class="action-link" onclick="selectAllOptions('orderstatus')">Select All</span>
+                  <span class="action-link" onclick="clearAllOptions('orderstatus')">Clear All</span>
+                </div>
+                <div class="options-container" id="container-orderstatus"></div>
+              </div>
+            </div>
+
+            <div class="filter-box">
+              <button class="btn btn-clear w-100" onclick="resetFilters()">↺ CLEAR FILTER</button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ================= COMPACT KPI CARDS ROW ================= -->
+        <div class="row g-2 mb-3">
+          
+          <!-- 1. TOTAL LEADS -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-blue">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">👥</div>
+                <div class="kpi-pill-badge" id="badge-total-leads">📈 100%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">TOTAL LEADS</div>
+                <div class="kpi-value" id="kpi-total-leads">0</div>
+                <div class="kpi-pct-main" id="sub-total-leads">100.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 40 Q 25 20, 50 28 T 100 5 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 40 Q 25 20, 50 28 T 100 5" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 2. CONFIRM LEADS -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-green">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">✅</div>
+                <div class="kpi-pill-badge" id="badge-confirmed">📈 0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">CONFIRM LEADS</div>
+                <div class="kpi-value" id="kpi-confirmed">0</div>
+                <div class="kpi-pct-main" id="sub-confirmed">0.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 45 Q 30 15, 60 30 T 100 10 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 45 Q 30 15, 60 30 T 100 10" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3. CANCELLED LEADS -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-red">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">❌</div>
+                <div class="kpi-pill-badge" id="badge-cancelled">📉 0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">CANCELLED LEADS</div>
+                <div class="kpi-value" id="kpi-cancelled">0</div>
+                <div class="kpi-pct-main" id="sub-cancelled">0.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 15 Q 30 35, 60 20 T 100 42 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 15 Q 30 35, 60 20 T 100 42" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4. PENDING -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-cyan">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">⏰</div>
+                <div class="kpi-pill-badge" id="badge-pending">⏳ 0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">PENDING</div>
+                <div class="kpi-value" id="kpi-pending">0</div>
+                <div class="kpi-pct-main" id="sub-pending">0.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 35 Q 25 40, 50 18 T 100 15 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 35 Q 25 40, 50 18 T 100 15" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 5. CLOSED LEAD -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-teal">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">🔒</div>
+                <div class="kpi-pill-badge" id="badge-closed">🔒 0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">CLOSED LEAD</div>
+                <div class="kpi-value" id="kpi-closed">0</div>
+                <div class="kpi-pct-main" id="sub-closed">0.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 40 Q 30 25, 60 30 T 100 8 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 40 Q 30 25, 60 30 T 100 8" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- 6. ON GOING -->
+          <div class="col-xl-2 col-lg-4 col-md-4 col-6">
+            <div class="kpi-card-modern theme-amber">
+              <div class="kpi-top-row">
+                <div class="kpi-icon-box">🔄</div>
+                <div class="kpi-pill-badge" id="badge-ongoing">🔄 0%</div>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-title">ON GOING</div>
+                <div class="kpi-value" id="kpi-ongoing">0</div>
+                <div class="kpi-pct-main" id="sub-ongoing">0.00%</div>
+                <div class="kpi-subtext-muted">vs total leads</div>
+              </div>
+              <svg class="kpi-bg-graph" viewBox="0 0 100 50" preserveAspectRatio="none">
+                <path class="wave-fill" d="M0 30 Q 35 45, 65 20 T 100 12 L 100 50 L 0 50 Z" />
+                <path class="wave-line" d="M0 30 Q 35 45, 65 20 T 100 12" fill="none" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="main-card">
+          <div class="d-flex justify-content-end align-items-center mb-2">
+            <span id="record-count" class="badge bg-light text-dark border" style="font-size: 0.68rem; font-weight: 700;">Loading Sheet Data...</span>
+          </div>
+
+          <div id="loading" class="loader">
+            <div class="spinner-border text-dark" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <div id="graph-container">
+            
+            <!-- 1. BRAND vs INTERIOR HEATMAP TABLE -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <div id="brand-interior-heatmap-container"></div>
+              </div>
+            </div>
+
+            <!-- 2. INTERIOR PRODUCTIVITY TABLE -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <div id="interior-productivity-container"></div>
+              </div>
+            </div>
+
+            <!-- 3. INTERIOR vs REQUIREMENT MATRIX TABLE -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <div id="interior-requirement-container"></div>
+              </div>
+            </div>
+
+            <!-- 4. ALL 4 CHARTS -->
+            <div class="row g-2 mb-2">
+              
+              <!-- CHART 1: Top 5 Higher Brands -->
+              <div class="col-xl-3 col-lg-6 col-md-6 col-12">
+                <div class="chart-card-box shadow-sm">
+                  <div class="chart-card-title">🏆 Top 5 Higher Brands</div>
+                  <div class="chart-canvas-wrapper">
+                    <canvas id="chartTop5Brands"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CHART 2: Top 5 Higher Interiors -->
+              <div class="col-xl-3 col-lg-6 col-md-6 col-12">
+                <div class="chart-card-box shadow-sm">
+                  <div class="chart-card-title">🥇 Top 5 Higher Interiors</div>
+                  <div class="chart-canvas-wrapper">
+                    <canvas id="chartTop5Interiors"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CHART 3: BRAND DISTRIBUTION -->
+              <div class="col-xl-3 col-lg-6 col-md-6 col-12">
+                <div class="chart-card-box shadow-sm">
+                  <div class="chart-card-title">
+                    BRAND DISTRIBUTION <span style="font-size: 0.6rem; font-weight: 600; color: #64748b;">(Order Punch)</span>
+                  </div>
+                  <div class="row align-items-center g-1 h-100">
+                    <div class="col-6 position-relative d-flex justify-content-center align-items-center" style="height: 150px;">
+                      <canvas id="chartBrandOrderPunch"></canvas>
+                      <div style="position: absolute; text-align: center; pointer-events: none;">
+                        <div id="brand-center-total" style="font-size: 0.88rem; font-weight: 800; color: #0f172a; line-height: 1;">0</div>
+                        <div style="font-size: 0.55rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Total</div>
+                      </div>
+                    </div>
+                    <div class="col-6" id="brand-legend-container"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CHART 4: INTERIOR PERFORMANCE -->
+              <div class="col-xl-3 col-lg-6 col-md-6 col-12">
+                <div class="chart-card-box shadow-sm">
+                  <div class="chart-card-title">
+                    INTERIOR PERFORMANCE <span style="font-size: 0.6rem; font-weight: 600; color: #64748b;">(Leads vs Confirmed)</span>
+                  </div>
+                  <div class="chart-canvas-wrapper">
+                    <canvas id="chartInteriorPerformance"></canvas>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="table-container d-none" id="table-container">
+            <table class="table table-striped table-hover table-bordered" id="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= EXCLUSIVE HEATMAP ONLY VIEW ================= -->
+      <div id="heatmap-only-view" class="d-none">
+        <div class="title-card-bw">
+          <div>
+            <div class="main-company-title-bw">Navbharath CLICK</div>
+            <h5 class="brand-title-bw">🔥 BRAND vs INTERIOR HEATMAP</h5>
+            <div class="sub-brand-title-bw">Standalone Heatmap Analytics</div>
+          </div>
+          <div>
+            <span class="badge bg-light text-dark fw-bold px-3 py-2 border">HEATMAP VIEW</span>
+          </div>
+        </div>
+
+        <div class="main-card">
+          <div id="standalone-heatmap-container"></div>
+        </div>
+      </div>
+
+      <!-- ================= EXCLUSIVE PRODUCTIVITY ONLY VIEW ================= -->
+      <div id="productivity-only-view" class="d-none">
+        <div class="title-card-bw">
+          <div>
+            <div class="main-company-title-bw">Navbharath CLICK</div>
+            <h5 class="brand-title-bw">📈 INTERIOR PRODUCTIVITY TABLE</h5>
+            <div class="sub-brand-title-bw">Standalone Productivity Analytics</div>
+          </div>
+          <div>
+            <span class="badge bg-light text-dark fw-bold px-3 py-2 border">PRODUCTIVITY VIEW</span>
+          </div>
+        </div>
+
+        <div class="main-card">
+          <div id="standalone-productivity-container"></div>
+        </div>
+      </div>
+
+      <!-- ================= EXCLUSIVE REQUIREMENT ONLY VIEW ================= -->
+      <div id="requirement-only-view" class="d-none">
+        <div class="title-card-bw">
+          <div>
+            <div class="main-company-title-bw">Navbharath CLICK</div>
+            <h5 class="brand-title-bw">📋 INTERIOR vs REQUIREMENT MATRIX</h5>
+            <div class="sub-brand-title-bw">Standalone Requirement Matrix Analytics</div>
+          </div>
+          <div>
+            <span class="badge bg-light text-dark fw-bold px-3 py-2 border">REQUIREMENT VIEW</span>
+          </div>
+        </div>
+
+        <div class="main-card">
+          <div id="standalone-requirement-container"></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+let rawData = [];
+    let headers = [];
+    let columnIndices = {};
+    let currentFilteredData = [];
+    const chartInstances = {};
+
+    let heatmapLimit = 5;         
+    let productivityLimit = 10;   
+    let requirementLimit = 5;      
+
+    const filterConfigs = [
+      { key: 'interior', idKey: 'interior', title: 'INTERIOR' },
+      { key: 'brand', idKey: 'brand', title: 'BRAND' },
+      { key: 'agent', idKey: 'agent', title: 'AGENT' },
+      { key: 'orderstatus', idKey: 'orderstatus', title: 'Order Status' }
+    ];
+
+
+    function switchNavTab(tabName) {
+      const tabs = {
+        'dashboard': { tab: 'tab-dashboard', view: 'dashboard-1-view', toggle: true },
+        'heatmap-only': { tab: 'tab-heatmap-only', view: 'heatmap-only-view', toggle: false },
+        'productivity-only': { tab: 'tab-productivity-only', view: 'productivity-only-view', toggle: false },
+        'requirement-only': { tab: 'tab-requirement-only', view: 'requirement-only-view', toggle: false }
+      };
+
+      Object.keys(tabs).forEach(key => {
+        const t = document.getElementById(tabs[key].tab);
+        const v = document.getElementById(tabs[key].view);
+        if (key === tabName) {
+          if (t) t.classList.add('active');
+          if (v) v.classList.remove('d-none');
+        } else {
+          if (t) t.classList.remove('active');
+          if (v) v.classList.add('d-none');
+        }
+      });
+
+      const viewToggleBox = document.getElementById('sidebar-view-toggle-container');
+      if (viewToggleBox) {
+        viewToggleBox.style.display = tabs[tabName].toggle ? 'flex' : 'none';
+      }
+    }
+
+    function loadDashboard1() {
+      document.getElementById('loading').classList.remove('d-none');
+      google.script.run
+        .withSuccessHandler(onDataReceived)
+        .withFailureHandler(onDataError)
+        .getInteriorSheetData('939276761');
+    }
+
+    function isBlankValue(val) {
+      if (!val) return true;
+      const str = val.toString().trim().toLowerCase();
+      return str === '' || str === 'blank' || str === 'n/a' || str === 'no' || str === 'none' || str === '-' || str === 'nil' || str === '#n/a' || str === 'null' || str === 'undefined';
+    }
+
+    function formatName(str) {
+      if (!str) return '';
+      const cleaned = str.toString().trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      return cleaned.replace(/\w\S*/g, function(txt) {
+        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+      });
+    }
+
+    function getCellValue(row, colIdx) {
+      if (!row || colIdx === undefined || colIdx === null || colIdx < 0) return '';
+      const val = row[colIdx];
+      return (val !== undefined && val !== null) ? val.toString().trim() : '';
+    }
+
+    function parseSheetDate(dateStr) {
+      if (!dateStr) return null;
+      const cleanStr = dateStr.toString().trim().split(' ')[0];
+      if (!cleanStr) return null;
+
+      if (cleanStr.includes('/')) {
+        const parts = cleanStr.split('/');
+        if (parts.length === 3) {
+          let p0 = parseInt(parts[0], 10);
+          let p1 = parseInt(parts[1], 10);
+          let p2 = parseInt(parts[2], 10);
+          if (p2 < 100) p2 += 2000;
+          return new Date(p2, p1 - 1, p0);
+        }
+      } else if (cleanStr.includes('-')) {
+        const parts = cleanStr.split('-');
+        if (parts.length === 3) {
+          return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+      }
+      const d = new Date(dateStr);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function isValidRow(row) {
+      if (!row || row.length === 0) return false;
+      return row.some(cell => !isBlankValue(cell));
+    }
+
+    function onDataReceived(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('record-count').innerText = 'No data found in sheet.';
+        document.getElementById('loading').classList.add('d-none');
+        return;
+      }
+
+      headers = data[0] || [];
+      rawData = data.slice(1).filter(isValidRow);
+
+      findColumnIndices(headers);
+      populateMultiSelectDropdowns();
+      renderHeader();
+      applyFilters();
+
+      document.getElementById('loading').classList.add('d-none');
+    }
+
+    function onDataError(err) {
+      const errMsg = (err && err.message) ? err.message : (typeof err === 'string' ? err : JSON.stringify(err));
+      document.getElementById('loading').innerHTML = '\n        \u003cdiv class="p-3 text-center text-danger fw-bold">\n          ❌ Error loading data: ' + (errMsg) + '\u003cbr>\n          \u003csmall class="text-muted fw-normal">Kripya Editor me jaakar \u003cb>getInteriorSheetData\u003c/b> ko \u003cb>Run (▶)\u003c/b> karke Authorization Accept karein.\u003c/small>\n        \u003c/div>';
+    }
+
+    function findColumnIndices(headerRow) {
+      columnIndices = {};
+      const normalize = str => (str || '').toString().toLowerCase().replace(/\s+/g, '');
+
+      headerRow.forEach((colName, index) => {
+        const norm = normalize(colName);
+        if (!norm) return;
+
+        if (norm.includes('date') || norm.includes('time')) {
+          if (columnIndices['date'] === undefined) columnIndices['date'] = index;
+        }
+        if (norm === 'interior' || norm.includes('interior')) {
+          if (columnIndices['interior'] === undefined) columnIndices['interior'] = index;
+        }
+        if (norm === 'brand' || norm.includes('brand')) {
+          if (columnIndices['brand'] === undefined) columnIndices['brand'] = index;
+        }
+        if (norm === 'agent' || norm.includes('agent')) {
+          if (columnIndices['agent'] === undefined) columnIndices['agent'] = index;
+        }
+        if (norm.includes('orderstatus') || norm.includes('status') || norm.includes('remark')) {
+          if (columnIndices['orderstatus'] === undefined) columnIndices['orderstatus'] = index;
+        }
+        if (norm.includes('requirement') || norm.includes('req')) {
+          if (columnIndices['requirement'] === undefined) columnIndices['requirement'] = index;
+        }
+      });
+
+      if (columnIndices['date'] === undefined) columnIndices['date'] = 0;
+      if (columnIndices['interior'] === undefined) columnIndices['interior'] = 1;
+      if (columnIndices['brand'] === undefined) columnIndices['brand'] = 3;
+      if (columnIndices['requirement'] === undefined) columnIndices['requirement'] = 5;
+      if (columnIndices['agent'] === undefined) columnIndices['agent'] = 6;
+      if (columnIndices['orderstatus'] === undefined) columnIndices['orderstatus'] = 7;
+    }
+
+    function populateMultiSelectDropdowns() {
+      filterConfigs.forEach(config => {
+        const container = document.getElementById('container-' + (config.idKey));
+        if (!container) return;
+
+        let optionsList = [];
+
+        if (config.customOptions) {
+          optionsList = config.customOptions;
+        } else {
+          const index = columnIndices[config.key];
+          if (index !== undefined) {
+            const rawValues = [];
+            rawData.forEach(row => {
+              const rawVal = getCellValue(row, index);
+              if (!isBlankValue(rawVal)) {
+                if (config.key === 'brand') {
+                  rawVal.split(',').forEach(v => {
+                    const trimmed = formatName(v);
+                    if (!isBlankValue(trimmed)) rawValues.push(trimmed);
+                  });
+                } else {
+                  rawValues.push(formatName(rawVal));
+                }
+              }
+            });
+            optionsList = [...new Set(rawValues)].sort();
+          }
+        }
+
+        let html = '';
+        optionsList.forEach((optVal, idx) => {
+          html += '\n            \u003cdiv class="form-check">\n              \u003cinput class="form-check-input filter-cb cb-' + (config.idKey) + '" type="checkbox" value="' + (optVal) + '" id="cb-' + (config.idKey) + '-' + (idx) + '" onchange="onOptionCheckboxChange(\'' + (config.idKey) + '\')">\n              \u003clabel class="form-check-label" for="cb-' + (config.idKey) + '-' + (idx) + '" title="' + (optVal) + '">' + (optVal) + '\u003c/label>\n            \u003c/div>\n          ';
+        });
+        container.innerHTML = html;
+        updateButtonText(config.idKey);
+      });
+    }
+
+    function filterOptions(searchInput) {
+      const query = searchInput.value.toLowerCase();
+      const container = searchInput.closest('.dropdown-menu').querySelector('.options-container');
+      container.querySelectorAll('.form-check').forEach(item => {
+        const labelText = item.querySelector('label').textContent.toLowerCase();
+        item.style.display = labelText.includes(query) ? '' : 'none';
+      });
+    }
+
+    function selectAllOptions(idKey) {
+      const container = document.getElementById('container-' + (idKey));
+      if (!container) return;
+      container.querySelectorAll('.cb-' + (idKey)).forEach(cb => {
+        if (cb.closest('.form-check').style.display !== 'none') cb.checked = true;
+      });
+      updateButtonText(idKey);
+      applyFilters();
+    }
+
+    function clearAllOptions(idKey) {
+      const container = document.getElementById('container-' + (idKey));
+      if (!container) return;
+      container.querySelectorAll('.cb-' + (idKey)).forEach(cb => {
+        if (cb.closest('.form-check').style.display !== 'none') cb.checked = false;
+      });
+      updateButtonText(idKey);
+      applyFilters();
+    }
+
+    function onOptionCheckboxChange(idKey) {
+      updateButtonText(idKey);
+      applyFilters();
+    }
+
+    function updateButtonText(idKey) {
+      const container = document.getElementById('container-' + (idKey));
+      const btn = document.getElementById('btn-' + (idKey));
+      const cfg = filterConfigs.find(c => c.idKey === idKey);
+      if (!container || !btn || !cfg) return;
+
+      const allCbs = container.querySelectorAll('.cb-' + (idKey));
+      const checkedCbs = container.querySelectorAll('.cb-' + (idKey) + ':checked');
+      const span = btn.querySelector('span');
+
+      if (checkedCbs.length === 0) span.innerText = 'All';
+      else if (checkedCbs.length === allCbs.length) span.innerText = 'All';
+      else if (checkedCbs.length === 1) span.innerText = checkedCbs[0].value;
+      else span.innerText = 'Selected (' + (checkedCbs.length) + ')';
+    }
+
+    function getSelectedValues(idKey) {
+      const container = document.getElementById('container-' + (idKey));
+      if (!container) return [];
+      return Array.from(container.querySelectorAll('.cb-' + (idKey) + ':checked')).map(cb => cb.value);
+    }
+
+    function applyFilters() {
+      const selectedFilters = {};
+      filterConfigs.forEach(cfg => {
+        selectedFilters[cfg.key] = getSelectedValues(cfg.idKey);
+      });
+
+      const fromDateVal = document.getElementById('filter-from-date').value;
+      const toDateVal = document.getElementById('filter-to-date').value;
+
+      const fromDate = fromDateVal ? new Date(fromDateVal + 'T00:00:00') : null;
+      const toDate = toDateVal ? new Date(toDateVal + 'T23:59:59') : null;
+
+      const kpiFilteredData = rawData.filter(row => {
+        if (fromDate || toDate) {
+          const rowDateVal = getCellValue(row, columnIndices['date']);
+          const parsedDate = parseSheetDate(rowDateVal);
+          if (parsedDate) {
+            if (fromDate && parsedDate < fromDate) return false;
+            if (toDate && parsedDate > toDate) return false;
+          }
+        }
+
+        for (let cfg of filterConfigs) {
+          if (cfg.key === 'orderstatus') continue;
+
+          const colIndex = columnIndices[cfg.key];
+          const selected = selectedFilters[cfg.key];
+
+          if (selected.length > 0 && colIndex !== undefined) {
+            let cellValue = getCellValue(row, colIndex).toLowerCase();
+            const hasMatch = selected.some(selVal => cellValue.includes(selVal.toLowerCase()));
+            if (!hasMatch) return false;
+          }
+        }
+        return true;
+      });
+
+      currentFilteredData = kpiFilteredData.filter(row => {
+        const colIndex = columnIndices['orderstatus'];
+        const selected = selectedFilters['orderstatus'];
+
+        if (selected.length > 0 && colIndex !== undefined) {
+          let cellValue = getCellValue(row, colIndex).toLowerCase();
+          const hasMatch = selected.some(selVal => cellValue.includes(selVal.toLowerCase()));
+          if (!hasMatch) return false;
+        }
+        return true;
+      });
+
+      updateKPICards(kpiFilteredData);
+      updateInsights(currentFilteredData);
+      renderBody(currentFilteredData);
+      renderBrandInteriorHeatmap(currentFilteredData);
+      renderInteriorProductivityTable(currentFilteredData);
+      renderInteriorRequirementHeatmap(currentFilteredData);
+      renderCharts(currentFilteredData);
+      document.getElementById('record-count').innerText = 'Records: ' + (currentFilteredData.length) + ' / ' + (rawData.length);
+    }
+
+    function updateInsights(data) {
+      if (!data || data.length === 0) {
+        document.getElementById('insight-brand').innerText = 'N/A';
+        document.getElementById('insight-interior').innerText = 'N/A';
+        document.getElementById('insight-cancel').innerText = 'N/A';
+        return;
+      }
+
+      const brandIdx = columnIndices['brand'];
+      const interiorIdx = columnIndices['interior'];
+      const orderIdx = columnIndices['orderstatus'];
+
+      const brandConfirmedCounts = {}; 
+      const brandTotalCounts = {};     
+      const brandCancelCounts = {};    
+      const interiorTotal = {};
+      const interiorConverted = {};
+
+      let totalConfirmedSales = 0;
+
+      data.forEach(row => {
+        const rawBrand = getCellValue(row, brandIdx);
+        const rawInterior = formatName(getCellValue(row, interiorIdx));
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+
+        const isCancelled = rawStatus.includes('CANCEL') || rawStatus.includes('CANCLE') || rawStatus.includes('REJECT') || rawStatus.includes('CENCEL');
+        const isConverted = rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE') || rawStatus.includes('CLOSED') || rawStatus === 'CLOSE';
+
+        if (!isBlankValue(rawBrand)) {
+          const brands = rawBrand.split(',').map(b => formatName(b)).filter(b => !isBlankValue(b));
+          brands.forEach(b => {
+            brandTotalCounts[b] = (brandTotalCounts[b] || 0) + 1;
+
+            if (isConverted) {
+              brandConfirmedCounts[b] = (brandConfirmedCounts[b] || 0) + 1;
+              totalConfirmedSales++;
+            }
+            if (isCancelled) {
+              brandCancelCounts[b] = (brandCancelCounts[b] || 0) + 1;
+            }
+          });
+        }
+
+        if (!isBlankValue(rawInterior)) {
+          interiorTotal[rawInterior] = (interiorTotal[rawInterior] || 0) + 1;
+          if (isConverted) {
+            interiorConverted[rawInterior] = (interiorConverted[rawInterior] || 0) + 1;
+          }
+        }
+      });
+
+      let topBrand = 'N/A';
+      let maxBrandSales = 0;
+      Object.keys(brandConfirmedCounts).forEach(b => {
+        if (brandConfirmedCounts[b] > maxBrandSales) {
+          maxBrandSales = brandConfirmedCounts[b];
+          topBrand = b;
+        }
+      });
+
+      let brandResult = 'N/A';
+      if (maxBrandSales > 0) {
+        const pct = totalConfirmedSales > 0 ? ((maxBrandSales / totalConfirmedSales) * 100).toFixed(1) + '%' : '0%';
+        brandResult = '' + (topBrand) + ' (' + (pct) + ')';
+      } else {
+        let topInquiryBrand = 'N/A';
+        let maxInquiry = 0;
+        Object.keys(brandTotalCounts).forEach(b => {
+          if (brandTotalCounts[b] > maxInquiry) {
+            maxInquiry = brandTotalCounts[b];
+            topInquiryBrand = b;
+          }
+        });
+        if (maxInquiry > 0) {
+          const pct = data.length > 0 ? ((maxInquiry / data.length) * 100).toFixed(1) + '%' : '0%';
+          brandResult = '' + (topInquiryBrand) + ' (' + (pct) + ')';
+        }
+      }
+
+      let bestInterior = 'N/A';
+      let maxConvRate = -1;
+      let bestInteriorConv = 0;
+      Object.keys(interiorTotal).forEach(i => {
+        const total = interiorTotal[i];
+        const conv = interiorConverted[i] || 0;
+        const rate = (conv / total) * 100;
+        if (rate > maxConvRate || (rate === maxConvRate && conv > bestInteriorConv)) {
+          maxConvRate = rate;
+          bestInterior = i;
+          bestInteriorConv = conv;
+        }
+      });
+      const interiorResult = (maxConvRate >= 0 && bestInterior !== 'N/A') ? '' + (bestInterior) + ' (' + (maxConvRate.toFixed(1)) + '% Conversion)' : 'N/A';
+
+      let highestCancelBrand = 'N/A';
+      let maxCancelPct = -1;
+      let maxCancelCount = 0;
+      Object.keys(brandTotalCounts).forEach(b => {
+        const total = brandTotalCounts[b];
+        const cancels = brandCancelCounts[b] || 0;
+        if (cancels > 0) {
+          const rate = (cancels / total) * 100;
+          if (cancels > maxCancelCount || (cancels === maxCancelCount && rate > maxCancelPct)) {
+            maxCancelCount = cancels;
+            maxCancelPct = rate;
+            highestCancelBrand = b;
+          }
+        }
+      });
+      const cancelResult = maxCancelCount > 0 ? '' + (highestCancelBrand) + ' (' + (maxCancelPct.toFixed(1)) + '%)' : 'None (0%)';
+
+      document.getElementById('insight-brand').innerText = brandResult;
+      document.getElementById('insight-interior').innerText = interiorResult;
+      document.getElementById('insight-cancel').innerText = cancelResult;
+    }
+
+    function updateKPICards(data) {
+      const totalLeads = data.length;
+      let closedCount = 0;
+      let cancelledCount = 0;
+      let confirmedOnlyCount = 0;
+      let pendingCount = 0;
+
+      const orderIdx = columnIndices['orderstatus'];
+
+      data.forEach(row => {
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+
+        if (rawStatus.includes('CANCEL') || rawStatus.includes('CANCLE') || rawStatus.includes('REJECT') || rawStatus.includes('CENCEL')) {
+          cancelledCount++;
+        } else if (rawStatus.includes('CLOSED') || rawStatus === 'CLOSE') {
+          closedCount++;
+        } else if (rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE')) {
+          confirmedOnlyCount++;
+        } else {
+          pendingCount++;
+        }
+      });
+
+      const orderConfirmedCount = confirmedOnlyCount + closedCount;
+      const onGoingCount = orderConfirmedCount - closedCount;
+
+      const calcPct = (count) => totalLeads > 0 ? ((count / totalLeads) * 100).toFixed(2) + '%' : '0.00%';
+
+      document.getElementById('kpi-total-leads').innerText = totalLeads.toLocaleString();
+      document.getElementById('sub-total-leads').innerText = '100.00%';
+      document.getElementById('badge-total-leads').innerText = '📈 100%';
+
+      document.getElementById('kpi-confirmed').innerText = orderConfirmedCount.toLocaleString();
+      document.getElementById('sub-confirmed').innerText = calcPct(orderConfirmedCount);
+      document.getElementById('badge-confirmed').innerText = '📈 ' + calcPct(orderConfirmedCount);
+
+      document.getElementById('kpi-cancelled').innerText = cancelledCount.toLocaleString();
+      document.getElementById('sub-cancelled').innerText = calcPct(cancelledCount);
+      document.getElementById('badge-cancelled').innerText = '📉 ' + calcPct(cancelledCount);
+
+      document.getElementById('kpi-pending').innerText = pendingCount.toLocaleString();
+      document.getElementById('sub-pending').innerText = calcPct(pendingCount);
+      document.getElementById('badge-pending').innerText = '⏳ ' + calcPct(pendingCount);
+
+      document.getElementById('kpi-closed').innerText = closedCount.toLocaleString();
+      document.getElementById('sub-closed').innerText = calcPct(closedCount);
+      document.getElementById('badge-closed').innerText = '🔒 ' + calcPct(closedCount);
+
+      document.getElementById('kpi-ongoing').innerText = onGoingCount.toLocaleString();
+      document.getElementById('sub-ongoing').innerText = calcPct(onGoingCount);
+      document.getElementById('badge-ongoing').innerText = '🔄 ' + calcPct(onGoingCount);
+    }
+
+    function setHeatmapLimit(limit) {
+      heatmapLimit = limit;
+      renderBrandInteriorHeatmap(currentFilteredData);
+    }
+
+    function setProductivityLimit(limit) {
+      productivityLimit = limit;
+      renderInteriorProductivityTable(currentFilteredData);
+    }
+
+    function setRequirementLimit(limit) {
+      requirementLimit = limit;
+      renderInteriorRequirementHeatmap(currentFilteredData);
+    }
+
+    function renderBrandInteriorHeatmap(data) {
+      const interiorIdx = columnIndices['interior'];
+      const brandIdx = columnIndices['brand'];
+      const orderIdx = columnIndices['orderstatus'];
+
+      const brandTotalPunches = {};
+      const interiorTotalPunches = {};
+      const interiorTotalLeads = {};
+      const matrix = {};
+
+      data.forEach(row => {
+        const interior = formatName(getCellValue(row, interiorIdx));
+        if (!isBlankValue(interior)) {
+          interiorTotalLeads[interior] = (interiorTotalLeads[interior] || 0) + 1;
+        }
+
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+        const isPunch = rawStatus.includes('CLOSED') || rawStatus === 'CLOSE' || rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE');
+
+        if (isPunch) {
+          const rawBrand = getCellValue(row, brandIdx);
+
+          if (!isBlankValue(interior)) {
+            interiorTotalPunches[interior] = (interiorTotalPunches[interior] || 0) + 1;
+
+            if (!isBlankValue(rawBrand)) {
+              const brands = rawBrand.split(',').map(b => formatName(b)).filter(b => !isBlankValue(b));
+              brands.forEach(b => {
+                brandTotalPunches[b] = (brandTotalPunches[b] || 0) + 1;
+
+                if (!matrix[interior]) matrix[interior] = {};
+                matrix[interior][b] = (matrix[interior][b] || 0) + 1;
+              });
+            }
+          }
+        }
+      });
+
+      const allSortedInteriors = Object.keys(interiorTotalPunches)
+        .sort((a, b) => interiorTotalPunches[b] - interiorTotalPunches[a]);
+
+      const topInteriors = (heatmapLimit === Infinity) ? allSortedInteriors : allSortedInteriors.slice(0, heatmapLimit);
+
+      const topBrands = Object.keys(brandTotalPunches)
+        .sort((a, b) => brandTotalPunches[b] - brandTotalPunches[a])
+        .slice(0, 4);
+
+      if (topBrands.length > 0 && Object.keys(brandTotalPunches).length > 4 && !topBrands.includes('Others')) {
+        topBrands.push('Others');
+      }
+
+      let maxVal = 1;
+      topInteriors.forEach(i => {
+        topBrands.forEach(b => {
+          let count = 0;
+          if (b === 'Others') {
+            const rowObj = matrix[i] || {};
+            Object.keys(rowObj).forEach(k => {
+              if (!topBrands.slice(0, 4).includes(k)) count += rowObj[k];
+            });
+          } else {
+            count = (matrix[i] && matrix[i][b]) ? matrix[i][b] : 0;
+          }
+          if (count > maxVal) maxVal = count;
+        });
+      });
+
+      function getHeatmapColor(val) {
+        if (!val || val === 0) return 'background-color: #fee2e2; color: #991b1b;';
+        const ratio = val / maxVal;
+        if (ratio >= 0.70) return 'background-color: #86efac; color: #1f4000;';
+        if (ratio >= 0.40) return 'background-color: #d9f99d; color: #365314;';
+        if (ratio >= 0.20) return 'background-color: #fef08a; color: #713f12;';
+        return 'background-color: #fca5a5; color: #7f1d1d;';
+      }
+
+      let html = '\n        \u003cdiv class="card shadow-sm border-0" style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">\n          \u003cdiv class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0;">\n            \u003ch6 class="fw-bold m-0" style="color: #0f172a; font-size: 0.8rem;">BRAND vs INTERIOR \u003cspan class="text-muted fw-normal" style="font-size:0.68rem;">(Heatmap)\u003c/span>\u003c/h6>\n            \u003cdiv class="btn-group" role="group">\n              \u003cbutton type="button" class="btn btn-xs ' + (heatmapLimit === 5 ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setHeatmapLimit(5)">Top 5\u003c/button>\n              \u003cbutton type="button" class="btn btn-xs ' + (heatmapLimit === 10 ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setHeatmapLimit(10)">Top 10\u003c/button>\n              \u003cbutton type="button" class="btn btn-xs ' + (heatmapLimit === Infinity ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setHeatmapLimit(Infinity)">Show All\u003c/button>\n            \u003c/div>\n          \u003c/div>\n          \u003cdiv class="table-compact-container">\n            \u003ctable class="table align-middle m-0 heatmap-table">\n              \u003cthead>\n                \u003ctr>\n                  \u003cth class="ps-3 text-start col-interior-name">Interior Name\u003c/th>\n                  \u003cth class="text-center col-num-cell" style="background-color: #1f4000; color: #ffffff;">Total Lead\u003c/th>\n      ';
+
+      topBrands.forEach(b => {
+        html += '\u003cth class="col-num-cell">' + (b) + '\u003c/th>';
+      });
+
+      html += '\u003c/tr>\u003c/thead>\u003ctbody>';
+
+      if (topInteriors.length === 0) {
+        html += '\u003ctr>\u003ctd colspan="' + (topBrands.length + 2) + '" class="text-center text-muted py-2">No Data\u003c/td>\u003c/tr>';
+      } else {
+        topInteriors.forEach(interiorName => {
+          const totalLeads = interiorTotalLeads[interiorName] || 0;
+          html += '\u003ctr>\n            \u003ctd class="ps-3 text-start fw-bold text-dark bg-white col-interior-name" style="border-right: 1px solid #e2e8f0;" title="' + (interiorName) + '">' + (interiorName) + '\u003c/td>\n            \u003ctd class="text-center fw-bold bg-white col-num-cell" style="border-right: 1px solid #e2e8f0; color: #0284c7;">' + (totalLeads) + '\u003c/td>';
+
+          topBrands.forEach(brandName => {
+            let cellVal = 0;
+            if (brandName === 'Others') {
+              const rowObj = matrix[interiorName] || {};
+              Object.keys(rowObj).forEach(k => {
+                if (!topBrands.slice(0, 4).includes(k)) cellVal += rowObj[k];
+              });
+            } else {
+              cellVal = (matrix[interiorName] && matrix[interiorName][brandName]) ? matrix[interiorName][brandName] : 0;
+            }
+
+            const style = getHeatmapColor(cellVal);
+            html += '\u003ctd style="' + (style) + '" class="col-num-cell" title="' + (interiorName) + ' - ' + (brandName) + ': ' + (cellVal) + '">' + (cellVal) + '\u003c/td>';
+          });
+
+          html += '\u003c/tr>';
+        });
+      }
+
+      html += '\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>';
+      
+      document.getElementById('brand-interior-heatmap-container').innerHTML = html;
+      document.getElementById('standalone-heatmap-container').innerHTML = html;
+    }
+
+    function renderInteriorProductivityTable(data) {
+      const interiorIdx = columnIndices['interior'];
+      const orderIdx = columnIndices['orderstatus'];
+
+      const stats = {};
+
+      data.forEach(row => {
+        const interior = formatName(getCellValue(row, interiorIdx));
+        if (isBlankValue(interior)) return;
+
+        if (!stats[interior]) {
+          stats[interior] = {
+            total: 0,
+            confirmedOnly: 0,
+            closed: 0,
+            cancel: 0,
+            pending: 0
+          };
+        }
+
+        stats[interior].total++;
+
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+
+        const isCancelled = rawStatus.includes('CANCEL') || rawStatus.includes('CANCLE') || rawStatus.includes('REJECT') || rawStatus.includes('CENCEL');
+        const isClosed = rawStatus.includes('CLOSED') || rawStatus === 'CLOSE';
+        const isConfirmedOnly = !isClosed && (rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE'));
+
+        if (isCancelled) {
+          stats[interior].cancel++;
+        } else if (isClosed) {
+          stats[interior].closed++;
+        } else if (isConfirmedOnly) {
+          stats[interior].confirmedOnly++;
+        } else {
+          stats[interior].pending++;
+        }
+      });
+
+      let list = Object.keys(stats).map(name => {
+        const item = stats[name];
+        const closedCount = item.closed;
+        const confirmLeads = item.confirmedOnly + item.closed; 
+        const onGoing = item.confirmedOnly;                    
+        const cancelLeads = item.cancel;
+        const pendingLeads = item.pending;
+        const totalLeads = item.total;
+
+        return {
+          name: name,
+          total: totalLeads,
+          confirm: confirmLeads,
+          cancel: cancelLeads,
+          pending: pendingLeads,
+          closed: closedCount,
+          ongoing: onGoing
+        };
+      });
+
+      list.sort((a, b) => b.total - a.total);
+
+      const displayList = (productivityLimit === Infinity) ? list : list.slice(0, productivityLimit);
+
+      let html = '\n        \u003cdiv class="card shadow-sm border-0" style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">\n          \u003cdiv class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0;">\n            \u003ch6 class="fw-bold m-0" style="color: #0f172a; font-size: 0.8rem;">INTERIOR PRODUCTIVITY TABLE\u003c/h6>\n            \u003cdiv class="btn-group" role="group">\n              \u003cbutton type="button" class="btn btn-xs ' + (productivityLimit === 10 ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setProductivityLimit(10)">Top 10\u003c/button>\n              \u003cbutton type="button" class="btn btn-xs ' + (productivityLimit === Infinity ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setProductivityLimit(Infinity)">Show All\u003c/button>\n            \u003c/div>\n          \u003c/div>\n          \u003cdiv class="table-compact-container">\n            \u003ctable class="table table-hover align-middle m-0 text-center">\n              \u003cthead>\n                \u003ctr>\n                  \u003cth class="ps-3 text-start col-interior-name">Interior Name\u003c/th>\n                  \u003cth class="col-num-cell" style="background-color: #1f4000; color: #ffffff;">Total Leads\u003c/th>\n                  \u003cth class="col-num-cell" style="color: #22c55e;">Confirm Leads\u003c/th>\n                  \u003cth class="col-num-cell" style="color: #ef4444;">Cancelled Leads\u003c/th>\n                  \u003cth class="col-num-cell" style="color: #eab308;">Pending\u003c/th>\n                  \u003cth class="col-num-cell" style="color: #06b6d4;">Closed Lead\u003c/th>\n                  \u003cth class="col-num-cell pe-3" style="color: #a855f7;">On Going\u003c/th>\n                \u003c/tr>\n              \u003c/thead>\n              \u003ctbody>\n      ';
+
+      if (displayList.length === 0) {
+        html += '\u003ctr>\u003ctd colspan="7" class="text-center text-muted py-2">No data available\u003c/td>\u003c/tr>';
+      } else {
+        displayList.forEach(item => {
+          html += '\n            \u003ctr>\n              \u003ctd class="ps-3 text-start fw-bold text-dark col-interior-name" style="font-size: 0.75rem;" title="' + (item.name) + '">' + (item.name) + '\u003c/td>\n              \u003ctd class="fw-bold text-primary col-num-cell">' + (item.total.toLocaleString()) + '\u003c/td>\n              \u003ctd class="fw-bold text-success col-num-cell">' + (item.confirm.toLocaleString()) + '\u003c/td>\n              \u003ctd class="fw-bold text-danger col-num-cell">' + (item.cancel.toLocaleString()) + '\u003c/td>\n              \u003ctd class="fw-bold text-warning col-num-cell">' + (item.pending.toLocaleString()) + '\u003c/td>\n              \u003ctd class="fw-bold text-info col-num-cell">' + (item.closed.toLocaleString()) + '\u003c/td>\n              \u003ctd class="fw-bold pe-3 col-num-cell" style="color: #8b5cf6;">' + (item.ongoing.toLocaleString()) + '\u003c/td>\n            \u003c/tr>\n          ';
+        });
+      }
+
+      html += '\n              \u003c/tbody>\n            \u003c/table>\n          \u003c/div>\n        \u003c/div>\n      ';
+
+      document.getElementById('interior-productivity-container').innerHTML = html;
+      document.getElementById('standalone-productivity-container').innerHTML = html;
+    }
+
+    function renderInteriorRequirementHeatmap(data) {
+      const interiorIdx = columnIndices['interior'];
+      const reqIdx = columnIndices['requirement'];
+
+      const reqTotalCounts = {};
+      const interiorTotalLeads = {};
+      const matrix = {};
+
+      data.forEach(row => {
+        const interior = formatName(getCellValue(row, interiorIdx));
+        const rawReq = getCellValue(row, reqIdx);
+
+        if (!isBlankValue(interior)) {
+          interiorTotalLeads[interior] = (interiorTotalLeads[interior] || 0) + 1;
+
+          if (!isBlankValue(rawReq)) {
+            const reqs = rawReq.split(',').map(r => formatName(r)).filter(r => !isBlankValue(r));
+            reqs.forEach(r => {
+              reqTotalCounts[r] = (reqTotalCounts[r] || 0) + 1;
+
+              if (!matrix[interior]) matrix[interior] = {};
+              matrix[interior][r] = (matrix[interior][r] || 0) + 1;
+            });
+          }
+        }
+      });
+
+      const allSortedInteriors = Object.keys(interiorTotalLeads)
+        .sort((a, b) => interiorTotalLeads[b] - interiorTotalLeads[a]);
+
+      const topInteriors = (requirementLimit === Infinity) ? allSortedInteriors : allSortedInteriors.slice(0, requirementLimit);
+
+      let sortedReqs = Object.keys(reqTotalCounts)
+        .sort((a, b) => reqTotalCounts[b] - reqTotalCounts[a]);
+
+      const nonOthers = sortedReqs.filter(r => r.toLowerCase() !== 'others' && r.toLowerCase() !== 'other');
+      const othersKey = sortedReqs.find(r => r.toLowerCase() === 'others' || r.toLowerCase() === 'other');
+
+      let topReqs = [...nonOthers];
+      if (othersKey) {
+        topReqs.push(othersKey);
+      }
+
+      let maxVal = 1;
+      topInteriors.forEach(i => {
+        topReqs.forEach(r => {
+          const count = (matrix[i] && matrix[i][r]) ? matrix[i][r] : 0;
+          if (count > maxVal) maxVal = count;
+        });
+      });
+
+      function getHeatmapColor(val) {
+        if (!val || val === 0) return 'background-color: #fee2e2; color: #991b1b;';
+        const ratio = val / maxVal;
+        if (ratio >= 0.70) return 'background-color: #86efac; color: #1f4000;';
+        if (ratio >= 0.40) return 'background-color: #d9f99d; color: #365314;';
+        if (ratio >= 0.20) return 'background-color: #fef08a; color: #713f12;';
+        return 'background-color: #fca5a5; color: #7f1d1d;';
+      }
+
+      let html = '\n        \u003cdiv class="card shadow-sm border-0" style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">\n          \u003cdiv class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #e2e8f0;">\n            \u003ch6 class="fw-bold m-0" style="color: #0f172a; font-size: 0.8rem;">INTERIOR vs REQUIREMENT \u003cspan class="text-muted fw-normal" style="font-size:0.68rem;">(Matrix)\u003c/span>\u003c/h6>\n            \u003cdiv class="btn-group" role="group">\n              \u003cbutton type="button" class="btn btn-xs ' + (requirementLimit === 5 ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setRequirementLimit(5)">Top 5\u003c/button>\n              \u003cbutton type="button" class="btn btn-xs ' + (requirementLimit === 10 ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setRequirementLimit(10)">Top 10\u003c/button>\n              \u003cbutton type="button" class="btn btn-xs ' + (requirementLimit === Infinity ? 'btn-dark' : 'btn-outline-dark') + '" onclick="setRequirementLimit(Infinity)">Show All\u003c/button>\n            \u003c/div>\n          \u003c/div>\n          \u003cdiv class="table-compact-container">\n            \u003ctable class="table align-middle m-0 heatmap-table">\n              \u003cthead>\n                \u003ctr>\n                  \u003cth class="ps-3 text-start col-interior-name">Interior Name\u003c/th>\n                  \u003cth class="text-center col-num-cell" style="background-color: #1f4000; color: #ffffff;">Total Lead\u003c/th>\n      ';
+
+      topReqs.forEach(r => {
+        html += '\u003cth class="col-num-cell">' + (r) + '\u003c/th>';
+      });
+
+      html += '\u003c/tr>\u003c/thead>\u003ctbody>';
+
+      if (topInteriors.length === 0) {
+        html += '\u003ctr>\u003ctd colspan="' + (topReqs.length + 2) + '" class="text-center text-muted py-2">No Data\u003c/td>\u003c/tr>';
+      } else {
+        topInteriors.forEach(interiorName => {
+          const totalLeads = interiorTotalLeads[interiorName] || 0;
+          html += '\u003ctr>\n            \u003ctd class="ps-3 text-start fw-bold text-dark bg-white col-interior-name" style="border-right: 1px solid #e2e8f0;" title="' + (interiorName) + '">' + (interiorName) + '\u003c/td>\n            \u003ctd class="text-center fw-bold bg-white col-num-cell" style="border-right: 1px solid #e2e8f0; color: #0284c7;">' + (totalLeads) + '\u003c/td>';
+
+          topReqs.forEach(reqName => {
+            const cellVal = (matrix[interiorName] && matrix[interiorName][reqName]) ? matrix[interiorName][reqName] : 0;
+            const style = getHeatmapColor(cellVal);
+            html += '\u003ctd style="' + (style) + '" class="col-num-cell" title="' + (interiorName) + ' - ' + (reqName) + ': ' + (cellVal) + '">' + (cellVal) + '\u003c/td>';
+          });
+
+          html += '\u003c/tr>';
+        });
+      }
+
+      html += '\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>';
+
+      document.getElementById('interior-requirement-container').innerHTML = html;
+      document.getElementById('standalone-requirement-container').innerHTML = html;
+    }
+
+    function getTop5Data(data, colIdx, isMultiValue = false) {
+      const counts = {};
+      data.forEach(row => {
+        let val = formatName(getCellValue(row, colIdx));
+        if (isBlankValue(val)) return;
+
+        if (isMultiValue) {
+          const items = val.split(',').map(s => formatName(s)).filter(s => !isBlankValue(s));
+          items.forEach(item => {
+            counts[item] = (counts[item] || 0) + 1;
+          });
+        } else {
+          counts[val] = (counts[val] || 0) + 1;
+        }
+      });
+
+      const sorted = Object.keys(counts).map(key => ({
+        label: key,
+        count: counts[key]
+      })).sort((a, b) => b.count - a.count);
+
+      const top5 = sorted.slice(0, 5);
+      const remaining = sorted.slice(5).reduce((sum, item) => sum + item.count, 0);
+
+      if (remaining > 0 && !top5.some(x => x.label === 'Others')) {
+        top5.push({ label: 'Others', count: remaining });
+      }
+
+      return {
+        labels: top5.map(item => item.label),
+        counts: top5.map(item => item.count)
+      };
+    }
+
+    function renderTop5BrandsChart(data) {
+      const brandIdx = columnIndices['brand'];
+      const brandTop5 = getTop5Data(data, brandIdx, true);
+
+      const ctx = document.getElementById('chartTop5Brands').getContext('2d');
+      if (chartInstances['chartTop5Brands']) chartInstances['chartTop5Brands'].destroy();
+
+      chartInstances['chartTop5Brands'] = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: brandTop5.labels,
+          datasets: [{
+            data: brandTop5.counts,
+            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#0284c7', '#8b5cf6', '#64748b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: 'top', labels: { boxWidth: 8, font: { size: 9 } } },
+            tooltip: getWhiteTooltipConfig()
+          }
+        }
+      });
+    }
+
+    function renderTop5InteriorsChart(data) {
+      const interiorIdx = columnIndices['interior'];
+      const interiorTop5 = getTop5Data(data, interiorIdx, false);
+
+      const ctx = document.getElementById('chartTop5Interiors').getContext('2d');
+      if (chartInstances['chartTop5Interiors']) chartInstances['chartTop5Interiors'].destroy();
+
+      chartInstances['chartTop5Interiors'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: interiorTop5.labels,
+          datasets: [{
+            data: interiorTop5.counts,
+            backgroundColor: ['#10b981', '#f59e0b', '#64748b', '#06b6d4', '#8b5cf6', '#94a3b8'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: { display: true, position: 'bottom', labels: { boxWidth: 8, font: { size: 9 } } },
+            tooltip: getWhiteTooltipConfig()
+          }
+        }
+      });
+    }
+
+    function renderBrandDistributionByOrderPunch(data) {
+      const brandIdx = columnIndices['brand'];
+      const orderIdx = columnIndices['orderstatus'];
+
+      const brandCounts = {};
+      let totalOrderPunches = 0;
+
+      data.forEach(row => {
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+        const isPunch = rawStatus.includes('CLOSED') || rawStatus === 'CLOSE' || rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE');
+
+        if (isPunch) {
+          const rawBrand = getCellValue(row, brandIdx);
+          if (!isBlankValue(rawBrand)) {
+            const brands = rawBrand.split(',').map(b => formatName(b)).filter(b => !isBlankValue(b));
+            brands.forEach(b => {
+              brandCounts[b] = (brandCounts[b] || 0) + 1;
+              totalOrderPunches++;
+            });
+          }
+        }
+      });
+
+      const sortedBrands = Object.keys(brandCounts).map(b => ({
+        label: b,
+        count: brandCounts[b]
+      })).sort((a, b) => b.count - a.count);
+
+      const topBrands = sortedBrands.slice(0, 4);
+      const remainingCount = sortedBrands.slice(4).reduce((sum, item) => sum + item.count, 0);
+
+      if (remainingCount > 0 && !topBrands.some(x => x.label === 'Others')) {
+        topBrands.push({ label: 'Others', count: remainingCount });
+      }
+
+      const colors = ['#3b82f6', '#10b981', '#a3e635', '#2d5c00', '#94a3b8'];
+
+      document.getElementById('brand-center-total').innerText = totalOrderPunches.toLocaleString();
+
+      let legendHtml = '';
+      if (topBrands.length === 0) {
+        legendHtml = '\u003cdiv class="text-muted text-center py-2">No Data\u003c/div>';
+      } else {
+        topBrands.forEach((item, idx) => {
+          const pct = totalOrderPunches > 0 ? ((item.count / totalOrderPunches) * 100).toFixed(0) : 0;
+          const color = colors[idx % colors.length];
+          legendHtml += '\n            \u003cdiv class="brand-legend-item">\n              \u003cdiv class="text-truncate" style="max-width: 80px;">\n                \u003cspan class="brand-legend-badge" style="background-color: ' + (color) + ';">\u003c/span>\n                \u003cspan>' + (item.label) + '\u003c/span>\n              \u003c/div>\n              \u003cdiv>\n                \u003cspan class="fw-bold me-1">' + (pct) + '%\u003c/span>\n                \u003cspan class="text-muted">(' + (item.count) + ')\u003c/span>\n              \u003c/div>\n            \u003c/div>\n          ';
+        });
+      }
+      document.getElementById('brand-legend-container').innerHTML = legendHtml;
+
+      const ctx = document.getElementById('chartBrandOrderPunch').getContext('2d');
+      if (chartInstances['chartBrandOrderPunch']) chartInstances['chartBrandOrderPunch'].destroy();
+
+      chartInstances['chartBrandOrderPunch'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: topBrands.map(x => x.label),
+          datasets: [{
+            data: topBrands.map(x => x.count),
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: getWhiteTooltipConfig()
+          }
+        }
+      });
+    }
+
+    function renderInteriorPerformanceGraph(data) {
+      const interiorIdx = columnIndices['interior'];
+      const orderIdx = columnIndices['orderstatus'];
+
+      const stats = {};
+
+      data.forEach(row => {
+        const interior = formatName(getCellValue(row, interiorIdx));
+        if (isBlankValue(interior)) return;
+
+        if (!stats[interior]) stats[interior] = { total: 0, confirmed: 0 };
+        stats[interior].total++;
+
+        const rawStatus = getCellValue(row, orderIdx).toUpperCase();
+        const isConfirmed = rawStatus.includes('CLOSED') || rawStatus === 'CLOSE' || rawStatus.includes('ORDER CONFIRMED') || rawStatus.includes('CONFIRM') || rawStatus.includes('DONE') || rawStatus.includes('COMPLETE');
+
+        if (isConfirmed) stats[interior].confirmed++;
+      });
+
+      const categories = Object.keys(stats).sort((a, b) => stats[b].total - stats[a].total).slice(0, 6);
+
+      const ctx = document.getElementById('chartInteriorPerformance').getContext('2d');
+      if (chartInstances['chartInteriorPerformance']) chartInstances['chartInteriorPerformance'].destroy();
+
+      chartInstances['chartInteriorPerformance'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: categories,
+          datasets: [
+            { label: 'Total Leads', data: categories.map(c => stats[c].total), backgroundColor: '#3b82f6', borderRadius: 3 },
+            { label: 'Confirmed', data: categories.map(c => stats[c].confirmed), backgroundColor: '#10b981', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: true, position: 'top', labels: { boxWidth: 8, font: { size: 9 } } },
+            tooltip: getWhiteTooltipConfig()
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 8 }, maxRotation: 25 } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 8 } } }
+          }
+        }
+      });
+    }
+
+    function renderCharts(data) {
+      renderTop5BrandsChart(data);
+      renderTop5InteriorsChart(data);
+      renderBrandDistributionByOrderPunch(data);
+      renderInteriorPerformanceGraph(data);
+    }
+
+    function renderHeader() {
+      const thead = document.getElementById('table-head');
+      let html = '\u003ctr>';
+      headers.forEach(h => html += '\u003cth>' + (h || '') + '\u003c/th>');
+      html += '\u003c/tr>';
+      thead.innerHTML = html;
+    }
+
+    function renderBody(data) {
+      const tbody = document.getElementById('table-body');
+      if (data.length === 0) {
+        tbody.innerHTML = '\u003ctr>\u003ctd colspan="' + (headers.length) + '" class="text-center text-muted py-4">No matching records found.\u003c/td>\u003c/tr>';
+        return;
+      }
+
+      let html = '';
+      data.forEach(row => {
+        html += '\u003ctr>';
+        headers.forEach((_, colIdx) => {
+          html += '\u003ctd>' + (getCellValue(row, colIdx)) + '\u003c/td>';
+        });
+        html += '\u003c/tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function getWhiteTooltipConfig() {
+      return {
+        enabled: true,
+        backgroundColor: '#ffffff',
+        titleColor: '#000000',
+        titleFont: { size: 11, weight: 'bold', family: '\'Segoe UI\', system-ui, sans-serif' },
+        bodyColor: '#1e293b',
+        bodyFont: { size: 10, weight: '600', family: '\'Segoe UI\', system-ui, sans-serif' },
+        borderColor: '#cbd5e1',
+        borderWidth: 1,
+        padding: 6,
+        boxPadding: 3,
+        displayColors: true,
+        caretSize: 4,
+        cornerRadius: 4
+      };
+    }
+
+    function setViewMode(mode) {
+      const btnTable = document.getElementById('btn-table');
+      const btnGraph = document.getElementById('btn-graph');
+      const tableContainer = document.getElementById('table-container');
+      const graphContainer = document.getElementById('graph-container');
+
+      [btnTable, btnGraph].forEach(btn => btn.classList.remove('active'));
+
+      if (mode === 'table') {
+        btnTable.classList.add('active');
+        tableContainer.classList.remove('d-none');
+        graphContainer.classList.add('d-none');
+      } else if (mode === 'graph') {
+        btnGraph.classList.add('active');
+        tableContainer.classList.add('d-none');
+        graphContainer.classList.remove('d-none');
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-from-date').value = '';
+      document.getElementById('filter-to-date').value = '';
+      filterConfigs.forEach(cfg => clearAllOptions(cfg.idKey));
+      applyFilters();
+    }
+
+  function intEnsureChartJs(cb) {
+    if (window.Chart) { cb(); return; }
+    var existing = document.querySelector('script[data-int-chartjs]');
+    if (existing) {
+      existing.addEventListener('load', function onLoad() {
+        existing.removeEventListener('load', onLoad);
+        cb();
+      });
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.setAttribute('data-int-chartjs', '1');
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+
+  window.intToggleDropdown = function(btn) {
+    var wrap = btn.closest('.int-dropdown');
+    document.querySelectorAll('#interiorReportModule .int-dropdown.open').forEach(function(el) {
+      if (el !== wrap) el.classList.remove('open');
+    });
+    if (wrap) wrap.classList.toggle('open');
+  };
+
+  if (!window._intDropdownDocBound) {
+    window._intDropdownDocBound = true;
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#interiorReportModule .int-dropdown')) {
+        document.querySelectorAll('#interiorReportModule .int-dropdown.open').forEach(function(el) {
+          el.classList.remove('open');
+        });
+      }
+    });
+  }
+
+  window.switchNavTab = switchNavTab;
+  window.setViewMode = setViewMode;
+  window.applyFilters = applyFilters;
+  window.filterOptions = filterOptions;
+  window.selectAllOptions = selectAllOptions;
+  window.clearAllOptions = clearAllOptions;
+  window.resetFilters = resetFilters;
+  window.setHeatmapLimit = setHeatmapLimit;
+  window.setProductivityLimit = setProductivityLimit;
+  window.setRequirementLimit = setRequirementLimit;
+  window.onOptionCheckboxChange = onOptionCheckboxChange;
+
+  document.querySelectorAll('#interiorReportModule .dropdown-menu').forEach(function(menu) {
+    menu.addEventListener('click', function(e) { e.stopPropagation(); });
+  });
+  intEnsureChartJs(function() { loadDashboard1(); });
+
+})();
+</script>

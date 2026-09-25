@@ -1,0 +1,1772 @@
+﻿<style>
+  .test-page { font-family: 'Inter', sans-serif; }
+  .test-page .font-display { font-family: 'Outfit', sans-serif; }
+  .test-grid-bg {
+    background: linear-gradient(160deg, #fffbeb 0%, #f8fafc 35%, #f0fdf4 100%);
+    background-image: radial-gradient(circle at 10% 20%, rgba(45,92,0,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(31,64,0,0.08) 0%, transparent 35%);
+  }
+  .test-page.test-arena-mode {
+    background: linear-gradient(145deg, #1e1b4b 0%, #312e81 40%, #4c1d95 100%);
+    border-radius: 1rem;
+    min-height: 100%;
+  }
+  .test-page.test-arena-mode .test-tab { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); color: #e2e8f0; }
+  .test-page.test-arena-mode .test-tab.active { background: linear-gradient(135deg, #2d5c00, #1f4000); border-color: transparent; color: white; }
+  .test-page.test-arena-mode .test-header-title { color: white !important; }
+  .test-page.test-arena-mode .test-header-sub { color: rgba(255,255,255,0.65) !important; }
+  .test-toolbar-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.45rem 0.85rem; border-radius: 0.65rem;
+    font-size: 0.75rem; font-weight: 700; color: #475569;
+    background: white; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s;
+  }
+  .test-toolbar-btn:hover:not(:disabled) { border-color: #2d5c00; color: #1f4000; background: #fffbeb; transform: translateY(-1px); }
+  .test-toolbar-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .test-toolbar-btn-primary {
+    background: linear-gradient(135deg, #2d5c00, #1f4000); color: white; border: none;
+    box-shadow: 0 4px 14px rgba(31,64,0,0.35);
+  }
+  .test-toolbar-btn-primary:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(31,64,0,0.45); color: white; }
+  .test-tab-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .test-tab {
+    padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    color: #334155; background: white; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s;
+  }
+  .test-tab:hover { background: #fffbeb; border-color: #2d5c00; }
+  .test-tab.active {
+    background: linear-gradient(135deg, #fffbeb, #dcfce7); border-color: #2d5c00; color: #14330f;
+    box-shadow: 0 2px 10px rgba(45,92,0,0.25);
+  }
+  .test-card {
+    background: white; border: 1px solid #e2e8f0; border-radius: 1.25rem;
+    box-shadow: 0 12px 40px rgba(15,23,42,0.08); overflow: hidden;
+  }
+  .test-card-head {
+    padding: 1rem 1.25rem; background: linear-gradient(135deg, #fffbeb, #dcfce7);
+    border-bottom: 1px solid #bbf7d0;
+  }
+  .test-card-body { padding: 1.25rem; }
+  .test-badge { font-size: 0.65rem; font-weight: 800; padding: 0.25rem 0.55rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .test-badge.draft { background: #f1f5f9; color: #64748b; }
+  .test-badge.published { background: #dcfce7; color: #166534; }
+  .test-week-tag { font-size: 0.72rem; color: #64748b; line-height: 1.45; }
+  .test-loader {
+    position: absolute; inset: 0; background: rgba(255,255,255,0.92);
+    display: none; align-items: center; justify-content: center; z-index: 30; border-radius: 1rem;
+  }
+  .test-loader.show { display: flex; }
+  .test-field label { display: block; font-size: 0.68rem; font-weight: 800; color: #64748b; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .test-field input, .test-field select, .test-field textarea {
+    width: 100%; padding: 0.6rem 0.8rem; border: 2px solid #e2e8f0; border-radius: 0.75rem;
+    font-size: 0.85rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .test-field input:focus, .test-field select:focus, .test-field textarea:focus {
+    border-color: #2d5c00; box-shadow: 0 0 0 3px rgba(45,92,0,0.2);
+  }
+  .test-field textarea { min-height: 80px; resize: vertical; }
+  .test-field textarea.test-multiline-input { min-height: 2.75rem; resize: none; overflow: hidden; line-height: 1.45; white-space: pre-wrap; }
+  .test-multiline-hint {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.62rem; font-weight: 700; color: #94a3b8; margin-top: 0.35rem;
+  }
+  .test-multiline-hint i { color: #f59e0b; font-size: 0.7rem; }
+  .quiz-q-text, .quiz-arena-title, .quiz-pick-title, .quiz-section-title, .quiz-book-title { white-space: pre-line; }
+
+  /* Custom dialog */
+  .test-dialog-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(6px);
+    z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem;
+    animation: testFadeIn 0.2s ease;
+  }
+  .test-dialog-overlay.open { display: flex; }
+  @keyframes testFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes testPopIn { from { opacity: 0; transform: scale(0.92) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .test-dialog {
+    background: white; border-radius: 1.5rem; width: 100%; max-width: 420px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.25); overflow: hidden; animation: testPopIn 0.25s ease;
+  }
+  .test-dialog-top {
+    padding: 1.5rem 1.5rem 0.5rem; text-align: center;
+    background: linear-gradient(180deg, #fffbeb, white);
+  }
+  .test-dialog-icon {
+    width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 0.75rem;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    background: linear-gradient(135deg, #fef3c7, #bbf7d0); color: #1f4000;
+    box-shadow: 0 4px 16px rgba(31,64,0,0.2);
+  }
+  .test-dialog-icon.success { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
+  .test-dialog-icon.danger { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #dc2626; }
+  .test-dialog-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.15rem; color: #0f172a; margin-bottom: 0.35rem; }
+  .test-dialog-msg { font-size: 0.85rem; color: #64748b; line-height: 1.5; padding: 0 1.5rem 1.25rem; text-align: center; }
+  .test-dialog-foot { display: flex; gap: 0.5rem; padding: 0 1.25rem 1.25rem; }
+  .test-dialog-foot button { flex: 1; padding: 0.7rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; border: none; transition: all 0.2s; }
+  .test-dialog-cancel { background: #f1f5f9; color: #475569; }
+  .test-dialog-cancel:hover { background: #e2e8f0; }
+  .test-dialog-ok { background: linear-gradient(135deg, #2d5c00, #1f4000); color: white; box-shadow: 0 4px 12px rgba(31,64,0,0.3); }
+  .test-dialog-ok:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(31,64,0,0.4); }
+  .test-dialog-ok.danger {
+    background: linear-gradient(135deg, #f87171, #dc2626);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.35);
+  }
+  .test-dialog-ok.danger:hover { box-shadow: 0 6px 16px rgba(220,38,38,0.5); }
+  .test-dialog-top.danger-top { background: linear-gradient(180deg, #fef2f2, white); }
+  .test-dialog-title.danger-title { color: #b91c1c; }
+  .test-toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: #0f172a; color: white; padding: 0.75rem 1.25rem; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600; z-index: 10000; opacity: 0; transition: all 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .test-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Quiz arena — take test */
+  .quiz-arena { border-radius: 1.25rem; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+  .quiz-arena-head {
+    padding: 1.25rem 1.5rem; background: linear-gradient(135deg, rgba(45,92,0,0.95), rgba(31,64,0,0.95));
+    color: white; position: relative; overflow: hidden;
+  }
+  .quiz-arena-head::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .quiz-arena-head-inner { position: relative; z-index: 1; }
+  .quiz-arena-title { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.35rem; text-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .quiz-arena-meta { font-size: 0.75rem; opacity: 0.9; margin-top: 0.25rem; }
+  .quiz-progress-wrap { margin-top: 1rem; }
+  .quiz-progress-bar { height: 10px; background: rgba(0,0,0,0.2); border-radius: 999px; overflow: hidden; }
+  .quiz-progress-fill { height: 100%; background: white; border-radius: 999px; transition: width 0.4s ease; box-shadow: 0 0 12px rgba(255,255,255,0.5); }
+  .quiz-progress-text { font-size: 0.72rem; font-weight: 700; margin-top: 0.35rem; opacity: 0.95; }
+  .quiz-arena-body { padding: 1.25rem; background: linear-gradient(180deg, #faf5ff, #fffbeb); }
+  .quiz-section-title {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 1rem; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
+    background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(45,92,0,0.3);
+  }
+  .quiz-q-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 768px) { .quiz-q-grid { grid-template-columns: 1fr 1fr; } }
+  .quiz-q-card {
+    background: white; border-radius: 1rem; padding: 1rem 1.1rem;
+    border: 2px solid #f1f5f9; box-shadow: 0 4px 20px rgba(15,23,42,0.06);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .quiz-q-card.answered { border-color: #fde68a; box-shadow: 0 4px 24px rgba(45,92,0,0.15); }
+  .quiz-q-card.missing {
+    border-color: #ef4444;
+    box-shadow: 0 4px 24px rgba(239,68,68,0.22);
+    animation: quizMissingShake 0.45s ease;
+  }
+  @keyframes quizMissingShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+  .quiz-q-head { display: flex; gap: 0.75rem; margin-bottom: 0.85rem; align-items: flex-start; }
+  .quiz-q-badge {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #2d5c00, #1f4000); color: white;
+    font-weight: 900; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(31,64,0,0.35);
+  }
+  .quiz-q-text { font-weight: 700; font-size: 0.88rem; color: #1e293b; line-height: 1.45; padding-top: 0.35rem; }
+  .quiz-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+  .quiz-opt-btn {
+    display: flex; align-items: flex-start; gap: 0.4rem; padding: 0.55rem 0.65rem;
+    border: 2px solid #e2e8f0; border-radius: 0.65rem; background: #f8fafc; cursor: pointer;
+    font-size: 0.75rem; text-align: left; transition: all 0.15s; color: #334155;
+  }
+  .quiz-opt-btn:hover { border-color: #2d5c00; background: #fffbeb; transform: translateY(-1px); }
+  .quiz-opt-btn.selected {
+    border-color: #1f4000; background: linear-gradient(135deg, #fffbeb, #dcfce7);
+    box-shadow: 0 3px 12px rgba(31,64,0,0.2); color: #14330f; font-weight: 600;
+  }
+  .quiz-opt-btn .opt-letter {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+    background: #e2e8f0; font-weight: 800; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .quiz-opt-btn.selected .opt-letter { background: linear-gradient(135deg, #2d5c00, #1f4000); color: white; }
+  .quiz-submit-bar { text-align: center; padding: 1.25rem 0 0.5rem; }
+  .quiz-submit-btn {
+    padding: 0.85rem 2.5rem; border-radius: 999px; border: none; cursor: pointer;
+    font-weight: 800; font-size: 1rem; color: white;
+    background: linear-gradient(135deg, #2d5c00, #1f4000);
+    box-shadow: 0 6px 24px rgba(31,64,0,0.4); transition: all 0.2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    min-width: 200px;
+  }
+  .quiz-submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(31,64,0,0.5); }
+  .quiz-submit-btn:disabled, .quiz-submit-btn.loading {
+    opacity: 0.9; cursor: wait; transform: none; pointer-events: none;
+  }
+  .quiz-btn-spinner {
+    display: inline-block; width: 1.05rem; height: 1.05rem; flex-shrink: 0;
+    border: 3px solid rgba(255,255,255,0.35); border-top-color: #fff;
+    border-radius: 50%; animation: quizBtnSpin 0.7s linear infinite;
+  }
+  @keyframes quizBtnSpin { to { transform: rotate(360deg); } }
+  .quiz-start-hero {
+    text-align: center; padding: 2.5rem 1.5rem;
+    background: linear-gradient(145deg, #312e81, #4c1d95); border-radius: 1.25rem; color: white;
+    border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(49,46,129,0.4);
+  }
+  .quiz-start-icon { font-size: 3rem; margin-bottom: 0.75rem; filter: drop-shadow(0 4px 12px rgba(45,92,0,0.5)); }
+  .quiz-start-btn {
+    margin-top: 1.25rem; padding: 0.9rem 2rem; border-radius: 999px; border: none;
+    font-weight: 800; font-size: 1rem; cursor: pointer; color: #4c1d95;
+    background: linear-gradient(135deg, #fef08a, #2d5c00); box-shadow: 0 6px 24px rgba(45,92,0,0.5);
+  }
+  .quiz-start-btn:hover { transform: scale(1.03); }
+
+  /* Builder 2-column Q&A */
+  .test-inline-form { border: 2px solid #bbf7d0; border-radius: 1.25rem; background: white; overflow: hidden; box-shadow: 0 12px 40px rgba(31,64,0,0.08); }
+  .test-inline-form-head {
+    padding: 1rem 1.25rem; background: linear-gradient(135deg, #fffbeb, #dcfce7);
+    border-bottom: 1px solid #bbf7d0; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .test-inline-form-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; max-height: 75vh; overflow-y: auto; }
+  .test-subtitle-block {
+    border: 2px solid #fde68a; border-radius: 1rem; padding: 1rem; background: linear-gradient(180deg, #fffbeb, white);
+  }
+  .test-subtitle-head {
+    display: flex; align-items: flex-end; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;
+  }
+  .test-subtitle-head .test-field { flex: 1; min-width: 180px; margin-bottom: 0; }
+  .test-subtitle-actions { display: flex; gap: 0.35rem; flex-shrink: 0; padding-bottom: 0.1rem; }
+  .quiz-build-card {
+    position: relative; border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1rem;
+    margin-bottom: 0; background: white; transition: border-color 0.2s; min-width: 0;
+  }
+  .quiz-build-card:hover { border-color: #fde68a; }
+  .test-inline-questions {
+    display: grid; grid-template-columns: 1fr; gap: 0.85rem;
+  }
+  @media (min-width: 900px) {
+    .test-inline-questions { grid-template-columns: 1fr 1fr; }
+  }
+  .quiz-build-num {
+    position: absolute; top: -10px; left: 12px; padding: 0.15rem 0.55rem; border-radius: 999px;
+    background: linear-gradient(135deg, #2d5c00, #1f4000); color: white; font-size: 0.65rem; font-weight: 800;
+  }
+  .quiz-build-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 0.5rem; }
+  @media (min-width: 768px) { .quiz-build-grid { grid-template-columns: 1fr 1fr; } }
+  .quiz-build-left textarea { min-height: 140px; }
+  .quiz-opt-input { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem; }
+  .quiz-opt-input .opt-tag {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center; color: white;
+  }
+  .quiz-opt-input .opt-tag.a { background: #3b82f6; }
+  .quiz-opt-input .opt-tag.b { background: #8b5cf6; }
+  .quiz-opt-input .opt-tag.c { background: #10b981; }
+  .quiz-opt-input .opt-tag.d { background: #f59e0b; }
+  .quiz-opt-input input { flex: 1; }
+  .quiz-correct-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.65rem; flex-wrap: wrap; }
+  .quiz-correct-row label { font-size: 0.68rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin: 0; }
+  .quiz-correct-pill {
+    width: 36px; height: 36px; border-radius: 10px; border: 2px solid #e2e8f0; background: #f8fafc;
+    font-weight: 800; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
+  }
+  .quiz-correct-pill.active { border-color: #1f4000; background: linear-gradient(135deg, #fef3c7, #bbf7d0); color: #14330f; box-shadow: 0 2px 8px rgba(31,64,0,0.25); }
+  .test-week-preview {
+    padding: 0.75rem 1rem; border-radius: 0.75rem; background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid #fde68a; font-size: 0.78rem; color: #92400e; line-height: 1.45;
+  }
+
+  /* Bookshelf library */
+  .quiz-bookshelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+  .quiz-book-card {
+    position: relative; border-radius: 1rem; overflow: hidden; cursor: pointer;
+    background: white; border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15,23,42,0.08); transition: all 0.25s;
+    min-height: 180px; display: flex;
+  }
+  .quiz-book-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(31,64,0,0.15); border-color: #fde68a; }
+  .quiz-book-spine {
+    width: 14px; flex-shrink: 0;
+    background: linear-gradient(180deg, #2d5c00, #1f4000, #14330f);
+  }
+  .quiz-book-spine.published { background: linear-gradient(180deg, #34d399, #059669, #047857); }
+  .quiz-book-cover { flex: 1; padding: 1rem 1.1rem; display: flex; flex-direction: column; }
+  .quiz-book-week { font-size: 0.68rem; color: #64748b; line-height: 1.4; margin-bottom: 0.5rem; }
+  .quiz-book-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.95rem; color: #0f172a; flex: 1; line-height: 1.35; }
+  .quiz-book-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; }
+  .quiz-book-qcount { font-size: 0.7rem; font-weight: 700; color: #1f4000; background: #fffbeb; padding: 0.2rem 0.5rem; border-radius: 999px; }
+  .quiz-book-expand { color: #94a3b8; font-size: 0.85rem; transition: transform 0.2s; }
+  .quiz-book-card.open .quiz-book-expand { transform: rotate(180deg); }
+  .quiz-book-detail {
+    display: none; grid-column: 1 / -1; background: #fafafa; border-radius: 1rem;
+    padding: 1.25rem; border: 1px solid #e2e8f0; margin-top: -0.5rem;
+  }
+  .quiz-book-detail.open { display: block; animation: testPopIn 0.25s ease; }
+  .quiz-lib-q { background: white; border-radius: 0.75rem; padding: 0.85rem; margin-bottom: 0.5rem; border: 1px solid #f1f5f9; }
+  .quiz-lib-subtitle { font-weight: 800; font-size: 0.78rem; color: #92400e; margin: 0.75rem 0 0.5rem; }
+
+  /* Paper list cards */
+  .quiz-paper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .quiz-paper-card {
+    background: white; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1rem;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05); transition: all 0.2s;
+  }
+  .quiz-paper-card:hover { border-color: #fde68a; box-shadow: 0 8px 24px rgba(45,92,0,0.12); }
+  .quiz-pick-card {
+    display: flex; flex-direction: column; gap: 0.55rem; cursor: pointer;
+    background: white; border: 2px solid #e2e8f0; border-radius: 1.1rem; padding: 1.05rem 1.1rem;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.06); transition: all 0.2s; text-align: left;
+  }
+  .quiz-pick-card:hover { border-color: #2d5c00; transform: translateY(-3px); box-shadow: 0 12px 32px rgba(45,92,0,0.18); }
+  .quiz-pick-card.current { border-color: #f59e0b; background: linear-gradient(180deg, #fffbeb, #fff); }
+  .quiz-pick-card.done { background: #f8fafc; cursor: pointer; }
+  .quiz-pick-card.done:hover { border-color: #86efac; }
+  .quiz-pick-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+  .quiz-pick-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1rem; color: #0f172a; line-height: 1.3; }
+  .quiz-pick-week { font-size: 0.72rem; color: #64748b; line-height: 1.4; }
+  .quiz-pick-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem; }
+  .quiz-pick-btn {
+    border: none; border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.75rem; font-weight: 800;
+    cursor: pointer; color: white; background: linear-gradient(135deg, #2d5c00, #1f4000);
+  }
+  .quiz-pick-btn.done { background: #059669; }
+  .quiz-back-btn { margin-bottom: 0.85rem; }
+
+  /* Results */
+  .quiz-result-hero {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 1.75rem 1rem 1.5rem; border-radius: 1.25rem; margin-bottom: 1.25rem;
+  }
+  .quiz-result-hero.pass {
+    background: linear-gradient(180deg, #ecfdf5 0%, #fff 55%, #fffbeb 100%);
+    border: 2px solid #6ee7b7;
+    box-shadow: 0 12px 36px rgba(16,185,129,0.18);
+  }
+  .quiz-result-hero.fail {
+    background: linear-gradient(180deg, #fef2f2 0%, #fff 55%, #f0fdf4 100%);
+    border: 2px solid #fca5a5;
+    box-shadow: 0 12px 36px rgba(239,68,68,0.16);
+  }
+  .quiz-result-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.05rem;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 0.4rem 1.15rem; border-radius: 999px; margin-bottom: 0.85rem;
+  }
+  .quiz-result-hero.pass .quiz-result-badge {
+    background: linear-gradient(135deg, #34d399, #059669); color: white;
+    box-shadow: 0 6px 18px rgba(5,150,105,0.35); animation: quizBadgePop 0.55s ease;
+  }
+  .quiz-result-hero.fail .quiz-result-badge {
+    background: linear-gradient(135deg, #f87171, #dc2626); color: white;
+    box-shadow: 0 6px 18px rgba(220,38,38,0.35); animation: quizFailShake 0.55s ease;
+  }
+  .quiz-result-fills {
+    display: flex; justify-content: center; align-items: flex-end;
+    margin: 0.75rem 0 1rem;
+  }
+  .quiz-visual-wrap { display: flex; flex-direction: column; align-items: center; }
+  .quiz-visual-label {
+    font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: #94a3b8; margin-top: 0.4rem;
+  }
+  .quiz-fail-banner {
+    display: flex; flex-direction: column; align-items: center; gap: 0.35rem;
+    width: calc(100% - 1.5rem); max-width: 520px; margin: 0 auto 1rem;
+    padding: 0.85rem 1.25rem 1rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+    box-shadow: 0 8px 24px rgba(185,28,28,0.35);
+    animation: quizFailShake 0.55s ease;
+  }
+  .quiz-fail-banner .quiz-fail-word {
+    font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.35rem;
+    letter-spacing: 0.18em; text-transform: uppercase;
+  }
+  .quiz-fail-banner .quiz-fail-msg {
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.15rem;
+    line-height: 1.35; text-align: center;
+  }
+  .quiz-bottle-scene { position: relative; width: 72px; height: 136px; }
+  .quiz-bottle-cap {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 13px; background: linear-gradient(180deg, #64748b, #475569);
+    border-radius: 4px 4px 2px 2px; z-index: 5;
+  }
+  .quiz-bottle-pump {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 18px; background: linear-gradient(90deg, #94a3b8, #cbd5e1, #94a3b8);
+    border-radius: 2px; z-index: 4;
+  }
+  .quiz-bottle-neck {
+    position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 16px; background: linear-gradient(90deg, #e2e8f0, #f8fafc, #e2e8f0);
+    border: 1px solid #cbd5e1; z-index: 3;
+  }
+  .quiz-bottle-body {
+    position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+    width: 64px; height: 92px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 40%, rgba(255,255,255,0.05) 100%);
+    border: 2px solid #cbd5e1; border-radius: 8px 8px 16px 16px; overflow: hidden;
+    box-shadow: inset -4px 0 8px rgba(0,0,0,0.04), inset 4px 0 8px rgba(255,255,255,0.5);
+  }
+  .quiz-bottle-fill {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 0; min-height: 0;
+    transition: height 1.1s cubic-bezier(0.34, 1.2, 0.64, 1);
+    border-radius: 0 0 14px 14px;
+  }
+  .quiz-bottle-shine {
+    position: absolute; top: 10%; left: 8px; width: 7px; height: 40%;
+    background: rgba(255,255,255,0.35); border-radius: 4px;
+  }
+  .quiz-bottle-bubble {
+    position: absolute; width: 5px; height: 5px; background: rgba(255,255,255,0.55);
+    border-radius: 50%; animation: quizBubble 2s ease-in-out infinite;
+  }
+  .quiz-fill-pass { background: linear-gradient(180deg, #6ee7b7 0%, #10b981 50%, #059669 100%); animation: quizGlow 1.6s ease-in-out infinite; }
+  .quiz-fill-fail { background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #b91c1c 100%); }
+  .quiz-fill-pct {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 0.78rem; font-weight: 900; z-index: 6; pointer-events: none;
+    background: rgba(255,255,255,0.96); padding: 3px 9px; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  }
+  .quiz-result-hero.pass .quiz-fill-pct { color: #047857; border: 2px solid #34d399; }
+  .quiz-result-hero.fail .quiz-fill-pct { color: #b91c1c; border: 2px solid #f87171; }
+  .quiz-applause-bar {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+    margin-bottom: 0.75rem;
+  }
+  .quiz-result-hero.pass .quiz-applause-bar {
+    background: rgba(16,185,129,0.12); color: #047857; border: 1px solid #6ee7b7;
+  }
+  .quiz-result-hero.fail .quiz-applause-bar {
+    background: rgba(239,68,68,0.1); color: #b91c1c; border: 1px solid #fca5a5;
+  }
+  .quiz-clap { display: inline-block; font-size: 1.35rem; line-height: 1; animation: quizClapL 0.38s ease-in-out infinite; }
+  .quiz-clap.right { animation: quizClapR 0.38s ease-in-out infinite; animation-delay: 0.08s; }
+  .quiz-result-scoreline { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 2rem; line-height: 1; margin-top: 0.25rem; }
+  .quiz-result-hero.pass .quiz-result-scoreline { color: #047857; }
+  .quiz-result-hero.fail .quiz-result-scoreline { color: #dc2626; }
+  .quiz-confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 8; }
+  .quiz-confetti-piece {
+    position: absolute; top: -8px; width: 8px; height: 8px; border-radius: 2px;
+    animation: quizConfettiFall linear forwards;
+  }
+  .quiz-confetti-emoji { width: auto; height: auto; background: none !important; font-size: 14px; }
+  @keyframes quizWave { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-2px) scaleX(1.05); } }
+  @keyframes quizGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.14); } }
+  @keyframes quizBubble { 0% { bottom: 18%; opacity: 0.65; } 100% { bottom: 82%; opacity: 0; transform: scale(0.5); } }
+  @keyframes quizClapL { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(18deg) scale(1.2); } }
+  @keyframes quizClapR { 0%, 100% { transform: rotate(12deg) scale(1); } 50% { transform: rotate(-18deg) scale(1.2); } }
+  @keyframes quizBadgePop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes quizFailShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes quizConfettiFall {
+    0% { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(280px) rotate(720deg) scale(0.6); opacity: 0; }
+  }
+  .test-score-ring { display: none; }
+  .test-score-inner { display: none; }
+  .test-q-block { border: 1px solid #f1f5f9; border-radius: 0.85rem; padding: 1rem; margin-bottom: 0.75rem; background: #fafafa; }
+  .test-q-block.correct { background: #ecfdf5; border-color: #6ee7b7; }
+  .test-q-block.wrong { background: #fef2f2; border-color: #fecaca; }
+  .test-filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .test-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .test-table th, .test-table td { padding: 0.5rem 0.65rem; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  .test-table th { background: #f8fafc; font-weight: 800; text-transform: uppercase; font-size: 0.65rem; color: #64748b; }
+  .quiz-result-card { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .quiz-result-item {
+    background: white; border-radius: 1rem; padding: 1rem; border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05); transition: all 0.2s;
+  }
+  .quiz-result-item:hover { border-color: #fde68a; transform: translateY(-2px); }
+  .quiz-result-score { font-size: 1.5rem; font-weight: 900; color: #1f4000; font-family: 'Outfit', sans-serif; }
+  .review-opts { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.65rem; }
+  .review-opt {
+    display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.45rem 0.6rem;
+    border-radius: 0.55rem; border: 2px solid #e2e8f0; background: #f8fafc; font-size: 0.75rem;
+  }
+  .review-opt .ro-letter {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; font-weight: 800; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center; background: #e2e8f0; color: #475569;
+  }
+  .review-opt.your-pick { border-color: #93c5fd; background: #eff6ff; }
+  .review-opt.your-pick .ro-letter { background: #3b82f6; color: white; }
+  .review-opt.correct-pick { border-color: #6ee7b7; background: #ecfdf5; }
+  .review-opt.correct-pick .ro-letter { background: #10b981; color: white; }
+  .review-opt.wrong-pick { border-color: #fca5a5; background: #fef2f2; }
+  .review-opt.wrong-pick .ro-letter { background: #ef4444; color: white; }
+  .review-opt-tag { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; margin-left: auto; flex-shrink: 0; }
+  .review-summary-line { font-size: 0.72rem; margin-top: 0.5rem; padding: 0.4rem 0.55rem; border-radius: 0.5rem; }
+  .review-summary-line.ok { background: #ecfdf5; color: #047857; }
+  .review-summary-line.bad { background: #fef2f2; color: #b91c1c; }
+  .report-period-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .report-period-btn {
+    padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    border: 2px solid #e2e8f0; background: white; color: #475569; cursor: pointer; transition: all 0.15s;
+  }
+  .report-period-btn:hover { border-color: #2d5c00; color: #1f4000; }
+  .report-period-btn.active {
+    background: linear-gradient(135deg, #2d5c00, #1f4000); border-color: transparent; color: white;
+    box-shadow: 0 3px 12px rgba(31,64,0,0.3);
+  }
+  .report-group-card {
+    border: 1px solid #e2e8f0; border-radius: 1rem; margin-bottom: 1rem; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  }
+  .report-group-head {
+    padding: 0.85rem 1rem; background: linear-gradient(135deg, #fffbeb, #dcfce7);
+    border-bottom: 1px solid #bbf7d0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .report-group-head:hover { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+  .report-group-body { padding: 0.75rem 1rem; display: none; }
+  .report-group-body.open { display: block; }
+  .report-group-stats { font-size: 0.72rem; color: #64748b; font-weight: 600; }
+  .score-summary-table { margin-bottom: 0; }
+  .score-summary-table th { font-size: 0.68rem; }
+  .score-summary-table td { font-size: 0.78rem; vertical-align: middle; }
+  .score-till-banner {
+    display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+    padding: 0.85rem 1rem; margin-bottom: 1rem; border-radius: 12px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a;
+  }
+  .score-till-banner strong { font-size: 1.35rem; color: #1f4000; }
+  .score-tables-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  @media (max-width: 768px) { .score-tables-grid { grid-template-columns: 1fr; } }
+  .score-period-block {
+    border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  .score-period-head {
+    padding: 0.55rem 0.75rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .score-period-block.score-type-week .score-period-head { background: #eff6ff; color: #2563eb; }
+  .score-period-block.score-type-month .score-period-head { background: #f5f3ff; color: #7c3aed; }
+  .score-period-block.score-type-quarter .score-period-head { background: #ecfdf5; color: #059669; }
+  .score-period-block.score-type-year .score-period-head { background: #f0fdf4; color: #1f4000; }
+  .score-period-block .score-summary-table { border: none; border-radius: 0; }
+  .score-period-block .score-summary-table th,
+  .score-period-block .score-summary-table td { padding: 0.5rem 0.75rem; }
+  .score-period-scroll { overflow-x: auto; }
+  .score-summary-table th.score-sticky-col,
+  .score-summary-table td.score-sticky-col {
+    position: sticky; left: 0; z-index: 2; min-width: 120px;
+    background: #fff; box-shadow: inset -1px 0 0 #f1f5f9;
+  }
+  .score-summary-table thead th.score-sticky-col { background: #f8fafc; z-index: 3; }
+  .score-summary-table td.score-sticky-col { font-weight: 700; }
+  .score-period-empty { padding: 0.75rem; font-size: 0.75rem; color: #94a3b8; text-align: center; }
+  .score-section-title { font-size: 0.8rem; font-weight: 800; color: #475569; margin: 1rem 0 0.65rem; }
+</style>
+
+<div class="test-page test-grid-bg min-h-full rounded-2xl p-4 sm:p-5 flex flex-col gap-4 relative" id="testModule">
+  <div id="testLoader" class="test-loader"><div class="w-10 h-10 border-4 border-green-500/30 border-t-green-500 rounded-full animate-spin"></div></div>
+
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-lg" style="background:linear-gradient(135deg,#2d5c00,#1f4000)">
+        <i class="fas fa-trophy text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-gray-900 font-display test-header-title">Quiz Arena</h1>
+        <p class="text-[11px] text-gray-500 font-medium test-header-sub">Open anytime · Pick any published quiz · One attempt each</p>
+      </div>
+    </div>
+    <button type="button" class="test-toolbar-btn" onclick="window.testReload()"><i class="fas fa-sync-alt"></i> Reload</button>
+  </div>
+
+  <div class="test-tab-bar" id="testTabBar"></div>
+  <div id="testPanel" class="relative flex-1 min-h-[320px]"></div>
+</div>
+
+<div class="test-dialog-overlay" id="testDialogOverlay" onclick="if(event.target===this)window.testDialogClose(false)">
+  <div class="test-dialog" onclick="event.stopPropagation()">
+    <div class="test-dialog-top">
+      <div class="test-dialog-icon" id="testDialogIcon"><i class="fas fa-question"></i></div>
+      <div class="test-dialog-title" id="testDialogTitle">Confirm</div>
+    </div>
+    <p class="test-dialog-msg" id="testDialogMsg"></p>
+    <div class="test-dialog-foot">
+      <button type="button" class="test-dialog-cancel" id="testDialogCancel" onclick="window.testDialogClose(false)">Cancel</button>
+      <button type="button" class="test-dialog-ok" id="testDialogOk" onclick="window.testDialogClose(true)">OK</button>
+    </div>
+  </div>
+</div>
+<div class="test-toast" id="testToast"></div>
+
+<script>
+(function() {
+  window.testState = {
+    user: '', role: '', isAdmin: false, weekLabel: '', tab: 'take',
+    bootstrap: null, currentPaper: null, selectedPaper: null, attemptId: null, answers: {},
+    builderTestId: null, builderData: null, filterOpts: null,
+    inlineForm: null, weekOpts: null, examActive: false,
+    dialogCb: null
+  };
+
+  window.testEsc = function(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  };
+
+  window.testNormalizeNewlines = function(s) {
+    return String(s || '').replace(/\\n/g, '\n');
+  };
+
+  window.testMultilineHint = function() {
+    return '<p class="test-multiline-hint"><i class="fas fa-level-down-alt"></i> Shift+Enter for new line</p>';
+  };
+
+  window.testAutoGrowTextarea = function(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight, 44) + 'px';
+  };
+
+  window.testInitMultilineFields = function(root) {
+    var scope = root || document;
+    var fields = scope.querySelectorAll('#inlineTitle, .is-name, .iq-text');
+    fields.forEach(function(el) {
+      window.testAutoGrowTextarea(el);
+      if (el._multilineBound) return;
+      el._multilineBound = true;
+      el.addEventListener('input', function() { window.testAutoGrowTextarea(el); });
+      el.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter' || !e.shiftKey) return;
+        setTimeout(function() { window.testAutoGrowTextarea(el); }, 0);
+      });
+    });
+  };
+
+  window.testWeekDisplay = function(obj) {
+    if (!obj) return '';
+    if (obj.weekDisplay) return obj.weekDisplay;
+    // Concise format: "Test Sat 15 Aug 2026-W33"
+    if (obj.testDateDisplay && obj.weekLabel) {
+      var raw = String(obj.weekLabel || '');
+      // extract Wnnn (week code) if present, e.g. "2026-W33" or "(2026-W33)"
+      var m = raw.match(/W\d+/i);
+      var weekPart = m ? m[0].toUpperCase() : raw.replace(/^\(|\)$/g, '');
+      return 'Test Sat ' + obj.testDateDisplay + '-' + weekPart;
+    }
+    if (obj.testDateDisplay) return 'Test Sat ' + obj.testDateDisplay;
+    if (obj.weekLabel) {
+      var raw2 = String(obj.weekLabel || '');
+      var m2 = raw2.match(/W\d+/i);
+      return m2 ? m2[0].toUpperCase() : raw2.replace(/^\(|\)$/g, '');
+    }
+    return '';
+  };
+
+  window.testEmptyQuestion = function() {
+    return { questionText: '', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A' };
+  };
+
+  window.testEmptySection = function() {
+    return { name: '', questions: [window.testEmptyQuestion()] };
+  };
+
+  window.testGetOptionText = function(r, letter) {
+    if (!r || !letter) return '';
+    if (r['option' + letter]) return r['option' + letter];
+    if (letter === r.selectedOption && r.selectedOptionText) return r.selectedOptionText;
+    if (letter === r.correctOption && r.correctOptionText) return r.correctOptionText;
+    return '';
+  };
+
+  window.testReviewOptionsHtml = function(r) {
+    var sel = (r.selectedOption || '').toUpperCase();
+    var cor = (r.correctOption || '').toUpperCase();
+    var html = '<div class="review-opts">';
+    ['A', 'B', 'C', 'D'].forEach(function(opt) {
+      var txt = window.testGetOptionText(r, opt);
+      if (!txt) return;
+      var cls = 'review-opt';
+      var tag = '';
+      if (opt === sel && opt === cor) { cls += ' correct-pick'; tag = 'Your answer ✓'; }
+      else if (opt === sel && opt !== cor) { cls += ' wrong-pick'; tag = 'Your answer ✗'; }
+      else if (opt === cor && sel !== cor) { cls += ' correct-pick'; tag = 'Correct answer'; }
+      html += '<div class="' + cls + '"><span class="ro-letter">' + opt + '</span><span>' + window.testEsc(txt) + '</span>';
+      if (tag) html += '<span class="review-opt-tag">' + tag + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+    if (!sel) {
+      html += '<div class="review-summary-line bad"><i class="fas fa-minus-circle mr-1"></i> You did not answer this question. Correct: <strong>' + cor + '</strong> — ' + window.testEsc(r.correctOptionText || window.testGetOptionText(r, cor)) + '</div>';
+    } else if (r.isCorrect) {
+      html += '<div class="review-summary-line ok"><i class="fas fa-check-circle mr-1"></i> Correct! You chose <strong>' + sel + '</strong></div>';
+    } else {
+      html += '<div class="review-summary-line bad"><i class="fas fa-times-circle mr-1"></i> You chose <strong>' + sel + '</strong> · Correct was <strong>' + cor + '</strong></div>';
+    }
+    return html;
+  };
+
+  window.testGetUser = function() { return (localStorage.getItem('erp_logged_user') || '').trim(); };
+  window.testGetRole = function() { return (localStorage.getItem('erp_logged_role') || '').trim(); };
+
+  window.testSetArenaMode = function(on) {
+    window.testState.examActive = !!on;
+    var mod = document.getElementById('testModule');
+    if (mod) mod.classList.toggle('test-arena-mode', !!on);
+  };
+
+  /* ── Custom dialog / toast (replaces browser alert/confirm) ── */
+  window.testDialogClose = function(ok) {
+    document.getElementById('testDialogOverlay').classList.remove('open');
+    var cb = window.testState.dialogCb;
+    window.testState.dialogCb = null;
+    if (cb) cb(!!ok);
+  };
+
+  window.testDialog = function(opts) {
+    opts = opts || {};
+    var type = opts.type || 'alert';
+    var iconClass = opts.iconClass || (type === 'confirm' ? 'danger' : '');
+    var iconEl = document.getElementById('testDialogIcon');
+    iconEl.className = 'test-dialog-icon' + (iconClass ? ' ' + iconClass : '');
+    if (type === 'confirm' || iconClass === 'danger') {
+      iconEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+    } else if (iconClass === 'success') {
+      iconEl.innerHTML = '<i class="fas fa-check-circle"></i>';
+    } else {
+      iconEl.innerHTML = '<i class="fas fa-info-circle"></i>';
+    }
+    var titleEl = document.getElementById('testDialogTitle');
+    titleEl.textContent = opts.title || (type === 'confirm' ? 'Confirm' : 'Notice');
+    titleEl.classList.toggle('danger-title', iconClass === 'danger');
+    var topEl = titleEl.parentElement;
+    if (topEl) topEl.classList.toggle('danger-top', iconClass === 'danger');
+    document.getElementById('testDialogMsg').textContent = opts.message || '';
+    document.getElementById('testDialogCancel').style.display = type === 'confirm' ? 'block' : 'none';
+    var okBtn = document.getElementById('testDialogOk');
+    okBtn.textContent = opts.okText || (type === 'confirm' ? 'Yes, proceed' : 'OK');
+    okBtn.className = 'test-dialog-ok' + (iconClass === 'danger' && type !== 'confirm' ? ' danger' : '');
+    window.testState.dialogCb = opts.onClose || null;
+    document.getElementById('testDialogOverlay').classList.add('open');
+  };
+
+  window.testAlert = function(msg, title, iconClass) {
+    window.testDialog({
+      type: 'alert', title: title || 'Notice', message: msg,
+      iconClass: iconClass || '', onClose: function() {}
+    });
+  };
+
+  window.testConfirm = function(msg, title, onYes) {
+    window.testDialog({
+      type: 'confirm', title: title || 'Are you sure?', message: msg,
+      onClose: function(ok) { if (ok && onYes) onYes(); }
+    });
+  };
+
+  window.testToast = function(msg) {
+    var el = document.getElementById('testToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(function() { el.classList.remove('show'); }, 2800);
+  };
+
+  window.testSetLoading = function(on) {
+    document.getElementById('testLoader').classList.toggle('show', !!on);
+  };
+
+  window.testSetSubmitBtnLoading = function(on) {
+    var btn = document.getElementById('quizSubmitBtn');
+    if (!btn) return;
+    if (on) {
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btn.innerHTML = '<span class="quiz-btn-spinner"></span> Submitting...';
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.innerHTML = '<i class="fas fa-flag-checkered mr-1"></i> Submit Quiz';
+    }
+  };
+
+  window.testRun = function(action, payload, ok, opts) {
+    opts = opts || {};
+    if (!opts.noOverlay) window.testSetLoading(true);
+    google.script.run.withSuccessHandler(function(res) {
+      if (!opts.noOverlay) window.testSetLoading(false);
+      if (ok) ok(res);
+    }).withFailureHandler(function(e) {
+      if (!opts.noOverlay) window.testSetLoading(false);
+      if (opts.onError) opts.onError(e);
+      else window.testAlert(e.message || 'Server error', 'Error');
+    }).testApi(action, payload || {});
+  };
+
+  window.testReload = function() { window.testSetArenaMode(false); window.testInit(); };
+
+  window.testRenderTabs = function() {
+    var tabs = [
+      { id: 'take', label: 'Take Quiz', icon: 'fa-gamepad' },
+      { id: 'results', label: 'My Scores', icon: 'fa-medal' }
+    ];
+    if (window.testState.isAdmin) {
+      tabs.push({ id: 'create', label: 'Create Paper', icon: 'fa-edit' });
+      tabs.push({ id: 'library', label: 'Library', icon: 'fa-book-open' });
+      tabs.push({ id: 'reports', label: 'Reports', icon: 'fa-chart-line' });
+    }
+    document.getElementById('testTabBar').innerHTML = tabs.map(function(t) {
+      return '<button type="button" class="test-tab' + (window.testState.tab === t.id ? ' active' : '') +
+        '" onclick="window.testSwitchTab(\'' + t.id + '\')"><i class="fas ' + t.icon + ' mr-1"></i> ' + t.label + '</button>';
+    }).join('');
+  };
+
+  window.testSwitchTab = function(tab) {
+    window.testState.tab = tab;
+    if (tab !== 'take') window.testSetArenaMode(false);
+    window.testRenderTabs();
+    if (tab === 'take') window.testRenderTake();
+    else if (tab === 'results') window.testRenderResults();
+    else if (tab === 'create') window.testRenderCreate();
+    else if (tab === 'library') window.testRenderLibrary();
+    else if (tab === 'reports') window.testRenderReports();
+  };
+
+  window.testGetAvailablePapers = function() {
+    var b = window.testState.bootstrap;
+    var papers = (b && b.availablePapers) || [];
+    if (papers.length) return papers;
+    if (b && b.currentPaper && b.currentPaper.status === 'published') {
+      var att = b.currentAttempt || {};
+      return [Object.assign({}, b.currentPaper, {
+        attemptStatus: att.status || '',
+        attemptId: att.attemptId || '',
+        score: att.score, total: att.total, percentage: att.percentage
+      })];
+    }
+    return [];
+  };
+
+  window.testFindAvailablePaper = function(testId) {
+    var papers = window.testGetAvailablePapers();
+    return papers.filter(function(p) { return p.testId === testId; })[0] || null;
+  };
+
+  window.testGetSelectedPaper = function() {
+    return window.testState.selectedPaper ||
+      (window.testState.bootstrap && window.testState.bootstrap.currentPaper) || null;
+  };
+
+  window.testBackToQuizList = function() {
+    window.testState.selectedPaper = null;
+    window.testState.attemptId = null;
+    window.testSetArenaMode(false);
+    window.testState.tab = 'take';
+    window.testRenderTabs();
+    window.testRenderTake();
+  };
+
+  window.testRenderTakeCard = function(p) {
+    var done = p.attemptStatus === 'submitted';
+    var resume = p.attemptStatus === 'in_progress';
+    var cls = 'quiz-pick-card' + (p.isCurrentWeek ? ' current' : '') + (done ? ' done' : '');
+    var badge = done
+      ? '<span class="test-badge published">Done · ' + (p.percentage || 0) + '%</span>'
+      : (p.isCurrentWeek
+        ? '<span class="test-badge published">This week</span>'
+        : '<span class="test-badge draft">Open anytime</span>');
+    var action = done ? 'View result' : (resume ? 'Resume quiz' : 'Take quiz');
+    var btnCls = 'quiz-pick-btn' + (done ? ' done' : '');
+    return '<button type="button" class="' + cls + '" onclick="window.testOpenPaper(\'' + window.testEsc(p.testId) + '\')">' +
+      '<div class="quiz-pick-top"><p class="quiz-pick-title">' + window.testEsc(window.testNormalizeNewlines(p.title)) + '</p>' + badge + '</div>' +
+      '<p class="quiz-pick-week">' + window.testWeekDisplay(p) + '</p>' +
+      '<div class="quiz-pick-foot">' +
+      '<span class="quiz-book-qcount"><i class="fas fa-question-circle"></i> ' + (p.questionCount || 0) + ' Q</span>' +
+      '<span class="' + btnCls + '">' + action + '</span></div></button>';
+  };
+
+  window.testRenderTakeStart = function(paper) {
+    var papers = window.testGetAvailablePapers();
+    var back = papers.length > 1
+      ? '<button type="button" class="test-toolbar-btn quiz-back-btn" onclick="window.testBackToQuizList()"><i class="fas fa-arrow-left"></i> All quizzes</button>'
+      : '';
+    window.testSetArenaMode(true);
+    document.getElementById('testPanel').innerHTML = back +
+      '<div class="quiz-start-hero">' +
+      '<div class="quiz-start-icon">⚡</div>' +
+      '<h2 class="font-black font-display text-2xl mb-1">' + window.testEsc(window.testNormalizeNewlines(paper.title)) + '</h2>' +
+      '<p class="text-sm opacity-85">' + window.testWeekDisplay(paper) + '</p>' +
+      '<p class="text-xs opacity-70 mt-2"><i class="fas fa-clock mr-1"></i> Open anytime · No week deadline · One attempt</p>' +
+      '<button type="button" class="quiz-start-btn" onclick="window.testStartExam()"><i class="fas fa-play mr-1"></i> ' +
+      (paper.attemptStatus === 'in_progress' ? 'Resume Quiz' : 'Start Quiz') + '</button></div>' +
+      '<div id="testExamBody"></div>';
+  };
+
+  window.testOpenPaper = function(testId) {
+    var paper = window.testFindAvailablePaper(testId);
+    if (!paper) return;
+    window.testState.selectedPaper = paper;
+    if (paper.attemptStatus === 'submitted' && paper.attemptId) {
+      window.testShowResultInline(paper.attemptId);
+      return;
+    }
+    window.testRenderTakeStart(paper);
+  };
+
+  window.testRenderTake = function() {
+    var panel = document.getElementById('testPanel');
+    var papers = window.testGetAvailablePapers();
+    if (!papers.length) {
+      window.testSetArenaMode(false);
+      panel.innerHTML = '<div class="quiz-start-hero">' +
+        '<div class="quiz-start-icon">🏆</div>' +
+        '<h2 class="font-black font-display text-xl mb-1">No Quizzes Available</h2>' +
+        '<p class="text-sm opacity-70 mt-2">Published quizzes stay open anytime. Check back when a paper is published.</p></div>';
+      return;
+    }
+    var pending = papers.filter(function(p) { return p.attemptStatus !== 'submitted'; });
+    var done = papers.filter(function(p) { return p.attemptStatus === 'submitted'; });
+    if (papers.length === 1 && pending.length === 1) {
+      window.testState.selectedPaper = pending[0];
+      window.testRenderTakeStart(pending[0]);
+      return;
+    }
+    if (papers.length === 1 && done.length === 1 && done[0].attemptId) {
+      window.testShowResultInline(done[0].attemptId);
+      return;
+    }
+    window.testSetArenaMode(false);
+    var html = '<div class="test-card"><div class="test-card-head">' +
+      '<h2 class="font-black font-display"><i class="fas fa-list-check text-green-500 mr-1"></i> Choose a Quiz</h2>' +
+      '<p class="text-xs text-slate-500 mt-1">All published quizzes stay active. Take any paper anytime — no week deadline.</p></div>' +
+      '<div class="test-card-body">';
+    if (pending.length) {
+      html += '<p class="score-section-title"><i class="fas fa-bolt mr-1"></i> Available to take (' + pending.length + ')</p>';
+      html += '<div class="quiz-paper-grid">' + pending.map(window.testRenderTakeCard).join('') + '</div>';
+    }
+    if (done.length) {
+      html += '<p class="score-section-title"><i class="fas fa-check-circle mr-1"></i> Completed (' + done.length + ')</p>';
+      html += '<div class="quiz-paper-grid">' + done.map(window.testRenderTakeCard).join('') + '</div>';
+    }
+    html += '</div></div>';
+    panel.innerHTML = html;
+  };
+
+  window.testStartExam = function() {
+    var paper = window.testGetSelectedPaper();
+    if (!paper) return;
+    window.testRun('startAttempt', { testId: paper.testId, username: window.testState.user },
+      function(res) {
+        if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Could not start', 'Oops'); return; }
+        window.testState.attemptId = res.attemptId;
+        window.testLoadExam(paper.testId);
+      });
+  };
+
+  window.testLoadExam = function(testId) {
+    window.testRun('paperFull', { testId: testId, username: window.testState.user, role: window.testState.role },
+      function(res) {
+        if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Load failed', 'Error'); return; }
+        window.testState.currentPaper = res.data;
+        window.testState.answers = {};
+        window.testSetArenaMode(true);
+        window.testRenderExamForm();
+      });
+  };
+
+  window.testRenderExamForm = function() {
+    var data = window.testState.currentPaper;
+    var paper = window.testGetSelectedPaper() || (data && data.paper) || {};
+    if (!data) return;
+    var qNum = 0;
+    var html = '<div class="quiz-arena mt-4"><div class="quiz-arena-head"><div class="quiz-arena-head-inner">' +
+      '<div class="quiz-arena-title">' + window.testEsc(window.testNormalizeNewlines(paper.title)) + '</div>' +
+      '<div class="quiz-arena-meta">' + window.testWeekDisplay(paper) + '</div>' +
+      '<div class="quiz-progress-wrap"><div class="quiz-progress-bar"><div id="testProgress" class="quiz-progress-fill" style="width:0%"></div></div>' +
+      '<div class="quiz-progress-text"><span id="testProgText">0</span> / ' + data.questionCount + ' answered · All questions compulsory</div></div></div></div>' +
+      '<div class="quiz-arena-body">';
+    data.sections.forEach(function(sec) {
+      html += '<div class="quiz-section-title"><i class="fas fa-bookmark"></i> ' + window.testEsc(window.testNormalizeNewlines(sec.name)) + '</div>';
+      html += '<div class="quiz-q-grid">';
+      sec.questions.forEach(function(q) {
+        qNum++;
+        var numStr = qNum < 10 ? '0' + qNum : String(qNum);
+        html += '<div class="quiz-q-card" id="qcard_' + q.questionId + '" data-qid="' + q.questionId + '">' +
+          '<div class="quiz-q-head"><div class="quiz-q-badge">' + numStr + '</div>' +
+          '<p class="quiz-q-text">' + window.testEsc(window.testNormalizeNewlines(q.questionText)) + '</p></div><div class="quiz-opt-grid">';
+        ['A', 'B', 'C', 'D'].forEach(function(opt) {
+          var val = q['option' + opt];
+          if (!val) return;
+          html += '<button type="button" class="quiz-opt-btn" data-qid="' + q.questionId + '" data-opt="' + opt + '" onclick="window.testPickAnswer(\'' + q.questionId + '\',\'' + opt + '\',this)">' +
+            '<span class="opt-letter">' + opt + '</span><span>' + window.testEsc(val) + '</span></button>';
+        });
+        html += '</div></div>';
+      });
+      html += '</div>';
+    });
+    html += '<div class="quiz-submit-bar"><button type="button" class="quiz-submit-btn" id="quizSubmitBtn" onclick="window.testSubmitExam()"><i class="fas fa-flag-checkered mr-1"></i> Submit Quiz</button></div></div></div>';
+    document.getElementById('testPanel').innerHTML = html;
+    window.testUpdateProgress();
+  };
+
+  window.testPickAnswer = function(qid, opt, btn) {
+    window.testState.answers[qid] = opt;
+    var card = document.getElementById('qcard_' + qid);
+    if (card) {
+      card.classList.add('answered');
+      card.classList.remove('missing');
+      card.querySelectorAll('.quiz-opt-btn').forEach(function(b) { b.classList.remove('selected'); });
+      if (btn) btn.classList.add('selected');
+    }
+    window.testUpdateProgress();
+  };
+
+  window.testGetUnanswered = function() {
+    var data = window.testState.currentPaper;
+    if (!data || !data.sections) return [];
+    var missing = [];
+    var qNum = 0;
+    data.sections.forEach(function(sec) {
+      (sec.questions || []).forEach(function(q) {
+        qNum++;
+        if (!window.testState.answers[q.questionId]) {
+          missing.push({ questionId: q.questionId, number: qNum });
+        }
+      });
+    });
+    return missing;
+  };
+
+  window.testHighlightUnanswered = function(missing) {
+    document.querySelectorAll('.quiz-q-card.missing').forEach(function(card) {
+      card.classList.remove('missing');
+    });
+    if (!missing || !missing.length) return;
+    missing.forEach(function(item) {
+      var card = document.getElementById('qcard_' + item.questionId);
+      if (card) card.classList.add('missing');
+    });
+    var first = document.getElementById('qcard_' + missing[0].questionId);
+    if (first && first.scrollIntoView) {
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  window.testUpdateProgress = function() {
+    var data = window.testState.currentPaper;
+    if (!data) return;
+    var n = Object.keys(window.testState.answers).length;
+    var el = document.getElementById('testProgress');
+    var tx = document.getElementById('testProgText');
+    if (el) el.style.width = (data.questionCount ? (n / data.questionCount * 100) : 0) + '%';
+    if (tx) tx.textContent = n;
+  };
+
+  window.testSubmitExam = function() {
+    var data = window.testState.currentPaper;
+    if (!data) return;
+    var doSubmit = function() {
+      var answers = [];
+      Object.keys(window.testState.answers).forEach(function(qid) {
+        answers.push({ questionId: qid, selectedOption: window.testState.answers[qid] });
+      });
+      window.testSetSubmitBtnLoading(true);
+      window.testRun('submitAttempt', {
+        attemptId: window.testState.attemptId, username: window.testState.user, answers: answers
+      }, function(res) {
+        if (!res || !res.success) {
+          window.testSetSubmitBtnLoading(false);
+          window.testAlert(res && res.message ? res.message : 'Submit failed', 'Error');
+          return;
+        }
+        if (res.emailSent) {
+          window.testToast('Result emailed to ' + (res.emailTo || 'your registered address'));
+        } else if (res.emailError) {
+          window.testToast('Quiz saved, but email failed: ' + res.emailError);
+        }
+        window.testSetArenaMode(false);
+        window.testInit(function() { window.testShowResultInline(res.attemptId); }, { noOverlay: true });
+      }, {
+        noOverlay: true,
+        onError: function(e) {
+          window.testSetSubmitBtnLoading(false);
+          window.testAlert(e.message || 'Server error', 'Error');
+        }
+      });
+    };
+    var missing = window.testGetUnanswered();
+    if (missing.length) {
+      window.testHighlightUnanswered(missing);
+      var nums = missing.map(function(item) { return 'Q' + item.number; }).join(', ');
+      var skipWord = missing.length === 1 ? 'question' : 'questions';
+      window.testAlert(
+        'You missed ' + missing.length + ' ' + skipWord + ' (' + nums + '). All questions are compulsory. Submit cannot happen until every question is answered.',
+        'Missing Question' + (missing.length === 1 ? '' : 's'),
+        'danger'
+      );
+      return;
+    }
+    window.testConfirm('Ready to submit? You cannot retake this quiz.', 'Submit Quiz', doSubmit);
+  };
+
+  window.testIsPass = function(pct) { return Number(pct) > 79; };
+
+  window.testBuildFillVisuals = function(pct, passed) {
+    var fillCls = passed ? 'quiz-fill-pass' : 'quiz-fill-fail';
+    var h = Math.max(0, Math.min(100, Number(pct) || 0));
+    var bubbles = h >= 20
+      ? '<span class="quiz-bottle-bubble" style="left:25%;bottom:28%"></span>' +
+        '<span class="quiz-bottle-bubble" style="left:58%;bottom:40%"></span>' +
+        '<span class="quiz-bottle-bubble" style="left:40%;bottom:22%"></span>'
+      : '';
+    return '<div class="quiz-result-fills">' +
+      '<div class="quiz-visual-wrap">' +
+        '<div class="quiz-bottle-scene">' +
+          '<div class="quiz-bottle-cap"></div>' +
+          '<div class="quiz-bottle-pump"></div>' +
+          '<div class="quiz-bottle-neck"></div>' +
+          '<div class="quiz-bottle-body">' +
+            '<div class="quiz-bottle-fill ' + fillCls + '" data-fill="' + h + '" style="height:0">' +
+              '<div class="quiz-bottle-shine"></div>' + bubbles +
+            '</div>' +
+            '<span class="quiz-fill-pct">' + h + '%</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="quiz-visual-label"><i class="fas fa-flask mr-0.5"></i> Hand Wash</p>' +
+      '</div>' +
+    '</div>';
+  };
+
+  window.testAnimateResultFill = function(root) {
+    if (!root) return;
+    var fills = root.querySelectorAll('[data-fill]');
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        fills.forEach(function(el) { el.style.height = el.getAttribute('data-fill') + '%'; });
+      });
+    });
+  };
+
+  window.testSpawnResultConfetti = function(layer, passed) {
+    if (!layer) return;
+    var colors = passed
+      ? ['#10b981', '#34d399', '#2d5c00', '#2d5c00', '#38bdf8', '#a3e635']
+      : ['#ef4444', '#f87171', '#fb7185', '#2d5c00'];
+      var emojis = passed ? ['👏', '🎉', '✨', '🏆', '🎊'] : ['✨'];
+    var n = passed ? 28 : 10;
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('div');
+      var isEmoji = Math.random() > 0.4;
+      el.className = isEmoji ? 'quiz-confetti-piece quiz-confetti-emoji' : 'quiz-confetti-piece';
+      if (isEmoji) {
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.fontSize = (12 + Math.random() * 10) + 'px';
+      } else {
+        el.style.background = colors[i % colors.length];
+        if (Math.random() > 0.5) el.style.borderRadius = '50%';
+      }
+      el.style.left = (4 + Math.random() * 92) + '%';
+      el.style.animationDuration = (1.8 + Math.random() * 2) + 's';
+      el.style.animationDelay = (Math.random() * 0.45) + 's';
+      layer.appendChild(el);
+    }
+  };
+
+  window.testBuildResultHero = function(d) {
+    var pct = Number(d.attempt && d.attempt.percentage) || 0;
+    var passed = window.testIsPass(pct);
+    var score = (d.attempt && d.attempt.score) || 0;
+    var total = (d.attempt && d.attempt.total) || 0;
+    var title = d.paper ? d.paper.title : 'Quiz Result';
+    var statusHtml = passed
+      ? '<div class="quiz-result-badge"><i class="fas fa-trophy"></i> Pass</div>' +
+        '<div class="quiz-applause-bar"><span class="quiz-clap">👏</span> Well done — keep it up! <span class="quiz-clap right">👏</span></div>'
+      : '<div class="quiz-fail-banner"><span class="quiz-fail-word">Fail</span>' +
+        '<span class="quiz-fail-msg">Need 80%+ to pass</span></div>';
+    return '<div class="quiz-result-hero ' + (passed ? 'pass' : 'fail') + '" id="quizResultHero">' +
+      '<div class="quiz-confetti-layer" id="quizResultConfetti"></div>' +
+      statusHtml +
+      window.testBuildFillVisuals(pct, passed) +
+      '<div class="quiz-result-scoreline">' + pct + '%</div>' +
+      '<p class="text-sm font-bold mt-1 ' + (passed ? 'text-emerald-700' : 'text-red-600') + '">' + score + ' / ' + total + ' correct</p>' +
+      '<h2 class="font-black text-xl font-display mt-3">' + window.testEsc(title) + '</h2>' +
+      '<p class="text-sm text-gray-500 test-week-tag mt-1">' + window.testWeekDisplay(d.paper) + '</p>' +
+    '</div>';
+  };
+
+  window.testShowResultInline = function(attemptId) {
+    window.testSetArenaMode(false);
+    window.testRun('result', { attemptId: attemptId, username: window.testState.user, role: window.testState.role },
+      function(res) {
+        if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Could not load result', 'Error'); return; }
+        var d = res.data;
+        var html = '<div class="test-card"><div class="test-card-body">';
+        if (window.testGetAvailablePapers().length > 1) {
+          html += '<button type="button" class="test-toolbar-btn quiz-back-btn" onclick="window.testBackToQuizList()"><i class="fas fa-arrow-left"></i> All quizzes</button>';
+        }
+        html += window.testBuildResultHero(d);
+        html += '<h3 class="font-bold text-gray-800 mb-3"><i class="fas fa-list-check mr-1 text-green-600"></i> Answer Review</h3><div class="quiz-q-grid">';
+        d.review.forEach(function(r, i) {
+          var cls = r.isCorrect ? 'correct' : 'wrong';
+          html += '<div class="test-q-block ' + cls + '"><p class="text-xs text-green-700 font-bold mb-1">' + window.testEsc(r.sectionName) + '</p>';
+          html += '<p class="font-semibold mb-1 text-sm">' + (i + 1) + '. ' + window.testEsc(r.questionText) + '</p>';
+          html += window.testReviewOptionsHtml(r) + '</div>';
+        });
+        html += '</div></div></div>';
+        document.getElementById('testPanel').innerHTML = html;
+        window.testAnimateResultFill(document.getElementById('quizResultHero'));
+        window.testSpawnResultConfetti(document.getElementById('quizResultConfetti'), window.testIsPass(d.attempt.percentage));
+        window.testState.tab = 'take';
+        window.testRenderTabs();
+      });
+  };
+
+  window.testRenderResults = function() {
+    var attempts = (window.testState.bootstrap && window.testState.bootstrap.myAttempts) || [];
+    var html = '<div class="test-card"><div class="test-card-head"><h2 class="font-black font-display"><i class="fas fa-medal text-green-500 mr-1"></i> My Scores</h2></div><div class="test-card-body">';
+    if (!attempts.length) {
+      html += '<div class="text-center py-12 text-gray-400"><i class="fas fa-trophy text-4xl mb-3 opacity-30"></i><p>No quiz attempts yet. Take any open quiz anytime!</p></div>';
+    } else {
+      html += window.testBuildScoreSummaryTable(attempts);
+      html += '<p class="score-section-title"><i class="fas fa-list mr-1"></i> All My Quizzes</p>';
+      html += window.testRenderAttemptCards(attempts, false);
+    }
+    html += '</div></div>';
+    document.getElementById('testPanel').innerHTML = html;
+  };
+
+  window.testAvgPct = function(rows) {
+    if (!rows.length) return 0;
+    return Math.round(rows.reduce(function(s, x) { return s + (x.percentage || 0); }, 0) / rows.length * 10) / 10;
+  };
+
+  window.testGroupAttempts = function(attempts, groupBy) {
+    var gMap = {};
+    attempts.forEach(function(a) {
+      var key = 'other', label = 'Other';
+      if (groupBy === 'week') { key = a.weekLabel || 'unknown'; label = a.weekDisplay || a.weekLabel; }
+      else if (groupBy === 'month') { key = String(a.year) + '-M' + String(a.month); label = a.month ? ('Month ' + a.month + ', ' + a.year) : key; }
+      else if (groupBy === 'quarter') { key = String(a.year) + '-' + String(a.quarter); label = a.quarter ? (a.quarter + ' ' + a.year) : key; }
+      else if (groupBy === 'year') { key = String(a.year || 'unknown'); label = a.year ? ('Year ' + a.year) : key; }
+      if (!gMap[key]) gMap[key] = { key: key, label: label, attempts: [] };
+      gMap[key].attempts.push(a);
+    });
+    return Object.keys(gMap).map(function(k) {
+      var rows = gMap[k].attempts;
+      return { key: gMap[k].key, label: gMap[k].label, totalAttempts: rows.length, avgPercentage: window.testAvgPct(rows), attempts: rows };
+    }).sort(function(a, b) { return String(b.key).localeCompare(String(a.key)); });
+  };
+
+  window.testGetPeriodMeta = function(a, groupBy) {
+    if (groupBy === 'week') return { key: a.weekLabel || 'unknown', label: a.weekDisplay || a.weekLabel || 'Unknown' };
+    if (groupBy === 'month') {
+      var mk = String(a.year) + '-M' + String(a.month);
+      return { key: mk, label: a.month ? ('Month ' + a.month + ', ' + a.year) : 'Other' };
+    }
+    if (groupBy === 'quarter') {
+      var qk = String(a.year) + '-' + String(a.quarter);
+      return { key: qk, label: a.quarter ? (a.quarter + ' ' + a.year) : 'Other' };
+    }
+    if (groupBy === 'year') {
+      var yk = String(a.year || 'unknown');
+      return { key: yk, label: a.year ? ('Year ' + a.year) : 'Unknown' };
+    }
+    return { key: 'other', label: 'Other' };
+  };
+
+  window.testPivotPeriodMatrix = function(attempts, groupBy) {
+    var cellMap = {}, periodMap = {}, userSet = {};
+    attempts.forEach(function(a) {
+      var p = window.testGetPeriodMeta(a, groupBy);
+      var user = a.username || (window.testState && window.testState.user) || 'User';
+      userSet[user] = true;
+      periodMap[p.key] = p.label;
+      var ck = user + '\0' + p.key;
+      if (!cellMap[ck]) cellMap[ck] = { sum: 0, count: 0, scoreSum: 0, totalSum: 0 };
+      cellMap[ck].sum += (a.percentage || 0);
+      cellMap[ck].count++;
+      cellMap[ck].scoreSum += (Number(a.score) || 0);
+      cellMap[ck].totalSum += (Number(a.total) || 0);
+    });
+    var periods = Object.keys(periodMap).map(function(k) { return { key: k, label: periodMap[k] }; })
+      .sort(function(a, b) { return String(b.key).localeCompare(String(a.key)); });
+    var users = Object.keys(userSet).sort();
+    return {
+      users: users,
+      periods: periods,
+      getAvg: function(user, periodKey) {
+        var c = cellMap[user + '\0' + periodKey];
+        if (!c || !c.count) return null;
+        return Math.round(c.sum / c.count * 10) / 10;
+      },
+      getCounts: function(user, periodKey) {
+        var c = cellMap[user + '\0' + periodKey];
+        if (!c || !c.count) return null;
+        return { score: Math.round(c.scoreSum), total: Math.round(c.totalSum) };
+      }
+    };
+  };
+
+  window.testBuildOnePeriodTable = function(title, icon, typeClass, attempts, groupBy) {
+    var matrix = window.testPivotPeriodMatrix(attempts, groupBy);
+    var html = '<div class="score-period-block ' + typeClass + '">' +
+      '<div class="score-period-head"><i class="fas ' + icon + ' mr-1"></i> ' + title + '</div>';
+    if (!matrix.periods.length || !matrix.users.length) {
+      html += '<div class="score-period-empty">No data yet</div></div>';
+      return html;
+    }
+    html += '<div class="score-period-scroll"><table class="test-table score-summary-table"><thead><tr>' +
+      '<th class="score-sticky-col">User</th>';
+    matrix.periods.forEach(function(p) {
+      html += '<th class="whitespace-nowrap">' + window.testEsc(p.label) + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+    matrix.users.forEach(function(user) {
+      html += '<tr><td class="score-sticky-col">' + window.testEsc(user) + '</td>';
+      matrix.periods.forEach(function(p) {
+        var avg = matrix.getAvg(user, p.key);
+        var counts = matrix.getCounts(user, p.key);
+        if (avg == null) {
+          html += '<td class="text-center"><span class="text-gray-300">-</span></td>';
+        } else {
+          var colorClass = window.testIsPass(avg) ? 'text-emerald-700' : 'text-red-600';
+          if (counts) {
+            html += '<td class="text-center ' + colorClass + '"><strong>' + avg + '%</strong><div class="text-xs text-gray-500 mt-1">' + counts.score + '/' + counts.total + '</div></td>';
+          } else {
+            html += '<td class="text-center ' + colorClass + '"><strong>' + avg + '%</strong></td>';
+          }
+        }
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+    return html;
+  };
+
+  window.testBuildScoreSummaryTable = function(attempts, isAdmin) {
+    if (!attempts.length) return '';
+    var totalScore = attempts.reduce(function(s, a) { return s + (Number(a.score) || 0); }, 0);
+    var totalTotal = attempts.reduce(function(s, a) { return s + (Number(a.total) || 0); }, 0);
+    var html = '<div class="score-till-banner">' +
+      '<div><span class="text-xs font-bold text-green-800 uppercase tracking-wide">Till Date</span>' +
+      '<p class="text-sm text-green-900 mt-0.5">All Time Average' + (isAdmin ? ' (All Users)' : '') + '</p></div>' +
+      '<div class="text-right"><strong>' + window.testAvgPct(attempts) + '%</strong>' +
+      '<p class="text-xs text-green-800 mt-0.5">' + attempts.length + ' quiz(zes)</p>' +
+      '<p class="text-xs text-gray-600 mt-0.5">' + totalScore + ' / ' + totalTotal + ' correct</p></div></div>' +
+      '<div class="score-tables-grid">' +
+      window.testBuildOnePeriodTable('Week Wise', 'fa-calendar-week', 'score-type-week', attempts, 'week') +
+      window.testBuildOnePeriodTable('Month Wise', 'fa-calendar-alt', 'score-type-month', attempts, 'month') +
+      window.testBuildOnePeriodTable('Quarter Wise', 'fa-chart-pie', 'score-type-quarter', attempts, 'quarter') +
+      window.testBuildOnePeriodTable('Year Wise', 'fa-calendar', 'score-type-year', attempts, 'year') +
+      '</div>';
+    return html;
+  };
+
+  window.testRenderAttemptCards = function(attempts, isAdmin) {
+    var html = '<div class="quiz-result-card">';
+    attempts.forEach(function(a) {
+      html += '<div class="quiz-result-item">' +
+        '<div class="flex justify-between items-start gap-2">' +
+        (isAdmin ? '<p class="font-bold text-sm">' + window.testEsc(a.username) + '</p>' : '<div class="quiz-result-score">' + a.percentage + '%</div>') +
+        (isAdmin ? '<span class="quiz-result-score text-lg">' + a.percentage + '%</span>' : '') + '</div>';
+      if (!isAdmin) html += '<p class="font-bold text-sm mt-1">' + window.testEsc(a.title || 'Quiz') + '</p>';
+      else html += '<p class="text-xs text-gray-600 mt-1">' + window.testEsc(a.title || 'Quiz') + '</p>';
+      html += '<p class="test-week-tag mt-1">' + window.testWeekDisplay(a) + '</p>' +
+        '<p class="text-xs text-gray-500 mt-2">' + a.score + '/' + a.total + ' correct · ' + window.testEsc(a.submittedAt) + '</p>' +
+        '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary mt-3 w-full justify-center" onclick="' +
+        (isAdmin ? 'window.testAdminReview' : 'window.testShowResultInline') + '(\'' + a.attemptId + '\')"><i class="fas fa-eye"></i> ' +
+        (isAdmin ? 'View Details' : 'Review') + '</button></div>';
+    });
+    html += '</div>';
+    return html;
+  };
+
+  window.testRenderCreate = function(after) {
+    window.testRun('papersList', { role: window.testState.role, filters: {} },
+      function(res) {
+        var papers = (res && res.success && res.data) ? res.data : [];
+        var html = '<div class="test-card mb-4"><div class="test-card-head flex justify-between flex-wrap gap-2">' +
+          '<h2 class="font-black font-display"><i class="fas fa-pen-fancy text-green-500 mr-1"></i> Create Weekly Paper</h2>' +
+          '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testNewPaper()"><i class="fas fa-plus"></i> New Week Paper</button></div>' +
+          '<div class="test-card-body"><p class="text-xs text-gray-500 mb-3">Build everything in one go — week, title, sub-titles &amp; questions.</p>';
+        if (!papers.length) {
+          html += '<p class="text-center text-gray-400 py-6">No papers yet — click New Week Paper</p>';
+        } else {
+          html += '<div class="quiz-paper-grid">';
+          papers.forEach(function(p) {
+            html += '<div class="quiz-paper-card">' +
+              '<p class="test-week-tag mb-2">' + window.testWeekDisplay(p) + '</p>' +
+              '<p class="font-bold text-sm mb-2">' + window.testEsc(p.title) + '</p>' +
+              '<div class="flex justify-between items-center">' +
+              '<span class="test-badge ' + p.status + '">' + p.status + '</span>' +
+              '<div class="flex gap-1">' +
+              '<button type="button" class="test-toolbar-btn" onclick="window.testEditPaper(\'' + p.testId + '\')">Edit</button>';
+            if (p.status === 'draft') html += '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testPublish(\'' + p.testId + '\')">Publish</button>';
+            html += '</div></div></div>';
+          });
+          html += '</div>';
+        }
+        html += '</div></div><div id="testBuilderArea"></div>';
+        document.getElementById('testPanel').innerHTML = html;
+        if (window.testState.inlineForm) window.testRenderInlineForm();
+        if (after) after();
+      });
+  };
+
+  window.testNewPaper = function() {
+    window.testRun('weekOptions', { role: window.testState.role }, function(res) {
+      if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Could not load weeks', 'Error'); return; }
+      window.testState.weekOpts = res.options || [];
+      var pick = null;
+      window.testState.weekOpts.forEach(function(o) { if (!pick && o.isCurrent && !o.hasPaper) pick = o; });
+      if (!pick) window.testState.weekOpts.some(function(o) { if (!o.hasPaper) { pick = o; return true; } return false; });
+      window.testState.inlineForm = {
+        mode: 'new', testId: '', status: 'draft',
+        weekLabel: pick ? pick.weekLabel : '', weekDate: pick ? pick.testDate : '',
+        title: '', sections: [window.testEmptySection()]
+      };
+      window.testRenderInlineForm();
+      var area = document.getElementById('testBuilderArea');
+      if (area) area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  window.testEditPaper = function(testId) {
+    window.testRun('paperFull', { testId: testId, username: window.testState.user, role: window.testState.role },
+      function(res) {
+        if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Load failed', 'Error'); return; }
+        var d = res.data, p = d.paper;
+        if (p.status === 'published') { window.testAlert('Published tests cannot be edited. View in Library.', 'Locked'); return; }
+        window.testState.inlineForm = {
+          mode: 'edit', testId: p.testId, status: p.status,
+          weekLabel: p.weekLabel, weekDate: p.testDate || '', weekDisplay: p.weekDisplay || window.testWeekDisplay(p),
+          title: p.title,
+          sections: d.sections.length ? d.sections.map(function(sec) {
+            return { name: sec.name, questions: sec.questions.length ? sec.questions.map(function(q) {
+              return { questionText: q.questionText, optionA: q.optionA, optionB: q.optionB, optionC: q.optionC, optionD: q.optionD, correctOption: q.correctOption || 'A' };
+            }) : [window.testEmptyQuestion()] };
+          }) : [window.testEmptySection()]
+        };
+        window.testRenderInlineForm();
+        document.getElementById('testBuilderArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+  };
+
+  window.testSyncInlineFormFromDom = function() {
+    var f = window.testState.inlineForm;
+    if (!f) return;
+    var titleEl = document.getElementById('inlineTitle');
+    if (titleEl) f.title = titleEl.value;
+    var weekSel = document.getElementById('inlineWeekPick');
+    if (weekSel && weekSel.value) {
+      f.weekLabel = weekSel.value;
+      var opt = weekSel.options[weekSel.selectedIndex];
+      if (opt) f.weekDate = opt.getAttribute('data-date') || f.weekDate;
+    }
+    document.querySelectorAll('.test-subtitle-block').forEach(function(block) {
+      var si = parseInt(block.getAttribute('data-si'), 10);
+      if (isNaN(si) || !f.sections[si]) return;
+      var nameEl = block.querySelector('.is-name');
+      if (nameEl) f.sections[si].name = nameEl.value;
+      block.querySelectorAll('.quiz-build-card').forEach(function(qel) {
+        var qi = parseInt(qel.getAttribute('data-qi'), 10);
+        if (isNaN(qi)) return;
+        var correct = 'A';
+        qel.querySelectorAll('.quiz-correct-pill').forEach(function(p) {
+          if (p.classList.contains('active')) correct = p.getAttribute('data-opt');
+        });
+        f.sections[si].questions[qi] = {
+          questionText: (qel.querySelector('.iq-text') || {}).value || '',
+          optionA: (qel.querySelector('.iq-optA') || {}).value || '',
+          optionB: (qel.querySelector('.iq-optB') || {}).value || '',
+          optionC: (qel.querySelector('.iq-optC') || {}).value || '',
+          optionD: (qel.querySelector('.iq-optD') || {}).value || '',
+          correctOption: correct
+        };
+      });
+    });
+  };
+
+  window.testPickCorrect = function(si, qi, opt, btn) {
+    var card = btn.closest('.quiz-build-card');
+    if (!card) return;
+    card.querySelectorAll('.quiz-correct-pill').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    card.querySelector('.iq-correct-val').value = opt;
+  };
+
+  window.testQuestionInlineHtml = function(secIdx, qIdx, q) {
+    q = q || window.testEmptyQuestion();
+    var correct = q.correctOption || 'A';
+    var optHtml = ['A', 'B', 'C', 'D'].map(function(opt) {
+      return '<div class="quiz-opt-input"><span class="opt-tag ' + opt.toLowerCase() + '">' + opt + '</span>' +
+        '<input type="text" class="iq-opt' + opt + '" value="' + window.testEsc(q['option' + opt]) + '" placeholder="Option ' + opt + '"></div>';
+    }).join('');
+    var pills = ['A', 'B', 'C', 'D'].map(function(opt) {
+      return '<button type="button" class="quiz-correct-pill' + (correct === opt ? ' active' : '') + '" data-opt="' + opt + '" onclick="window.testPickCorrect(' + secIdx + ',' + qIdx + ',\'' + opt + '\',this)">' + opt + '</button>';
+    }).join('');
+    return '<div class="quiz-build-card test-inline-q" data-si="' + secIdx + '" data-qi="' + qIdx + '">' +
+      '<span class="quiz-build-num">Q' + (qIdx + 1) + '</span>' +
+      '<button type="button" class="test-toolbar-btn absolute top-2 right-2" style="position:absolute;top:8px;right:8px" onclick="window.testRemoveInlineQuestion(' + secIdx + ',' + qIdx + ')"><i class="fas fa-times text-red-500"></i></button>' +
+      '<div class="quiz-build-grid">' +
+      '<div class="quiz-build-left test-field"><label>Question</label><textarea class="iq-text test-multiline-input" rows="2" placeholder="Type your question here…">' + window.testEsc(window.testNormalizeNewlines(q.questionText)) + '</textarea>' + window.testMultilineHint() + '</div>' +
+      '<div class="quiz-build-right"><label class="block text-[0.68rem] font-extrabold text-slate-500 uppercase tracking-wide mb-2">Answer Choices</label>' + optHtml +
+      '<div class="quiz-correct-row"><label>Correct</label>' + pills + '<input type="hidden" class="iq-correct-val" value="' + correct + '"></div></div></div></div>';
+  };
+
+  window.testSectionInlineHtml = function(secIdx, sec) {
+    sec = sec || window.testEmptySection();
+    var qs = sec.questions && sec.questions.length ? sec.questions : [window.testEmptyQuestion()];
+    var html = '<div class="test-subtitle-block" data-si="' + secIdx + '">' +
+      '<div class="test-subtitle-head">' +
+      '<div class="test-field"><label>Sub-title section</label>' +
+      '<textarea rows="1" class="is-name test-multiline-input" placeholder="e.g. PTFE Questions &amp; Answers">' + window.testEsc(window.testNormalizeNewlines(sec.name)) + '</textarea>' + window.testMultilineHint() + '</div>' +
+      '<div class="test-subtitle-actions">' +
+      '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testAddInlineQuestion(' + secIdx + ')"><i class="fas fa-plus"></i> Add Question</button>' +
+      '<button type="button" class="test-toolbar-btn" onclick="window.testRemoveInlineSection(' + secIdx + ')"><i class="fas fa-trash text-red-500"></i></button></div></div>' +
+      '<p class="text-xs text-green-800 mb-3"><i class="fas fa-layer-group"></i> Questions below belong to this sub-title</p>' +
+      '<div class="test-inline-questions">';
+    qs.forEach(function(q, qi) { html += window.testQuestionInlineHtml(secIdx, qi, q); });
+    html += '</div></div>';
+    return html;
+  };
+
+  window.testRenderInlineForm = function() {
+    var f = window.testState.inlineForm;
+    if (!f) return;
+    var isNew = f.mode === 'new';
+    var html = '<div class="test-inline-form"><div class="test-inline-form-head">' +
+      '<div><h3 class="font-black font-display text-gray-900">' + (isNew ? '📝 New Quiz Paper' : '✏️ Edit Quiz Paper') + '</h3>' +
+      '<p class="text-xs text-gray-500 mt-1">2-column layout · Save once for everything</p></div>' +
+      '<div class="flex gap-2 flex-wrap">' +
+      '<button type="button" class="test-toolbar-btn" onclick="window.testCancelInlineForm()">Cancel</button>' +
+      '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testSaveInlineForm()"><i class="fas fa-save"></i> Save Paper</button>' +
+      (f.testId && f.status === 'draft' ? '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testPublish(\'' + f.testId + '\')"><i class="fas fa-rocket"></i> Publish</button>' : '') +
+      '</div></div><div class="test-inline-form-body">';
+    if (isNew) {
+      html += '<div class="test-field"><label>Test week &amp; Saturday</label><select id="inlineWeekPick" onchange="window.testInlineWeekChanged()">';
+      (window.testState.weekOpts || []).forEach(function(o) {
+        html += '<option value="' + o.weekLabel + '" data-date="' + o.testDate + '"' + (o.hasPaper ? ' disabled' : '') + (f.weekLabel === o.weekLabel ? ' selected' : '') + '>' + o.display + (o.isCurrent ? ' ★' : '') + (o.hasPaper ? ' — exists' : '') + '</option>';
+      });
+      html += '</select></div><div class="test-week-preview" id="inlineWeekPreview"></div>';
+    } else {
+      html += '<div class="test-week-preview test-week-tag">' + (f.weekDisplay || window.testWeekDisplay(f)) + '</div>';
+    }
+    html += '<div class="test-field"><label>Paper title</label><textarea id="inlineTitle" rows="1" class="test-multiline-input" placeholder="e.g. Week 33 Product Knowledge Quiz">' + window.testEsc(window.testNormalizeNewlines(f.title)) + '</textarea>' + window.testMultilineHint() + '</div>' +
+      '<div class="flex justify-between items-center"><h4 class="font-bold text-green-900"><i class="fas fa-bookmark mr-1"></i> Sub-titles &amp; Questions</h4>' +
+      '<button type="button" class="test-toolbar-btn" onclick="window.testAddInlineSection()"><i class="fas fa-plus"></i> Add Sub-title</button></div><div id="inlineSections">';
+    f.sections.forEach(function(sec, si) { html += window.testSectionInlineHtml(si, sec); });
+    html += '</div></div></div>';
+    document.getElementById('testBuilderArea').innerHTML = html;
+    if (isNew) window.testInlineWeekChanged();
+    window.testInitMultilineFields(document.getElementById('testBuilderArea'));
+  };
+
+  window.testInlineWeekChanged = function() {
+    var sel = document.getElementById('inlineWeekPick');
+    var preview = document.getElementById('inlineWeekPreview');
+    if (!sel || !preview) return;
+    var opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.value) return;
+    preview.innerHTML = opt.disabled ? '<span class="text-red-700">Paper exists — edit from list above</span>' : 'Selected: <strong>' + opt.textContent + '</strong>';
+    if (window.testState.inlineForm && !opt.disabled) {
+      window.testState.inlineForm.weekLabel = opt.value;
+      window.testState.inlineForm.weekDate = opt.getAttribute('data-date');
+    }
+  };
+
+  window.testCancelInlineForm = function() { window.testState.inlineForm = null; document.getElementById('testBuilderArea').innerHTML = ''; };
+  window.testAddInlineSection = function() { window.testSyncInlineFormFromDom(); window.testState.inlineForm.sections.push(window.testEmptySection()); window.testRenderInlineForm(); };
+  window.testRemoveInlineSection = function(si) {
+    window.testSyncInlineFormFromDom();
+    if (window.testState.inlineForm.sections.length <= 1) { window.testAlert('Keep at least one sub-title section'); return; }
+    window.testConfirm('Remove this sub-title and all its questions?', 'Delete Sub-title', function() {
+      window.testState.inlineForm.sections.splice(si, 1); window.testRenderInlineForm();
+    });
+  };
+  window.testAddInlineQuestion = function(si) { window.testSyncInlineFormFromDom(); window.testState.inlineForm.sections[si].questions.push(window.testEmptyQuestion()); window.testRenderInlineForm(); };
+  window.testRemoveInlineQuestion = function(si, qi) {
+    window.testSyncInlineFormFromDom();
+    if (window.testState.inlineForm.sections[si].questions.length <= 1) { window.testAlert('Each sub-title needs at least one question'); return; }
+    window.testState.inlineForm.sections[si].questions.splice(qi, 1); window.testRenderInlineForm();
+  };
+
+  window.testSaveInlineForm = function() {
+    window.testSyncInlineFormFromDom();
+    var f = window.testState.inlineForm;
+    if (!f || !f.title.trim()) { window.testAlert('Paper title is required'); return; }
+    if (f.mode === 'new' && (!f.weekLabel || !f.weekDate)) { window.testAlert('Select a test week'); return; }
+    window.testRun('savePaperFull', {
+      testId: f.testId || '', title: f.title.trim(), weekLabel: f.weekLabel, weekDate: f.weekDate,
+      username: window.testState.user, role: window.testState.role, sections: f.sections
+    }, function(res) {
+      if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Save failed', 'Error'); return; }
+      window.testToast('Paper saved successfully!');
+      var savedId = res.testId;
+      window.testState.inlineForm = null;
+      window.testRenderCreate(function() { window.testEditPaper(savedId); });
+    });
+  };
+
+  window.testPublish = function(testId) {
+    window.testConfirm('Publish this quiz? Users can take it anytime — it stays open after the week ends.', 'Publish Quiz', function() {
+      window.testRun('publish', { testId: testId, username: window.testState.user, role: window.testState.role },
+        function(res) {
+          if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Publish failed', 'Error'); return; }
+          window.testToast('Quiz published!');
+          window.testState.inlineForm = null;
+          window.testRenderCreate();
+        });
+    });
+  };
+
+  window.testFilterHtml = function(prefix) {
+    var o = window.testState.filterOpts || { weekOptions: [], weeks: [], years: [], months: [], quarters: [], users: [] };
+    var weekList = o.weekOptions && o.weekOptions.length ? o.weekOptions : (o.weeks || []).map(function(w) { return { value: w, label: w }; });
+    var h = '<div class="test-filter-bar"><select id="' + prefix + 'FWeek" class="test-field" style="width:auto;min-width:240px"><option value="">All weeks</option>';
+    weekList.forEach(function(w) { h += '<option value="' + w.value + '">' + w.label + '</option>'; });
+    h += '</select><select id="' + prefix + 'FYear" style="width:auto"><option value="">All years</option>';
+    o.years.forEach(function(y) { h += '<option value="' + y + '">' + y + '</option>'; });
+    h += '</select><select id="' + prefix + 'FMonth" style="width:auto"><option value="">All months</option>';
+    o.months.forEach(function(m) { h += '<option value="' + m + '">Month ' + m + '</option>'; });
+    h += '</select><select id="' + prefix + 'FQuarter" style="width:auto"><option value="">All quarters</option>';
+    o.quarters.forEach(function(q) { h += '<option value="' + q + '">' + q + '</option>'; });
+    h += '</select>';
+    if (prefix === 'rpt') {
+      h += '<select id="' + prefix + 'FUser" style="width:auto"><option value="">All users</option>';
+      o.users.forEach(function(u) { h += '<option value="' + u + '">' + u + '</option>'; });
+      h += '</select>';
+    }
+    if (prefix === 'lib') {
+      h += '<button type="button" class="test-toolbar-btn test-toolbar-btn-primary" onclick="window.testApplyLibraryFilter()"><i class="fas fa-filter"></i> Apply</button></div>';
+    }
+    if (prefix !== 'lib') h += '</div>';
+    return h;
+  };
+
+  window.testGetFilters = function(prefix) {
+    var f = {
+      weekLabel: (document.getElementById(prefix + 'FWeek') || {}).value || '',
+      year: (document.getElementById(prefix + 'FYear') || {}).value || '',
+      month: (document.getElementById(prefix + 'FMonth') || {}).value || '',
+      quarter: (document.getElementById(prefix + 'FQuarter') || {}).value || '',
+      username: prefix === 'rpt' ? ((document.getElementById(prefix + 'FUser') || {}).value || '') : ''
+    };
+    if (prefix === 'rpt') f.groupBy = 'all';
+    return f;
+  };
+
+  window.testRenderLibrary = function() {
+    window.testRun('filterOptions', { role: window.testState.role }, function(optRes) {
+      window.testState.filterOpts = optRes && optRes.success ? optRes : { weeks: [], years: [], months: [], quarters: [], users: [] };
+      window.testApplyLibraryFilter();
+    });
+  };
+
+  window.testApplyLibraryFilter = function() {
+    window.testRun('library', { role: window.testState.role, filters: window.testGetFilters('lib') }, function(res) {
+      var html = '<div class="test-card"><div class="test-card-head"><h2 class="font-black font-display"><i class="fas fa-book-open text-green-500 mr-1"></i> Question Library</h2></div><div class="test-card-body">';
+      html += window.testFilterHtml('lib');
+      var data = (res && res.success && res.data) ? res.data : [];
+      if (!data.length) html += '<p class="text-gray-500 text-center py-12"><i class="fas fa-books text-3xl opacity-30 block mb-2"></i>No tests match filters</p>';
+      else {
+        html += '<div class="quiz-bookshelf">';
+        data.forEach(function(item, idx) {
+          var spineCls = item.paper.status === 'published' ? 'published' : '';
+          html += '<div class="quiz-book-card" id="bookCard' + idx + '" onclick="window.testToggleLib(' + idx + ')">' +
+            '<div class="quiz-book-spine ' + spineCls + '"></div>' +
+            '<div class="quiz-book-cover">' +
+            '<p class="quiz-book-week">' + window.testWeekDisplay(item.paper) + '</p>' +
+            '<p class="quiz-book-title">' + window.testEsc(item.paper.title) + '</p>' +
+            '<div class="quiz-book-foot">' +
+            '<span class="test-badge ' + item.paper.status + '">' + item.paper.status + '</span>' +
+            '<span class="quiz-book-qcount"><i class="fas fa-question-circle"></i> ' + item.questionCount + ' Q</span>' +
+            '<i class="fas fa-chevron-down quiz-book-expand"></i></div></div></div>' +
+            '<div class="quiz-book-detail" id="testLib' + idx + '">';
+          item.sections.forEach(function(sec) {
+            html += '<p class="quiz-lib-subtitle"><i class="fas fa-bookmark"></i> ' + window.testEsc(sec.name) + '</p>';
+            sec.questions.forEach(function(q, qi) {
+              html += '<div class="quiz-lib-q"><p class="font-semibold text-sm">' + (qi + 1) + '. ' + window.testEsc(q.questionText) + '</p>' +
+                '<div class="grid grid-cols-2 gap-1 mt-2 text-xs text-gray-600">' +
+                '<span>A: ' + window.testEsc(q.optionA) + '</span><span>B: ' + window.testEsc(q.optionB) + '</span>' +
+                '<span>C: ' + window.testEsc(q.optionC) + '</span><span>D: ' + window.testEsc(q.optionD) + '</span></div>' +
+                '<p class="text-green-700 font-bold text-xs mt-1">✓ Correct: ' + q.correctOption + '</p></div>';
+            });
+          });
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      html += '</div></div>';
+      document.getElementById('testPanel').innerHTML = html;
+    });
+  };
+
+  window.testToggleLib = function(idx) {
+    var detail = document.getElementById('testLib' + idx);
+    var card = document.getElementById('bookCard' + idx);
+    if (detail) detail.classList.toggle('open');
+    if (card) card.classList.toggle('open');
+  };
+
+  window.testRenderReports = function() {
+    window.testApplyReportsFilter();
+  };
+
+  window.testApplyReportsFilter = function() {
+    window.testRun('reports', { role: window.testState.role, filters: { groupBy: 'all' } }, function(res) {
+      var html = '<div class="test-card"><div class="test-card-head"><h2 class="font-black font-display"><i class="fas fa-chart-line text-green-500 mr-1"></i> Leaderboard &amp; Reports</h2></div><div class="test-card-body">';
+      var attempts = (res && res.success && res.data) ? res.data : [];
+      if (!attempts.length) {
+        html += '<div class="text-center py-12 text-gray-400"><i class="fas fa-chart-bar text-4xl mb-3 opacity-30"></i><p>No quiz attempts yet.</p></div>';
+      } else {
+        html += window.testBuildScoreSummaryTable(attempts, true);
+        html += '<p class="score-section-title"><i class="fas fa-users mr-1"></i> All Attempts</p>';
+        html += window.testRenderAttemptCards(attempts, true);
+      }
+      html += '</div></div><div id="testReportDetail"></div>';
+      document.getElementById('testPanel').innerHTML = html;
+    });
+  };
+
+  window.testAdminReview = function(attemptId) {
+    window.testRun('result', { attemptId: attemptId, username: window.testState.user, role: window.testState.role }, function(res) {
+      if (!res || !res.success) { window.testAlert(res && res.message ? res.message : 'Load failed', 'Error'); return; }
+      var d = res.data;
+      var html = '<div class="test-card mt-4"><div class="test-card-head"><h3 class="font-bold"><i class="fas fa-user-check mr-1"></i> ' + window.testEsc(d.attempt.username) + ' — ' + window.testEsc(d.paper ? d.paper.title : '') + '</h3></div><div class="test-card-body"><div class="quiz-q-grid">';
+      d.review.forEach(function(r, i) {
+        var cls = r.isCorrect ? 'correct' : 'wrong';
+        html += '<div class="test-q-block ' + cls + '"><p class="font-semibold text-sm mb-1">' + (i + 1) + '. ' + window.testEsc(r.questionText) + '</p>';
+        html += window.testReviewOptionsHtml(r) + '</div>';
+      });
+      html += '</div></div></div>';
+      document.getElementById('testReportDetail').innerHTML = html;
+      document.getElementById('testReportDetail').scrollIntoView({ behavior: 'smooth' });
+    });
+  };
+
+  window.testInit = function(cb, opts) {
+    window.testState.user = window.testGetUser();
+    window.testState.role = window.testGetRole();
+    window.testRun('bootstrap', { username: window.testState.user, role: window.testState.role }, function(res) {
+      if (!res || !res.success) {
+        window.testSetSubmitBtnLoading(false);
+        window.testAlert(res && res.message ? res.message : 'Could not load quiz portal', 'Error');
+        return;
+      }
+      window.testState.bootstrap = res;
+      window.testState.isAdmin = !!res.isAdmin;
+      window.testState.selectedPaper = null;
+      window.testRenderTabs();
+      if (cb) cb();
+      else window.testSwitchTab(window.testState.isAdmin ? 'create' : 'take');
+    }, opts || {});
+  };
+
+  window.testInit();
+})();
+</script>
