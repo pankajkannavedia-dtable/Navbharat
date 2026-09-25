@@ -74,66 +74,7 @@
       .transition-smooth { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
       #dynamicContent { min-height: 100%; display: flex; flex-direction: column; }
       main:has(#leadToSalesModule),
-      main:has(#leadToSalesDashboardModule),
-      main:has(#serviceReportModule),
-      main:has(#interiorReportModule),
-      main:has(#metrixReportModule),
-      main:has(#officeModule),
-      main:has(#expenseVsSalesModule),
-      main:has(#delegationModule),
-      main:has(#checklistModule),
-      main:has(.module-container) { padding: 0.5rem 0.75rem !important; gap: 0.5rem; }
-
-      /* Iframe container styles */
-      .module-iframe {
-        width: 100%;
-        height: 100%;
-        flex: 1;
-        min-height: calc(100vh - 110px);
-        border: none;
-        border-radius: 14px;
-        background: white;
-      }
-      .module-container {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        background: var(--panel-bg);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        border: 1px solid var(--panel-border);
-        padding: 0;
-        overflow: hidden;
-        min-height: calc(100vh - 110px);
-        box-shadow: var(--card-shadow);
-      }
-      .dark .module-container {
-        background: rgba(15, 23, 42, 0.6);
-      }
-
-      /* External link button style */
-      .external-link-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.75rem 1.5rem;
-        background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);
-        color: white;
-        font-weight: 600;
-        border-radius: 12px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(45,92,0,0.3);
-        text-decoration: none;
-      }
-      .external-link-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(45,92,0,0.4);
-      }
-      .external-link-btn i {
-        font-size: 1.1rem;
-      }
+      main:has(#leadToSalesDashboardModule) { padding: 0.5rem 0.75rem !important; gap: 0.5rem; }
 
       .username-option {
         display: flex;
@@ -157,90 +98,6 @@
         transform: rotate(180deg);
       }
 
-      /* iframe loading spinner overlay */
-      .iframe-loader {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(248,250,252,0.85);
-        z-index: 5;
-        border-radius: 14px;
-        gap: 1rem;
-      }
-      .dark .iframe-loader {
-        background: rgba(15,23,42,0.85);
-      }
-      .iframe-loader .spinner {
-        width: 48px;
-        height: 48px;
-        border: 4px solid rgba(45,92,0,0.15);
-        border-top-color: var(--accent-gold);
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-      }
-      @keyframes spin { to { transform: rotate(360deg); } }
-
-      /* Popup module launcher styles */
-      .popup-module-panel {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: calc(100vh - 120px);
-        padding: 2rem;
-        gap: 2rem;
-        background: var(--panel-bg);
-        border-radius: 16px;
-        border: 1px solid var(--panel-border);
-        box-shadow: var(--card-shadow);
-        text-align: center;
-      }
-      .popup-module-icon {
-        width: 90px; height: 90px;
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 2.2rem; color: white;
-        background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);
-        box-shadow: 0 8px 32px rgba(45,92,0,0.35);
-        margin: 0 auto;
-        animation: popupPulse 2.5s ease-in-out infinite;
-      }
-      @keyframes popupPulse {
-        0%, 100% { box-shadow: 0 8px 32px rgba(45,92,0,0.35); transform: scale(1); }
-        50% { box-shadow: 0 12px 40px rgba(45,92,0,0.6); transform: scale(1.04); }
-      }
-      .popup-launch-btn {
-        display: inline-flex; align-items: center; gap: 0.75rem;
-        padding: 0.9rem 2rem;
-        background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-orange) 100%);
-        color: white; font-weight: 700; font-size: 1rem;
-        border-radius: 14px; border: none; cursor: pointer;
-        box-shadow: 0 4px 20px rgba(45,92,0,0.35);
-        transition: all 0.25s ease;
-      }
-      .popup-launch-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(45,92,0,0.5); }
-      .popup-status-badge {
-        display: inline-flex; align-items: center; gap: 0.5rem;
-        padding: 0.4rem 1rem;
-        border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-        background: rgba(5,150,105,0.1); color: #059669;
-        border: 1px solid rgba(5,150,105,0.25);
-      }
-      .popup-status-badge.closed {
-        background: rgba(100,116,139,0.1); color: #64748b;
-        border-color: rgba(100,116,139,0.2);
-      }
-      .popup-status-dot {
-        width: 7px; height: 7px; border-radius: 50%;
-        background: #059669; display: inline-block;
-        animation: dotBlink 1.2s ease-in-out infinite;
-      }
-      .popup-status-dot.closed { background: #94a3b8; animation: none; }
-      @keyframes dotBlink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
     </style>
   </head>
   <body class="bg-gray-50 text-gray-800 overflow-hidden">
@@ -375,97 +232,11 @@
             <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Lead Dashboard</span>
           </button>
 
-          <button id="navMatrixFms" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('matrixFms')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-project-diagram text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Matrix FMS</span>
-          </button>
-
-          <button id="navClientDatabaseFms" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('clientDatabaseFms')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-address-book text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Client Database FMS</span>
-          </button>
-
-          <button id="navExpenseVsSales" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('expenseVsSales')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-balance-scale text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Expense vs Sales</span>
-          </button>
-          
-          <button id="navMeca" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('meca')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-cogs text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Meca</span>
-          </button>
-
-          <!-- ===== NEW: DELEGATION ===== -->
-          <button id="navDelegation" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('delegation')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-people-arrows text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Delegation</span>
-          </button>
-
-          <!-- ===== NEW: CHECKLIST ===== -->
-          <button id="navChecklist" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('checklist')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-clipboard-check text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Checklist</span>
-          </button>
-          
           <button id="navUsers" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('users')" style="border: 1px solid transparent;">
             <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
               <i class="fas fa-users text-lg"></i>
             </div>
             <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Users</span>
-          </button>
-          
-          <button id="navSalesReport" class="nav-btn hidden w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('salesReport')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-file-invoice-dollar text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Sales Reports</span>
-          </button>
-
-          <button id="navOffice" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('office')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-building text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Office</span>
-          </button>
-
-          <button id="navMetrixReport" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('metrixReport')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-chart-bar text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Metrix Report</span>
-          </button>
-
-          <button id="navServiceReport" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('serviceReport')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-screwdriver-wrench text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Service Report</span>
-          </button>
-
-          <button id="navInteriorReport" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('interiorReport')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-couch text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Interior Report</span>
-          </button>
-
-          <button id="navTest" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-500 hover:bg-white/50 hover:text-gray-900 transition-all text-left font-medium overflow-hidden font-body" onclick="loadPageContent('test')" style="border: 1px solid transparent;">
-            <div class="w-6 flex items-center justify-center transition-colors icon-wrapper shrink-0 text-gray-400">
-              <i class="fas fa-vial text-lg"></i>
-            </div>
-            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">Test</span>
           </button>
         </nav>
 
@@ -518,24 +289,9 @@
         { id: 'sales',            title: 'Sales',               icon: 'fa-chart-line' },
         { id: 'leadToSales',      title: 'Lead to Sales',       icon: 'fa-funnel-dollar' },
         { id: 'leadToSalesDashboard', title: 'Lead Dashboard',   icon: 'fa-chart-pie' },
-        { id: 'matrixFms',        title: 'Matrix FMS',          icon: 'fa-project-diagram' },
-        { id: 'clientDatabaseFms',title: 'Client Database FMS', icon: 'fa-address-book' },
-        { id: 'expenseVsSales',   title: 'Expense vs Sales',    icon: 'fa-balance-scale' },
-        { id: 'meca',             title: 'Meca',                icon: 'fa-cogs' },
-        { id: 'delegation',       title: 'Delegation',          icon: 'fa-people-arrows' },
-        { id: 'checklist',        title: 'Checklist',           icon: 'fa-clipboard-check' },
-        { id: 'users',            title: 'Users',               icon: 'fa-users' },
-        { id: 'salesReport',      title: 'Sales Reports',       icon: 'fa-file-invoice-dollar' },
-        { id: 'office',           title: 'Office',              icon: 'fa-building' },
-        { id: 'metrixReport',     title: 'Metrix Report',       icon: 'fa-chart-bar' },
-        { id: 'serviceReport',    title: 'Service Report',      icon: 'fa-screwdriver-wrench' },
-        { id: 'interiorReport',   title: 'Interior Report',     icon: 'fa-couch' },
-        { id: 'test',             title: 'Test',                icon: 'fa-vial' }
+        { id: 'users',            title: 'Users',               icon: 'fa-users' }
       ];
       window.APP_PAGES = pages;
-
-      // Removed client-side IFRAME_MODULES to allow backend routing via Code.gs
-      const IFRAME_MODULES = {};
 
       let currentUser = null;
       let currentRole = null;
@@ -686,55 +442,6 @@
           </div>`;
       }
 
-      //  Handled server-side
-
-
-      // Open Delegation and Checklist in clean new tab directly
-     // Changed by Arjun Rajawat: Tvisha-style iframe engine with auto-login parameters
-      function buildTvishaChildUrl(baseUrl) {
-        if (!baseUrl) return '';
-        const u = localStorage.getItem('erp_logged_user') || currentUser || '';
-        const r = localStorage.getItem('erp_logged_role') || currentRole || '';
-        const sep = baseUrl.indexOf('?') > -1 ? '&' : '?';
-        return baseUrl + sep +
-          'autologin_name=' + encodeURIComponent(u) +
-          '&autologin_password=' + encodeURIComponent(u) +
-          '&au=' + encodeURIComponent(u) +
-          '&ar=' + encodeURIComponent(r);
-      }
-
-      function loadTvishaFrame(pageType, pageTitle, baseUrl) {
-        const contentDiv = document.getElementById('dynamicContent');
-        contentDiv.style.opacity = 1;
-        contentDiv.innerHTML = '';
-
-        const container = document.createElement('div');
-        container.id = pageType + 'Module';
-        container.className = 'w-full h-full flex-1 flex flex-col relative rounded-2xl overflow-hidden shadow-sm bg-white';
-        container.style.minHeight = 'calc(100vh - 90px)';
-
-        const loader = document.createElement('div');
-        loader.className = 'absolute inset-0 z-10 flex flex-col items-center justify-center bg-white dark:bg-slate-900 transition-opacity';
-        loader.innerHTML = `
-          <i class="fas fa-circle-notch fa-spin text-3xl mb-3" style="color: var(--accent-gold);"></i>
-          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Connecting to ${pageTitle}...</p>`;
-        container.appendChild(loader);
-
-        const iframe = document.createElement('iframe');
-        iframe.setAttribute('title', pageTitle);
-        iframe.className = 'w-full h-full flex-1 border-0';
-        iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-        iframe.setAttribute('allow', 'fullscreen; camera; microphone; geolocation; clipboard-read; clipboard-write');
-        iframe.addEventListener('load', function() {
-          loader.style.opacity = '0';
-          setTimeout(() => loader.remove(), 250);
-        });
-
-        iframe.src = buildTvishaChildUrl(baseUrl);
-        container.appendChild(iframe);
-        contentDiv.appendChild(container);
-      }
-
       function loadPageContent(pageType) {
         if (!pageType || !userCanAccessPage(pageType)) {
           const fallback = getFirstAllowedPage();
@@ -754,55 +461,13 @@
         const titleMap = {
           'dashboard':        'Dashboard',
           'sales':            'Sales',
-          'salesReport':      'Sales Reports',
-          'office':           'Office',
-          'metrixReport':     'Metrix Report',
-          'serviceReport':    'Service Report',
-          'interiorReport':   'Interior Report',
-          'test':             'Test',
           'leadToSales':      'Lead to Sales',
           'leadToSalesDashboard': 'Lead Dashboard',
-          'matrixFms':        'Matrix FMS',
-          'clientDatabaseFms':'Client Database FMS',
-          'expenseVsSales':   'Expense vs Sales',
-          'meca':             'Meca',
-          'users':            'Users',
-          'delegation':       'Delegation',
-          'checklist':        'Checklist'
+          'users':            'Users'
         };
         const pageTitle = titleMap[pageType] || pageType.charAt(0).toUpperCase() + pageType.slice(1);
 
         setActiveNav('nav' + pageType.charAt(0).toUpperCase() + pageType.slice(1));
-
-        // Tvisha-style direct child app integration
-        const TVISHA_APPS = {
-          'delegation': 'https://script.google.com/macros/s/AKfycbzFV6NSqMVwo3vhtq74B1Q0LPy7RMYV4HozX6CJmcyjsnk482P5aa8oARmrCvuacf8z/exec',
-          'checklist':  'https://script.google.com/macros/s/AKfycbxDXMumYl6g8v92sLlDWMquh8G48aUlK1iZUQcSmtAYPwdA8hpJCwMTv_a6JE11fiKkOw/exec'
-        };
-
-        if (TVISHA_APPS[pageType]) {
-          const targetUrl = buildTvishaChildUrl(TVISHA_APPS[pageType]);
-          window.open(targetUrl, '_blank');
-
-          const contentDiv = document.getElementById('dynamicContent');
-          contentDiv.style.opacity = 1;
-          const iconClass = pageType === 'delegation' ? 'fa-people-arrows' : 'fa-clipboard-check';
-
-          contentDiv.innerHTML = `
-            <div class="popup-module-panel">
-              <div class="popup-module-icon">
-                <i class="fas ${iconClass}"></i>
-              </div>
-              <div>
-                <h2 class="text-2xl font-bold font-display text-gray-800 dark:text-white mb-2">${pageTitle}</h2>
-                <p class="text-sm text-gray-500 max-w-md mx-auto">The application has opened in a new window. If popups are blocked by your browser, click below to open it.</p>
-              </div>
-              <a href="${targetUrl}" target="_blank" class="popup-launch-btn">
-                <i class="fas fa-arrow-up-right-from-square"></i> Open ${pageTitle}
-              </a>
-            </div>`;
-          return;
-        }
 
         const contentDiv = document.getElementById('dynamicContent');
                 contentDiv.style.opacity = 0.5;
