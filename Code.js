@@ -452,7 +452,15 @@ function getSalesSheetData() {
       return { success: false, message: 'Sales sheet not found' };
     }
 
-    const data = sheet.getDataRange().getDisplayValues();
+    // Sheets Advanced Service (REST-based v4 API) instead of SpreadsheetApp —
+    // a single batched values.get call, same "as displayed" formatting via
+    // FORMATTED_VALUE, avoiding SpreadsheetApp's per-cell range overhead on
+    // very large sheets.
+    const valueRange = Sheets.Spreadsheets.Values.get(ss.getId(), sheet.getName(), {
+      valueRenderOption: 'FORMATTED_VALUE',
+      dateTimeRenderOption: 'FORMATTED_STRING'
+    });
+    const data = valueRange.values || [];
     if (data.length <= 1) {
       const empty = { success: true, headers: ['_rowIndex'], rows: [] };
       sheetCachePut_(SALES_CACHE_KEY_, empty);
@@ -2392,8 +2400,21 @@ function testNeedsCleanup_(ss) {
   return testSheetHeaders_(sheets[0]).indexOf('ResponsesJSON') === -1;
 }
 
+var TEST_READY_PROPERTY_ = 'testSheetsReady_v1';
+
 function ensureTestSheets_() {
+  // TEST_READY_/TEST_ENSURING_ are plain script variables, which do NOT
+  // persist between separate google.script.run executions in Apps Script —
+  // so without a persistent flag this whole one-time migration (including a
+  // sheet-wide setNumberFormat write) was re-running on every single call,
+  // which is what made every Dashboard load slow. PropertiesService persists
+  // across executions, so this now truly runs only once.
   if (TEST_READY_ || TEST_ENSURING_) return;
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(TEST_READY_PROPERTY_) === '1') {
+    TEST_READY_ = true;
+    return;
+  }
   TEST_ENSURING_ = true;
   try {
     const ss = testSs_();
@@ -2409,6 +2430,7 @@ function ensureTestSheets_() {
     testSplitMixedContentIntoResponsesColumn_();
     testFormatDateColumns_(ss);
     TEST_READY_ = true;
+    props.setProperty(TEST_READY_PROPERTY_, '1');
   } finally {
     TEST_ENSURING_ = false;
   }
