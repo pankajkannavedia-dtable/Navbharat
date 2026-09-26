@@ -1054,6 +1054,9 @@
 
       <!-- Action Buttons -->
       <div class="flex items-center gap-2 shrink-0">
+        <button onclick="window.toggleDashFiltersRow()" id="dashFiltersToggleBtn" class="sm:hidden w-9 h-9 flex items-center justify-center shrink-0 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white rounded-lg shadow-sm transition-all" title="Show/hide filters">
+          <i class="fas fa-sliders-h text-sm"></i>
+        </button>
         <button onclick="window.openFormsModal()" class="px-3 py-2 flex items-center justify-center shrink-0 bg-white text-indigo-600 hover:bg-indigo-50 font-bold rounded-lg shadow-sm transition-all text-sm gap-2 whitespace-nowrap" title="Open Google Forms">
           <i class="fas fa-file-alt"></i> Forms
         </button>
@@ -1078,7 +1081,7 @@
       </script>
 
     <!-- ROW 2: Filters -->
-    <div class="flex flex-wrap items-center gap-3 w-full">
+    <div id="dashFiltersRow" class="hidden sm:flex flex-wrap items-center gap-3 w-full">
 
       <!-- Category Filter -->
       <div class="relative filter-dropdown-container w-full sm:w-40 lg:w-48">
@@ -3858,6 +3861,13 @@
   };
 
   // --- FILTER UI LOGIC ---
+  window.toggleDashFiltersRow = function() {
+    const row = document.getElementById('dashFiltersRow');
+    if (!row) return;
+    row.classList.toggle('hidden');
+    row.classList.toggle('flex');
+  };
+
   window.openDashFilterDropdown = function(id) {
     document.querySelectorAll('.filter-list-dropdown').forEach(el => {
       if (el.id !== id) {
